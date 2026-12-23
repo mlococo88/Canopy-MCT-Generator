@@ -749,6 +749,7 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
         <div class="hint" style="margin-bottom:8px">Each group is one base plate and anchorage detail, designed with the Base Plate &amp; Anchor Bolt Designer (All-Structural). Assign columns to groups below: a group is checked for every LRFD combination at every column assigned to it, using the column base reactions from the analysis on the Results tab. Open a group to edit its plate, rods, concrete, grout and reinforcement in the full designer, print its report, or export it to Hilti PROFIS Engineering. The column section comes from the canopy model.</div>
         <div id="anchorStatus" style="font-size:12px;margin-bottom:8px"></div>
         <div class="toolbar" style="margin:0 0 8px"><button class="btn primary" id="anchorAdd">+ Add group</button><button class="btn" id="anchorRecheck">↻ Re-check all groups</button></div>
+        <div id="hcBar" class="toolbar" style="margin:0 0 8px;gap:8px;align-items:center;flex-wrap:wrap"></div>
         <div id="anchorGroups"></div>
         <div id="anchorChecks" style="margin-top:14px"></div>
         <details id="anchorHilti" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">How these checks match Hilti PROFIS Engineering</summary><div id="anchorHiltiBody" class="hint" style="margin-top:6px;line-height:1.55"></div></details>
@@ -1016,6 +1017,7 @@ const state = Object.assign({}, DEFAULTS, {
   riskCat: 'II', exposure: 'C',
   beamSect: 'W12X26', colSect: 'HSS6X6X.250',   // AISC designations
   md: null,                      // Member Design tab options (mdOpts fills the defaults, MD_DEF)
+  hiltiCopy: null,               // Anchorage tab: units and columns of the copied base plate loads (hiltiCopyOpts fills the defaults)
   midasPaste: ''                 // raw pasted MIDAS beam-force text (saved with project)
 });
 
@@ -6495,6 +6497,66 @@ const anchorStatusCell=v=>v==null?'—':`<b style="color:${v<=1.0?'var(--moss)':
 // the thickness shown beside the stand-off selector: grout pad (drawing only), grout e_b, or air gap e_b
 function anchorGapVal(g){ const b=g.bp||{}, t=(b.standoff||{}).type||'none';
   return t==='none'?anchorPad(g).tg:(t==='grout'?((b.grout||{}).tg||0):((b.standoff||{}).z||0)); }
+// ---- base plate loads for Hilti PROFIS: a tab-separated table (Excel / PROFIS paste) ----
+// One row per LRFD combination at each column, in the designer's and the .pe export's signs and axes:
+// N = P (+ tension), Vx, Vy, Mx, My as anchorCombos, Mz = the column torsion at the base (moment about the
+// column axis, right-hand rule, the same member-end sign as the other components). Forces from the results
+// the anchorage checks use (in-app analysis or pasted MIDAS results).
+const HC_F={lb:[1000,'lb',1], kip:[1,'kip',3]}, HC_M={'ft-lb':[1000/12,'ft-lb',1], 'in-lb':[1000,'in-lb',0], 'kip-ft':[1/12,'kip-ft',3], 'kip-in':[1,'kip-in',2]};
+function hiltiCopyOpts(){ const o=state.hiltiCopy&&typeof state.hiltiCopy==='object'?state.hiltiCopy:{}; state.hiltiCopy=Object.assign({F:'lb', M:'ft-lb', head:true, names:true},o); return state.hiltiCopy; }
+function anchorLoadRows(cols){
+  const loads=anchorComboNames(), three=is3D(state), out=[];
+  const kip=v=>(v||0)/1000, kin=v=>(v||0)*12/1000;
+  cols.forEach(c=>{ loads.forEach(ld=>{
+    const cf=midasColumnForces(ld, three?c.fj:undefined), q=cf[c.ci], r=q&&q.reaction; if(!r) return;
+    const base=q.elem!=null?RESULT_ROWS.filter(x=>x.elem===q.elem && x.load===ld):[];
+    const br=base.find(x=>x.end==='I')||base[0];   // the base element runs up from the base node (I-end at the base)
+    out.push({name:`${c.label} ${ld}`, col:c.label, combo:ld, N:-kip(r.N), Vx:-kip(r.VL), Vy:-kip(r.V), Mx:-kin(r.M), My:-kin(r.ML), Mz:three&&br?kin(br.torsion):0});
+  }); });
+  return out;
+}
+function anchorLoadText(cols){
+  const o=hiltiCopyOpts(), F=HC_F[o.F]||HC_F.lb, M=HC_M[o.M]||HC_M['ft-lb'], rows=anchorLoadRows(cols);
+  const nf=v=>(+(v*F[0]).toFixed(F[2])).toFixed(F[2]), nm=v=>(+(v*M[0]).toFixed(M[2])).toFixed(M[2]);
+  const L=[]; if(o.head) L.push((o.names?['Load combination']:[]).concat([`N [${F[1]}]`,`Vx [${F[1]}]`,`Vy [${F[1]}]`,`Mx [${M[1]}]`,`My [${M[1]}]`,`Mz [${M[1]}]`]).join('\t'));
+  rows.forEach(r=>L.push((o.names?[r.name]:[]).concat([nf(r.N),nf(r.Vx),nf(r.Vy),nm(r.Mx),nm(r.My),nm(r.Mz)]).join('\t')));
+  return {text:L.join('\r\n'), n:rows.length};
+}
+function copyText(text){
+  const fallback=()=>{ const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); return ok?Promise.resolve():Promise.reject(new Error('copy refused')); };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(fallback); }catch(e){}
+  return fallback();
+}
+function anchorCopyLoads(cols, what, btn){
+  const msg=document.getElementById('hcMsg');
+  if(!RESULT_ROWS.length){ if(msg) msg.innerHTML='<span style="color:var(--rust)">No analysis results yet: run the analysis (Results tab).</span>'; return; }
+  const {text,n}=anchorLoadText(cols);
+  if(!n){ if(msg) msg.innerHTML='<span style="color:var(--rust)">No base reactions for these columns.</span>'; return; }
+  const o=hiltiCopyOpts();
+  copyText(text).then(()=>{ if(msg) msg.innerHTML=`<b style="color:var(--moss)">✓ Copied</b> ${n} load combination${n>1?'s':''} (${aesc(what)}; ${resSrcName()} results, force ${HC_F[o.F][1]}, moment ${HC_M[o.M][1]}). Paste into the PROFIS load combinations table or a spreadsheet.`;
+      if(btn){ const t=btn.textContent; btn.textContent='Copied ✓'; setTimeout(()=>btn.textContent=t,1400); } },
+    ()=>{ if(msg) msg.innerHTML='<span style="color:var(--rust)">The browser refused the clipboard. The table is shown below: select it and copy (Ctrl+C).</span>';
+      const box=document.getElementById('hcFallback'); if(box){ box.style.display='block'; box.value=text; box.focus(); box.select(); } });
+}
+function renderHiltiCopyBar(){
+  const host=document.getElementById('hcBar'); if(!host) return; const o=hiltiCopyOpts();
+  host.innerHTML=`<span style="font-size:12px;font-weight:600">Base plate loads for Hilti:</span>
+    <button class="btn" id="hcAll" title="Copy N, Vx, Vy, Mx, My, Mz of every LRFD combination at every column base, tab-separated">Copy all base reactions</button>
+    <label style="font-size:12px">Force <select id="hcF" class="inp">${Object.keys(HC_F).map(k=>`<option value="${k}"${o.F===k?' selected':''}>${HC_F[k][1]}</option>`).join('')}</select></label>
+    <label style="font-size:12px">Moment <select id="hcM" class="inp">${Object.keys(HC_M).map(k=>`<option value="${k}"${o.M===k?' selected':''}>${HC_M[k][1]}</option>`).join('')}</select></label>
+    <label style="font-size:12px"><input type="checkbox" id="hcHead"${o.head?' checked':''}> header row</label>
+    <label style="font-size:12px"><input type="checkbox" id="hcNames"${o.names?' checked':''}> combination names</label>
+    <span id="hcMsg" style="font-size:12px"></span>
+    <textarea id="hcFallback" class="inp" style="display:none;width:100%;height:120px;font-family:var(--mono);font-size:11px;margin-top:6px" readonly></textarea>
+    <div class="hint" style="margin-top:4px">One row per LRFD combination at each column (column label + combination name), columns N, V<sub>x</sub>, V<sub>y</sub>, M<sub>x</sub>, M<sub>y</sub>, M<sub>z</sub>, tab-separated. Signs and axes as the PROFIS .pe export: N + = tension; x along the plate B side, y along N; M<sub>z</sub> = column torsion at the base (3D). Each group's <b>Copy loads</b> button copies only its columns. Set the units to match the PROFIS project settings.</div>`;
+  const all=()=>anchorSupports();
+  document.getElementById('hcAll').onclick=e=>anchorCopyLoads(all(),'all column bases',e.target);
+  document.getElementById('hcF').onchange=e=>{ hiltiCopyOpts().F=e.target.value; };
+  document.getElementById('hcM').onchange=e=>{ hiltiCopyOpts().M=e.target.value; };
+  document.getElementById('hcHead').onchange=e=>{ hiltiCopyOpts().head=e.target.checked; };
+  document.getElementById('hcNames').onchange=e=>{ hiltiCopyOpts().names=e.target.checked; };
+}
 function renderAnchorGroups(){
   const A=anchorState();
   let h=`<table class="rpt"><thead><tr><th>Group</th><th>Columns</th><th>Base plate</th><th>Anchor rods</th><th>Concrete</th><th>Governing ratio</th><th>Governing check · column · combination</th><th></th></tr></thead><tbody>`;
@@ -6517,6 +6579,7 @@ function renderAnchorGroups(){
       <td>${anchorStatusCell(w?w.v:null)}</td><td>${gov}</td>
       <td style="white-space:nowrap"><button class="btn anchOpen" data-g="${g.id}">Open details</button>
         <button class="btn anchPe" data-g="${g.id}" title="Download this group as a Hilti PROFIS Engineering file">PROFIS .pe</button>
+        <button class="btn anchCopy" data-g="${g.id}" title="Copy this group's base plate loads (every combination at its columns) for pasting into Hilti PROFIS or a spreadsheet">Copy loads</button>
         <button class="btn anchDup" data-g="${g.id}" title="Copy this detail into a new group">Copy</button>
         ${A.groups.length>1?`<button class="btn anchDel" data-g="${g.id}" title="Delete this group (its columns move to the first group)">✕</button>`:''}</td></tr>`;
   });
@@ -6537,6 +6600,8 @@ function renderAnchorGroups(){
   host.querySelectorAll('.anchTq').forEach(sel=>sel.addEventListener('change',()=>{ const g=anchorGroup(sel.dataset.g); g.bp=g.bp||{}; g.bp.anchor=g.bp.anchor||{};
     g.bp.anchor.torqued=sel.value==='torqued'; refreshAnchorage(true); }));
   host.querySelectorAll('.anchOpen').forEach(b=>b.addEventListener('click',()=>{ A.sel=b.dataset.g; openAnchorGroup(b.dataset.g); renderAnchorGroups(); renderAnchorChecks(); }));
+  host.querySelectorAll('.anchCopy').forEach(b=>b.addEventListener('click',()=>{ const g=anchorGroup(b.dataset.g); anchorCopyLoads(anchorColumnsOf(g.id), g.name, b); }));
+  renderHiltiCopyBar();
   host.querySelectorAll('.anchPe').forEach(b=>b.addEventListener('click',()=>{ openAnchorGroup(b.dataset.g); setTimeout(()=>_bpadWin.BPAD_EMBED.exportProfis(),300); }));
   host.querySelectorAll('.anchDup').forEach(b=>b.addEventListener('click',()=>{ const src=anchorGroup(b.dataset.g), id=anchorNewId();
     A.groups.push({id, name:src.name+' copy', bp:JSON.parse(JSON.stringify(src.bp||{}))}); A.sel=id; refreshAnchorage(false); }));
