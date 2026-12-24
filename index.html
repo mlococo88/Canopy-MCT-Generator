@@ -212,6 +212,26 @@
   }
 .md-grid{display:grid;grid-template-columns:210px minmax(0,1fr);gap:6px 12px;align-items:center;max-width:720px;font-size:12px}
 .md-grid select.inp{max-width:360px}
+/* Anchorage tab */
+.subnav{display:flex;gap:2px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-top:none;border-radius:0 0 5px 5px;padding:0 8px;margin-bottom:18px}
+.subnav button{font:600 12px var(--sans);padding:9px 16px;border:none;border-bottom:3px solid transparent;background:none;cursor:pointer;color:var(--muted);white-space:nowrap} .subnav button:hover{color:var(--steel)} .subnav button.active{color:var(--steel);border-bottom-color:var(--steel)}
+.achips{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:8px} .achips:empty{display:none}
+.achip{display:grid;grid-template-columns:auto auto;gap:0 14px;text-align:left;font:12px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line-strong);border-radius:5px;padding:6px 11px;cursor:pointer}
+.achip:hover{border-color:var(--steel)} .achip.on{border-color:var(--steel);box-shadow:inset 0 0 0 1px var(--steel);background:var(--steel-light)}
+.achip-n{font-weight:700} .achip-s{grid-column:1/-1;font-size:11px;color:var(--muted)}
+.agrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start} @media (max-width:1100px){.agrid{grid-template-columns:minmax(0,1fr)}}
+.aform{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;align-items:start}
+.afs{border:1px solid var(--line);border-radius:4px;padding:6px 12px 10px;min-width:0} .afs legend{font-size:11px;font-weight:700;color:var(--steel);padding:0 5px}
+.af{display:grid;grid-template-columns:minmax(0,1fr) 152px 22px;gap:6px;align-items:center;font-size:12px;margin-top:6px} .af .inp{width:100%} .af input.inp{text-align:right} .af .unit{font:10px var(--mono);color:var(--muted)}
+.hcl{font-size:12px;display:inline-flex;gap:5px;align-items:center}
+table.atl th,table.atl td{text-align:left} table.atl td{vertical-align:top} .atl .sm{color:var(--muted);font-size:10.5px}
+.agrp td{background:var(--paper);font:600 11px var(--sans);color:var(--steel);padding-top:7px} table.rpt tr.sel td{background:#fdf3dd} .arow{cursor:pointer} .arow:hover td{background:#f4f1ea}
+.atag{font:600 10px var(--sans);color:var(--ink);border:1px solid var(--amber);border-radius:3px;padding:0 4px}
+.abar{display:inline-block;position:relative;width:90px;height:9px;background:#ebe7dc;border-radius:2px;vertical-align:middle;margin-right:6px} .abar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px} .abar s{position:absolute;left:80%;top:-3px;bottom:-3px;width:1.5px;background:var(--ink)}
+.akv{margin-top:8px;font-family:var(--sans);font-size:12px} .akv th{width:120px;text-align:left;font-weight:600;color:var(--muted);vertical-align:top} .akv td{text-align:left}
+table.acm th,table.acl th{vertical-align:bottom;white-space:normal} table.acm td.ng{color:var(--rust);background:var(--rust-light)} table.acm td.hi{background:#fdf3dd} table.acm td.gov{font-weight:700}
+@media (max-width:640px){.abar{display:none}}
+#hcTable td.why{text-align:left;font-family:var(--sans);min-width:260px} #hcTable thead th{position:sticky;top:0} #hcTable td:first-child{white-space:nowrap} table.acl td:nth-child(3):not(#hcTable td),table.acl td:nth-child(4):not(#hcTable td),table.acl th:nth-child(3):not(#hcTable th),table.acl th:nth-child(4):not(#hcTable th){text-align:left}
 table.md-sum th,table.md-sum td,table.md-cs th,table.md-cs td,table.md-dfl th,table.md-dfl td{text-align:left}
 table.md-k th,table.md-k td{text-align:left} #mdCb{width:80px;justify-self:start}
 table.md-sum tr.sel td{background:#fdf3dd}
@@ -775,26 +795,59 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
 
 <section class="tabpage" id="tab-anchor">
   <div class="onecol">
-    <div class="panel">
-      <div class="panel-head"><h2>Anchorage groups</h2><span class="tag">base plate &amp; anchor rods · AISC DG1 · ACI 318-19 Ch. 17</span></div>
+    <div class="panel" style="margin-bottom:0;border-radius:5px 5px 0 0">
+      <div class="panel-head"><h2>Column base anchorage</h2><span class="tag">base plate &amp; anchor rods · AISC DG1 · ACI 318-19 Ch. 17 · as Hilti PROFIS</span></div>
       <div class="panel-body">
-        <div class="hint" style="margin-bottom:8px">Each group is one base plate and anchorage detail, designed with the Base Plate &amp; Anchor Bolt Designer (All-Structural). Assign columns to groups below: a group is checked for every LRFD combination at every column assigned to it, using the column base reactions from the analysis on the Results tab. Open a group to edit its plate, rods, concrete, grout and reinforcement in the full designer, print its report, or export it to Hilti PROFIS Engineering. The column section comes from the canopy model.</div>
-        <div id="anchorStatus" style="font-size:12px;margin-bottom:8px"></div>
-        <div class="toolbar" style="margin:0 0 8px"><button class="btn primary" id="anchorAdd">+ Add group</button><button class="btn" id="anchorRecheck">↻ Re-check all groups</button></div>
-        <div id="hcBar" class="toolbar" style="margin:0 0 8px;gap:8px;align-items:center;flex-wrap:wrap"></div>
-        <div id="anchorGroups"></div>
-        <div id="anchorChecks" style="margin-top:14px"></div>
-        <details id="anchorHilti" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">How these checks match Hilti PROFIS Engineering</summary><div id="anchorHiltiBody" class="hint" style="margin-top:6px;line-height:1.55"></div></details>
+        <div id="anchorStatus" style="font-size:12px"></div>
+        <div id="anchorChips" class="achips"></div>
       </div>
     </div>
-    <div class="panel">
-      <div class="panel-head"><h2>Column assignment</h2><span class="tag">which anchorage group each column base uses</span></div>
-      <div class="panel-body"><div id="anchorAssign"></div></div>
-    </div>
-    <div class="panel" id="anchorDetail" style="display:none">
-      <div class="panel-head"><h2 id="anchorDetailTitle">Base Plate &amp; Anchor Bolt Designer</h2>
-        <span style="display:flex;gap:8px;align-items:center"><button class="btn" id="anchorPe">Export to Hilti PROFIS (.pe)</button><button class="btn" id="anchorPrint">Print / PDF report</button><button class="btn" id="anchorClose">Close</button></span></div>
-      <div class="panel-body" style="padding:0"><iframe id="bpadFrame" title="Base Plate &amp; Anchor Bolt Designer" style="width:100%;height:88vh;border:0;display:block;background:#fff"></iframe></div>
+    <div id="anchorMain" style="display:none">
+      <div class="subnav" id="anchorSubnav" role="tablist" aria-label="Anchorage">
+        <button role="tab" data-sub="setup">Setup</button><button role="tab" data-sub="results">Results</button><button role="tab" data-sub="design">Full design</button><button role="tab" data-sub="hilti">Hilti PROFIS</button>
+      </div>
+      <div id="anchorSub-setup">
+        <div class="panel">
+          <div class="panel-head"><h2>Detail of the selected group</h2><span class="tag">one base plate and anchor rod detail per group</span></div>
+          <div class="panel-body"><div id="anchorGroups"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Column assignment</h2><span class="tag">which group each column base uses, and its governing ratio</span></div>
+          <div class="panel-body"><div id="anchorAssign"></div></div>
+        </div>
+      </div>
+      <div id="anchorSub-results" style="display:none">
+        <div class="panel" id="anchorAllWrap" style="display:none">
+          <div class="panel-head"><h2>All groups</h2><span class="tag">click a row to select the group</span></div>
+          <div class="panel-body" style="overflow-x:auto"><div id="anchorAll"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2 id="anchorResTitle">Every check</h2><span class="tag">governing combination of each check</span></div>
+          <div class="panel-body"><div id="anchorChecks"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2 id="anchorColTitle">Every column</h2><span class="tag">largest ratio of each check at each column base</span></div>
+          <div class="panel-body"><div id="anchorPerCol"></div></div>
+        </div>
+      </div>
+      <div id="anchorSub-design" style="display:none">
+        <div class="panel" id="anchorDetail">
+          <div class="panel-head"><h2 id="anchorDetailTitle">Base Plate &amp; Anchor Bolt Designer</h2>
+            <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="anchorPe">Export to Hilti PROFIS (.pe)</button><button class="btn" id="anchorPrint">Print / PDF report</button></span></div>
+          <div class="panel-body"><div class="toolbar" id="anchorListD" style="margin:0 0 4px"></div><div class="hint" id="anchorDesignMsg"></div></div>
+          <iframe id="bpadFrame" title="Base Plate &amp; Anchor Bolt Designer" style="width:100%;height:88vh;border:0;border-top:1px solid var(--line);display:block;background:#fff"></iframe>
+        </div>
+      </div>
+      <div id="anchorSub-hilti" style="display:none">
+        <div class="panel">
+          <div class="panel-head"><h2>Base plate loads for Hilti PROFIS</h2><span class="tag">copy and paste, or export a .pe file</span></div>
+          <div class="panel-body"><div id="hcBar"></div></div>
+        </div>
+        <div class="panel" id="anchorHilti">
+          <div class="panel-head"><h2>How these checks match Hilti PROFIS Engineering</h2></div>
+          <div class="panel-body"><div id="anchorHiltiBody" class="hint" style="line-height:1.55;max-width:1000px"></div></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -4553,12 +4606,17 @@ async function buildReportModel(){
   if(hasRes && anchorInUse()){ try{ await anchorEvaluateAll(); }catch(e){ console.warn('anchorage',e); }
     const A2=anchorState(), gs=A2.groups.filter(gr=>anchorColumnsOf(gr.id).length);
     if(gs.length) sections.push({title:'Column base anchorage', subs:[
-      {title:'Basis', key:'A-sum', items:[rpNote(`Each anchorage group is one base plate and anchor rod detail, checked with the Base Plate & Anchor Bolt Designer (All-Structural) for every LRFD combination at every column assigned to it: AISC Design Guide 1 (bearing, plate bending), AISC 360 J3.10, ACI 318-19 Chapter 17 (cast-in anchors). ${is3d?'The torsion about the column axis is part of every combination: each anchor takes V/n plus T r_i/Σr² perpendicular to its radius, added as vectors; breakout with ψ_ec,V (ACI 318-19 §17.7.2.3). ':''}The assumptions follow Hilti PROFIS Engineering; see the "How these checks match Hilti PROFIS" panel on the [[tab:anchor|Anchorage tab]]. The full worked calculation of a group is its designer Report (Anchorage tab, Open details).`)]},
+      {title:'Basis', key:'A-sum', items:[rpNote(`Each anchorage group is one base plate and anchor rod detail, checked with the Base Plate & Anchor Bolt Designer (All-Structural) for every LRFD combination at every column assigned to it: AISC Design Guide 1 (bearing, plate bending), AISC 360 J3.10, ACI 318-19 Chapter 17 (cast-in anchors). ${is3d?'The torsion about the column axis is part of every combination: each anchor takes V/n plus T r_i/Σr² perpendicular to its radius, added as vectors; breakout with ψ_ec,V (ACI 318-19 §17.7.2.3). ':''}The assumptions follow Hilti PROFIS Engineering; see "How these checks match Hilti PROFIS" on the [[tab:anchor|Anchorage tab]], Hilti PROFIS subtab. The full worked calculation of a group is its designer Report (Anchorage tab, Full design).`)]},
       ...gs.map(gr=>{ const d=anchorGroupDesc(gr), ev=_anchorEval[gr.id]||{}, w=anchorWorst(ev);
         return {title:`${gr.name}: ${anchorColumnsOf(gr.id).length} column${anchorColumnsOf(gr.id).length>1?'s':''}`, items:F([kv([['Columns', anchorColumnsOf(gr.id).map(c=>c.label).join(', ')],['Base plate', d.plate],['Anchor rods', d.rods],['Concrete', d.conc],['Stand-off', d.grout],
             ['Anchor shear', gr.shareHilti!==false?'shared equally, V/n (as Hilti PROFIS)':'by the governing ACI Fig. R17.7.2.1b case'],
             ['Governing', !w?'not checked':isFinite(w.v)?`${f(w.v,2)} ${w.v<=1?'OK':'NG'}, ${w.label} (${w.combo||''})`:`NG, ${w.label} (no result, or a strength of zero)`]]),
-          ev.checks?{type:'table', head:['Check','Reference','Ratio','Governing combination'], rows:ev.checks.map(c=>[c.label,c.ref||'',c.na?'n/a':{t:isFinite(c.dcr)?f(c.dcr,3):'NG',n:true,cls:c.dcr<=1?'ok':'ng'},c.combo||''])}:null,
+          ev.checks?{type:'table', caption:`${gr.name}: every check at its governing combination (${sep3(String(ev.n))} combinations checked).`, head:['Check','Reference','Demand','Capacity','Ratio','Governing column, combination'], wide:true,
+            rows:ev.checks.map(c=>{ const q=anchorDemCap(c), cp=c.dc&&/^\u03c6/.test(c.dc.capTxt||'')?` ($\\phi ${c.dc.capTxt.slice(1).replace(/_([A-Za-z]+)/,'_{$1}')}$)`:''; return [c.label,c.ref||'',q?q.dem:'',q?q.cap+cp:'',c.na?'n/a':{t:isFinite(c.dcr)?f(c.dcr,3):'NG',n:true,cls:c.dcr<=1?'ok':'ng'},c.combo||'']; })}:null,
+          ev.checks?(()=>{ const P=anchorPerColumn(ev), lb=anchorModeLabels(ev), by=new Map((ev.combos||[]).map(c=>[c.name,c])), F=v=>({t:uForce((v||0)*1000),n:true}), M=v=>({t:uMom((v||0)*1000/12),n:true});
+            return {type:'table', caption:`${gr.name}: governing ratio at each column and the loads of that combination (N positive in tension; x along the canopy length, y along the frame).`, wide:true,
+              head:['Column','Ratio','Governing check','Combination',`N (${uForceLbl()})`,`$V_x$ (${uForceLbl()})`,`$V_y$ (${uForceLbl()})`,`$M_x$ (${uMomLbl()})`,`$M_y$ (${uMomLbl()})`].concat(is3d?[`$M_z$ (${uMomLbl()})`]:[]),
+              rows:anchorColumnsOf(gr.id).filter(c=>P[c.label]).map(c=>{ const q=P[c.label], l=by.get(String(q.combo).replace(/ \(FEA\)$/,''))||{}; return [c.label,{t:isFinite(q.worst)?f(q.worst,2)+(q.worst<=1?' OK':' NG'):'NG',n:true,cls:q.worst<=1?'ok':'ng'},lb[q.worstKey]||q.worstKey,anchorLoadOf(q.combo),F(l.P),F(l.Vx),F(l.Vy),M(l.Mx),M(l.My)].concat(is3d?[M(l.T)]:[]); })}; })():null,
           ev.blockers?rpNote('Not checked: '+ev.blockers.join('; '),true):null, ev.err?rpNote('Designer error: '+ev.err,true):null,
           ev.warns&&ev.warns.length?rpNote('Designer warnings: '+ev.warns.slice(0,6).join('; ')+(ev.warns.length>6?' …':'')):null])}; })]});
   }
@@ -6635,10 +6693,10 @@ function renderAnchorHilti(){
   const el=document.getElementById('anchorHiltiBody'); if(!el) return;
   const A=anchorState(), tors=A.groups.map(g=>({g, t:anchorColumnsOf(g.id).length?anchorBaseTorsion(g.id):{T:0,at:''}}));
   const li=a=>'<ul style="margin:4px 0 8px 18px">'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
-  el.innerHTML=`<p style="margin:0 0 6px">The anchorage checks use the same assumptions as Hilti PROFIS Engineering (ACI 318-19 Chapter 17, cast-in anchors) wherever the inputs below match, so a group exported with <b>PROFIS .pe</b> gives the same capacities. One thing can still differ: the concrete breakout row in shear (below). The base plate designer was validated against PROFIS runs (its Validation tab); the canopy runs that designer unchanged.</p>
+  el.innerHTML=`<p style="margin:0 0 6px">The anchorage checks use the same assumptions as Hilti PROFIS Engineering (ACI 318-19 Chapter 17, cast-in anchors) wherever the inputs below match, so a group exported as a <b>PROFIS .pe</b> file gives the same capacities. One thing can still differ: the concrete breakout row in shear (below). The base plate designer was validated against PROFIS runs (its Validation tab); the canopy runs that designer unchanged.</p>
   <b>Inputs that must match PROFIS</b>
   ${li([
-   `<b>Stand-off installation</b> (selector in each group row, or "Grout &amp; Stand-off" in the designer). These are the four PROFIS types:
+   `<b>Stand-off installation</b> (selector on the Setup subtab, or "Grout &amp; Stand-off" in the designer). These are the four PROFIS types:
     <table style="margin:4px 0;font-size:11.5px;border-collapse:collapse;font-family:var(--sans)" class="hiltiSo"><thead><tr><th>Type</th><th>Use for</th><th>Anchor shear in PROFIS and here</th></tr></thead><tbody>
     <tr><td>Without stand-off</td><td>Plate on a thin leveling grout pad or bearing on the concrete</td><td>Plate bears on the concrete. No 0.80 grout factor, no rod bending. A grout pad entered here is drawn and taken off, but, as in PROFIS, not used in the anchor design.</td></tr>
     <tr><td>With grouting</td><td>A grouted stand-off you want PROFIS to check (e<sub>b</sub> = grout thickness)</td><td>φV<sub>sa</sub> × 0.80 (ACI 318-19 §17.7.1.2.1) <i>and</i> the steel-with-lever-arm check: the rods bend over e<sub>b</sub> + t/2 with restraint level α<sub>M</sub> = 2.0.</td></tr>
@@ -6659,7 +6717,7 @@ function renderAnchorHilti(){
    ...A.groups.filter(g=>anchorColumnsOf(g.id).length).map(g=>{ const sh=(_anchorEval[g.id]||{}).shear; if(!sh||!sh.Vu) return `${aesc(g.name)}: no shear.`;
      return `${aesc(g.name)} (${g.shareHilti!==false?'Shear V/n (Hilti)':'Shear by ACI case'}): breakout ${Object.entries(sh.cases).map(([k,n])=>`${k==='all'?'all anchors':k==='single'?'single row':'Case '+k} in ${n} combination${n>1?'s':''}`).join(', ')}; largest anchor shear ${uForce(sh.Vu*1000)} ${uForceLbl()} = <b>${f(sh.k,2)} × V/n</b> (V = ${uForce(sh.Vres*1000)} ${uForceLbl()}, n = ${sh.n}; ${aesc(sh.combo)}).`; })])}
   <b>Column-base torsion (moment about the column axis)</b>
-  ${li([`3D model: the torsion T of every combination is in the checks. Each anchor takes V/n plus T·r<sub>i</sub>/Σr² perpendicular to its radius, added as vectors (elastic, about the center of the anchor group); steel shear uses the largest anchor shear, concrete breakout is checked toward every direction with ψ<sub>ec,V</sub> (ACI 318-19 §17.7.2.3), and pryout uses the sum of the anchor shears. T is M<sub>z</sub> in <b>Copy loads</b> and in the PROFIS .pe export (+ counter-clockwise seen from above). The sign PROFIS uses for M<sub>z</sub> is not confirmed by a test file: compare the anchor shears after the import.${tors.length?'<br>'+tors.map(x=>`${aesc(x.g.name)}: ${x.t.T>0?`largest base torsion ${uMom(x.t.T)} ${uMomLbl()} (${aesc(x.t.at)})`:(is3D(state)?'no torsion':'2D frame, no torsion')}`).join('<br>'):''}`,
+  ${li([`3D model: the torsion T of every combination is in the checks. Each anchor takes V/n plus T·r<sub>i</sub>/Σr² perpendicular to its radius, added as vectors (elastic, about the center of the anchor group); steel shear uses the largest anchor shear, concrete breakout is checked toward every direction with ψ<sub>ec,V</sub> (ACI 318-19 §17.7.2.3), and pryout uses the sum of the anchor shears. T is M<sub>z</sub> in the copied loads and in the PROFIS .pe export (+ counter-clockwise seen from above). The sign PROFIS uses for M<sub>z</sub> is not confirmed by a test file: compare the anchor shears after the import.${tors.length?'<br>'+tors.map(x=>`${aesc(x.g.name)}: ${x.t.T>0?`largest base torsion ${uMom(x.t.T)} ${uMomLbl()} (${aesc(x.t.at)})`:(is3D(state)?'no torsion':'2D frame, no torsion')}`).join('<br>'):''}`,
    ])}
   <b>Plate flexibility</b>
   ${li([`The checks assume a rigid plate, as a standard PROFIS design does. To compare with a PROFIS CBFEM (flexible plate) run, open the group and switch on "Plate finite element analysis" on the designer's Distribution tab: every combination is then also checked with the anchor forces of the finite element analysis and the higher ratio governs. It runs in the background and is off by default.`])}`;
@@ -6736,7 +6794,8 @@ function anchorPad(g){
     g.pad={tg:(so.type&&so.type!=='none')?1.0:(gt.present===false?0:(gt.tg!=null?+gt.tg:1.0))}; }
   return g.pad;
 }
-function anchorDesignState(g){
+const ANCHOR_LIST_NOTE=/\n*\[Canopy load list\][^\n]*/g;   // the sentence added to the designer's assumptions, never stored in the group
+function anchorDesignState(g, short){
   const st=JSON.parse(JSON.stringify(g.bp||{}));
   anchorPad(g);
   // match Hilti: without stand-off = plate on concrete (no §17.7.1.2.1 0.80 grout factor, no grout bearing limit)
@@ -6747,6 +6806,9 @@ function anchorDesignState(g){
   st.shear=Object.assign({}, st.shear||{}, {hiltiDist: g.shareHilti!==false});
   st.col=Object.assign({}, st.col||{}, anchorColumnInputs());
   st.combos=anchorCombos(g.id);
+  if(short){ const keep=anchorKeep(g), n=st.combos.length; st.combos=st.combos.filter(c=>keep.has(c.name));
+    st.assume=`${st.assume||''}${st.assume?'\n':''}[Canopy load list] ${st.combos.length} of the ${n} LRFD combinations checked are listed: the governing one of each check, the governing one at each column, and the largest of each load. The canopy app checks this detail for all ${n}.`; }
+  if(!(st.detailCombo<st.combos.length)) st.detailCombo=0;
   st.proj=Object.assign({}, st.proj||{}, {name:`${(document.getElementById('projName')||{}).value||'Canopy'} - ${g.name}`});
   return st;
 }
@@ -6758,7 +6820,7 @@ window.__bpadHost={
   changed(json){
     const A=anchorState(); if(_bpadLoading || !A.open) return;
     const g=anchorGroup(A.open); if(!g) return;
-    const st=JSON.parse(json); delete st.combos;
+    const st=JSON.parse(json); delete st.combos; if(typeof st.assume==='string') st.assume=st.assume.replace(ANCHOR_LIST_NOTE,'');
     // a grout pad ticked in the designer for a plate without stand-off: keep its thickness for the
     // drawings, design without it (as Hilti), and show the designer the state actually designed
     let reload=false;
@@ -6800,7 +6862,7 @@ async function anchorEvaluateAll(){
   A.groups.forEach(g=>{ if(!g.bp||!g.bp.plate) g.bp=anchorNewGroupState(); });
   _anchorEval={};
   _bpadWin.BPAD_EMBED.feaReset();
-  A.groups.forEach(g=>{ const st=anchorDesignState(g); _anchorEval[g.id]=st.combos.length?_bpadWin.BPAD_EMBED.evaluate(st,g.id):{ok:false, empty:true}; _anchorEval[g.id].n=st.combos.length; });
+  A.groups.forEach(g=>{ const st=anchorDesignState(g); _anchorEval[g.id]=st.combos.length?_bpadWin.BPAD_EMBED.evaluate(st,g.id):{ok:false, empty:true}; _anchorEval[g.id].n=st.combos.length; _anchorEval[g.id].combos=st.combos; });
   _bpadWin.BPAD_EMBED.feaRun();
   return true;
 }
@@ -6821,61 +6883,303 @@ function anchorGroupDesc(g){
 }
 
 
-// ---- UI ----
+// ---- UI: the group chips, then four subtabs (Setup, Results, Full design, Hilti PROFIS) for the selected group ----
+let anchorSub='setup', _anchorRun=0, _design={id:null, sig:'', short:null, names:new Set()};
+const ANCHOR_SUBS=['setup','results','design','hilti'];
 async function refreshAnchorage(reloadOpen){
-  const A=anchorState(), status=document.getElementById('anchorStatus');
+  const A=anchorState(), status=document.getElementById('anchorStatus'), main=document.getElementById('anchorMain');
+  if(reloadOpen) _design.id=null;   // the designer view shows an older state of the group
   if(!RESULT_ROWS.length){
     if(!(APP_RES&&APP_RES.rows&&APP_RES.rows.length)){ try{ runAnalysis(true); }catch(e){} }
   }
-  if(!RESULT_ROWS.length){ status.innerHTML='<span style="color:var(--rust)">No analysis results yet — run the in-app analysis or paste MIDAS results on the Results tab.</span>'; return; }
-  status.innerHTML='<span style="color:var(--muted)">Loading the base plate designer…</span>';
+  if(!RESULT_ROWS.length){ main.style.display='none'; status.innerHTML='<span style="color:var(--rust)">No analysis results yet — run the in-app analysis or paste MIDAS results on the Results tab.</span>'; return; }
+  const run=++_anchorRun;
+  status.innerHTML=`<span style="color:var(--muted)">${_bpadReady?'Checking every combination…':'Loading the base plate designer…'}</span>`;
   await bpadEnsure();
   anchorEnsure();
+  await new Promise(r=>setTimeout(r,30));   // the line above is painted before the checks run
+  if(run!==_anchorRun) return;              // a later change is being checked instead
   const t0=performance.now();
   await anchorEvaluateAll();
-  const ms=performance.now()-t0;
-  status.innerHTML=`<b style="color:var(--moss)">✓</b> ${A.groups.length} anchorage group${A.groups.length>1?'s':''} checked against ${resSrcName()} results in ${ms.toFixed(0)} ms. Designer: BasePlateAnchorDesigner.html @ ${document.getElementById('bpadGz').dataset.commit} (All-Structural).`;
+  if(run!==_anchorRun) return;
+  const ms=performance.now()-t0, nC=A.groups.reduce((a,g)=>a+((_anchorEval[g.id]||{}).n||0),0);
+  status.innerHTML=`<b style="color:var(--moss)">✓</b> ${A.groups.length} group${A.groups.length>1?'s':''}, ${anchorSupports().length} column base${anchorSupports().length>1?'s':''}, ${sep3(String(nC))} load combinations checked against ${resSrcName()} results in ${(ms/1000).toFixed(1)} s. <span style="color:var(--muted)">Designer: BasePlateAnchorDesigner.html @ ${document.getElementById('bpadGz').dataset.commit} (All-Structural).</span>`;
   const feaP=A.groups.filter(g=>{ const e=_anchorEval[g.id]; return e&&e.fea&&e.fea.code!=='done'; });
   if(feaP.length) status.innerHTML+=`<div style="color:var(--rust);margin-top:4px">Plate finite element analysis is switched on for ${feaP.map(g=>aesc(g.name)).join(', ')} and has no result yet${feaP.some(g=>['none','stale','run'].includes(_anchorEval[g.id].fea.code))?'. It runs in the background, one group after another, and the checks update when it finishes':': '+feaP.map(g=>aesc(_anchorEval[g.id].fea.msg)).join(' ')}. Until then the group reads as not passing; wait before you make the report or drawings.</div>`;
-  renderAnchorGroups(); renderAnchorAssign(); renderAnchorChecks(); renderAnchorHilti();
-  // the open group's designer view gets the new loads when they change
-  const sig=anchorLoadsSig();
-  if(A.open && (reloadOpen || sig!==_anchorSig)) openAnchorGroup(A.open, true);
-  _anchorSig=sig;
+  main.style.display='';
+  _anchorSig=anchorLoadsSig();
+  renderAnchorage();
 }
+// draw the chips and the open subtab (the others are drawn when they are opened)
+function renderAnchorage(){
+  renderAnchorChips();
+  document.querySelectorAll('#anchorSubnav button').forEach(b=>{ const on=b.dataset.sub===anchorSub; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
+  ANCHOR_SUBS.forEach(k=>{ document.getElementById('anchorSub-'+k).style.display=k===anchorSub?'':'none'; });
+  if(anchorSub==='setup'){ renderAnchorGroups(); renderAnchorAssign(); }
+  else if(anchorSub==='results') renderAnchorChecks();
+  else if(anchorSub==='design') anchorDesignSync();
+  else { renderHiltiCopyBar(); renderAnchorHilti(); }
+}
+function anchorGoSub(sub){ anchorSub=sub; renderAnchorage(); }
+function anchorSelect(id){ anchorState().sel=id; renderAnchorage(); }
 function anchorWorst(ev){
   if(!ev||!ev.ok) return null;
   let w=null; ev.checks.forEach(c=>{ if(c.na) return; const v=isFinite(c.dcr)?c.dcr:Infinity; if(!w||v>w.v) w={v, label:c.label, combo:c.combo}; });
   return w;
 }
 const anchorStatusCell=v=>v==null?'—':`<b style="color:${v<=1.0?'var(--moss)':'var(--rust)'}">${isFinite(v)?f(v,2):'∞'} ${v<=1.0?'OK':'NG'}</b>`;
+const anchorColOf=name=>String(name).split(' · ')[0], anchorLoadOf=name=>String(name).split(' · ').slice(1).join(' · ');
+// governing combination at each of a group's columns: label -> {combo, worst, worstKey, d}, and the largest ratio of each check there
+function anchorPerColumn(ev){
+  const out={}; if(!ev||!ev.ok) return out;
+  ev.rows.forEach(r=>{ const c=anchorColOf(r.combo), q=out[c]||(out[c]={worst:-1, max:{}});
+    Object.keys(r.d).forEach(k=>{ if(r.d[k]===undefined) return; const v=isNaN(r.d[k])?Infinity:r.d[k]; if(!(q.max[k]>=v)) q.max[k]=v; });
+    if(r.worst>q.worst){ q.worst=r.worst; q.worstKey=r.worstKey; q.combo=r.combo; } });
+  return out;
+}
+const anchorModeLabels=ev=>{ const m={}; ((ev&&ev.modes)||[]).forEach(x=>{ m[x.key]=x.label; }); return m; };
+// The combinations that decide a design: the governing one of every check, the governing one at every column, and the largest
+// of each load. The checks of a group are the same with these alone as with every combination, so the designer view, the
+// PROFIS file and the copied table list only these unless "every combination" is chosen. Map: name -> why it is listed.
+function anchorKeep(g, label){
+  const ev=_anchorEval[g.id]||{}, all=(ev.combos||[]).filter(c=>!label||anchorColOf(c.name)===label), have=new Set(all.map(c=>c.name)), why=new Map();
+  const add=(n,t)=>{ n=String(n||'').replace(/ \(FEA\)$/,''); if(!have.has(n)) return; const w=why.get(n)||[]; if(!w.includes(t)) w.push(t); why.set(n,w); };
+  if(ev.ok){ const pc=anchorPerColumn(ev), lb=anchorModeLabels(ev);
+    if(!label) ev.checks.forEach(c=>{ if(!c.na && !(c.dcr<=0)) add(c.combo, c.label); });
+    else { const best={}; ev.rows.forEach(r=>{ if(anchorColOf(r.combo)!==label) return; Object.keys(r.d).forEach(k=>{ const v=isNaN(r.d[k])?Infinity:r.d[k]; if(v>0&&(!best[k]||v>best[k][0])) best[k]=[v,r.combo]; }); });
+      Object.keys(best).forEach(k=>add(best[k][1], lb[k]||k)); }
+    Object.keys(pc).forEach(c=>{ if(!label||c===label) add(pc[c].combo, 'governs at '+c); }); }
+  [['largest tension N',c=>c.P],['largest compression N',c=>-c.P],['largest Vx',c=>Math.abs(c.Vx)],['largest Vy',c=>Math.abs(c.Vy)],['largest shear',c=>Math.hypot(c.Vx,c.Vy)],
+   ['largest Mx',c=>Math.abs(c.Mx)],['largest My',c=>Math.abs(c.My)],['largest Mz',c=>Math.abs(c.T||0)]].forEach(([t,v])=>{ let m=null; all.forEach(c=>{ if(v(c)>1e-6&&(!m||v(c)>v(m))) m=c; }); if(m) add(m.name,t); });
+  return why;
+}
+const anchorFeaOn=g=>!!(((g.bp||{}).forceModel||{}).fea||{}).on;
+// the short list is used unless every combination is asked for (or the plate finite element analysis runs on them all)
+function anchorShort(g){ return anchorState().list!=='all' && !anchorFeaOn(g); }
+
+// ---- chips ----
+function renderAnchorChips(){
+  const A=anchorState(), host=document.getElementById('anchorChips');
+  host.innerHTML=A.groups.map(g=>{ const ev=_anchorEval[g.id], w=anchorWorst(ev), n=anchorColumnsOf(g.id).length, on=g.id===A.sel;
+    return `<button class="achip${on?' on':''}" data-g="${g.id}" aria-pressed="${on}"><span class="achip-n">${aesc(g.name)}</span><span>${w?anchorStatusCell(w.v):(n?'<b style="color:var(--rust)">not checked</b>':'<span class="sm">no columns</span>')}</span>
+      <span class="achip-s">${n} column${n===1?'':'s'}${w?' · '+aesc(w.label):''}</span></button>`; }).join('')+`<button class="btn" id="anchorAdd" title="Add another base plate and anchor detail">+ Add group</button>`;
+  host.querySelectorAll('.achip').forEach(b=>b.addEventListener('click',()=>anchorSelect(b.dataset.g)));
+  document.getElementById('anchorAdd').onclick=()=>{ const id=addAnchorGroup(); A.sel=id; anchorSub='setup'; refreshAnchorage(false); };
+}
+
+// ---- sketch of a group's plate, rods and pedestal (plan and section, to scale) ----
+function anchorSketch(g){
+  const G=dxfAnchorGeo(g), P=G.P, R=G.R, C=G.Cn, geo=(_anchorEval[g.id]||{}).geo, dia=+R.dia||1, B=+P.B||1, N=+P.N||1, t=+P.t||1, hef=+R.hef||0, cp=G.cp;
+  const pts=geo&&geo.pts&&geo.pts.length?geo.pts:G.ys.flatMap(y=>G.xs.map(x=>[x,y])), cPl=geo&&geo.circPlate, cPi=geo&&geo.circPier, pd=cPi?(+C.D||0):0;
+  const Bx=cPi?pd:(+C.Bx||B), By=cPi?pd:(+C.By||N), H=+C.H||hef+6, gap=G.gap||0;
+  const dep=Math.min(H, Math.max(hef+Math.max(6,0.35*hef), 12)), cut=dep<H-1e-6, colH=Math.max(8, 0.55*N), rod=Math.max(2.2*dia, 1.5);
+  const wP=Math.max(Bx,B)+(Math.abs(G.px)*2), hP=Math.max(By,N)+(Math.abs(G.py)*2), wS=Math.max(By,N)+(Math.abs(G.py)*2), up=gap+t+colH;
+  const W=580, pad=46, mid=74, s=Math.min((W-pad-86-mid)/(wP+wS), 300/Math.max(hP, dep+up)), hh=Math.max(hP, dep+up)*s, Hh=hh+74;
+  const cx=pad+wP*s/2, cy=26+hP*s/2, X=x=>cx+x*s, Y=y=>cy-y*s, o=[], n1=v=>v.toFixed(1), q=v=>+(+v).toFixed(3)+'″';
+  const line=(a,b,c,d,st)=>o.push(`<line x1="${n1(a)}" y1="${n1(b)}" x2="${n1(c)}" y2="${n1(d)}" ${st}/>`), rect=(x,y,w,h,st)=>o.push(`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" ${st}/>`);
+  const txt=(x,y,m,a)=>o.push(`<text x="${n1(x)}" y="${n1(y)}" text-anchor="${a||'middle'}" font-size="10.5" fill="#3d3a33">${m}</text>`), rtx=(x,y,m)=>o.push(`<text transform="translate(${n1(x)} ${n1(y)}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="#3d3a33">${m}</text>`);
+  const dl='stroke="#8d887b" stroke-width="0.8"', cn='fill="#ebe7dc" stroke="#8d887b" stroke-width="1"', pl='fill="#cfdde6" stroke="#1d4e6b" stroke-width="1.3"', co='fill="#1d4e6b" fill-opacity="0.35" stroke="#1d4e6b" stroke-width="1"', an='fill="#b3502d" stroke="#7a3319" stroke-width="0.8"';
+  const dH=(a,b,y,m)=>{ line(a,y,b,y,dl); line(a,y-4,a,y+4,dl); line(b,y-4,b,y+4,dl); txt((a+b)/2,y+13,m); }, dV=(x,a,b,m)=>{ line(x,a,x,b,dl); line(x-4,a,x+4,a,dl); line(x-4,b,x+4,b,dl); rtx(x-5,(a+b)/2,m); };
+  // plan: x = plate B (along the canopy), y = plate N (along the frame)
+  if(cPi) o.push(`<circle cx="${n1(X(-G.px))}" cy="${n1(Y(-G.py))}" r="${n1(pd/2*s)}" ${cn}/>`); else rect(X(-G.px-Bx/2),Y(-G.py+By/2),Bx*s,By*s,cn);
+  if(cPl) o.push(`<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${n1((+P.D||B)/2*s)}" ${pl}/>`); else rect(X(-B/2),Y(N/2),B*s,N*s,pl);
+  const cb=cp.b, cd=cp.d, ex=G.ex, ey=G.ey, tf=cp.tf||cp.tdes||0.3, tw=cp.tw||tf;
+  if(cp.shape==='H'){ rect(X(ex-cb/2),Y(ey+cd/2),cb*s,tf*s,co); rect(X(ex-cb/2),Y(ey-cd/2+tf),cb*s,tf*s,co); rect(X(ex-tw/2),Y(ey+cd/2-tf),tw*s,(cd-2*tf)*s,co); }
+  else { rect(X(ex-cb/2),Y(ey+cd/2),cb*s,cd*s,co); rect(X(ex-cb/2+tf),Y(ey+cd/2-tf),(cb-2*tf)*s,(cd-2*tf)*s,'fill="#cfdde6" stroke="#1d4e6b" stroke-width="0.7"'); }
+  pts.forEach(p=>o.push(`<circle cx="${n1(X(p[0]))}" cy="${n1(Y(p[1]))}" r="${n1(Math.max(dia/2*s,2.2))}" ${an}/>`));
+  const bot=26+hP*s;
+  dH(X(-B/2),X(B/2),bot+12,(cPl?'D = ':'B = ')+q(cPl?(+P.D||B):B)); if(!cPl) dV(cx-wP*s/2-14,Y(N/2),Y(-N/2),'N = '+q(N));
+  txt(cx,14,`PLAN · ${cPi?`pier ⌀${q(pd)}`:`pedestal ${q(Bx)} × ${q(By)}`}`);
+  // section looking along the canopy: horizontal = plate N, up = elevation, 0 = top of concrete
+  const sx=pad+wP*s+mid+wS*s/2, top=26+up*s, Z=z=>top-z*s, XS=y=>sx+y*s;
+  rect(XS(-G.py-By/2),Z(0),By*s,dep*s,cn);
+  if(cut) o.push(`<path d="M${n1(XS(-G.py-By/2)-4)} ${n1(Z(-dep))} l${n1(By*s/2)} 0 l5 -5 l6 10 l5 -5 L${n1(XS(-G.py+By/2)+4)} ${n1(Z(-dep))}" fill="none" stroke="#8d887b" stroke-width="1.2"/>`);
+  const grouted=!G.stand||G.so.type==='grout';
+  if(gap>0) rect(XS(-N/2),Z(gap),N*s,gap*s,grouted?'fill="#d8d2c2" stroke="#8d887b" stroke-width="0.7"':'fill="#fff" stroke="#8d887b" stroke-width="0.7" stroke-dasharray="3 2"');
+  rect(XS(-N/2),Z(gap+t),N*s,Math.max(t*s,2),pl); rect(XS(ey-cd/2),Z(gap+t+colH),cd*s,colH*s,co);
+  [...new Set(pts.map(p=>+p[1].toFixed(4)))].forEach(y=>{ rect(XS(y)-Math.max(dia/2*s,1.2),Z(gap+t+rod),Math.max(dia*s,2.4),(gap+t+rod+hef)*s,an); rect(XS(y)-0.8*dia*s,Z(gap+t+0.875*dia),1.6*dia*s,0.875*dia*s,an); if(R.head!=='plainrod') rect(XS(y)-0.85*dia*s,Z(-hef),1.7*dia*s,0.65*dia*s,an); });
+  const lx=Math.min(XS(-G.py-By/2),XS(-N/2))-12; dV(lx,Z(0),Z(-hef),'h<tspan font-size="8" dy="2">ef</tspan><tspan dy="-2"> = '+q(hef)+'</tspan>');
+  txt(sx,14,'SECTION'); dH(XS(-G.py-By/2),XS(-G.py+By/2),Z(-dep)+14,`${cPi?'pier':'pedestal'}, ${q(H)} deep${cut?' (cut)':''}`);
+  const xr=XS(N/2), rx=Math.max(xr,XS(-G.py+By/2))+8, zt=Z(gap+t/2), zg=Math.max(Z(gap/2),zt+13);
+  line(xr,zt,rx-2,zt-6,dl); txt(rx,zt-3,'t = '+q(t),'start');
+  if(gap>0){ line(xr,Z(gap/2),rx-2,zg+2,dl); txt(rx,zg+6,(G.stand?(grouted?'grout e':'gap e')+'<tspan font-size="8" dy="2">b</tspan><tspan dy="-2"> = ':'grout ')+q(gap)+(G.stand?'</tspan>':''),'start'); }
+  // axes of the loads
+  const ax=20, ay=bot+34; line(ax,ay,ax+22,ay,'stroke="#1d4e6b" stroke-width="1.4"'); line(ax,ay,ax,ay-22,'stroke="#1d4e6b" stroke-width="1.4"'); txt(ax+29,ay+3.5,'x'); txt(ax,ay-26,'y');
+  return `<svg viewBox="0 0 ${W} ${n1(Math.max(Hh,ay+8))}" style="width:100%;max-width:${W}px;height:auto;display:block" role="img" aria-label="Plan and section of ${aesc(g.name)}, to scale">${o.join('')}</svg>`;
+}
+
+// ---- Setup ----
 // the thickness shown beside the stand-off selector: grout pad (drawing only), grout e_b, or air gap e_b
 function anchorGapVal(g){ const b=g.bp||{}, t=(b.standoff||{}).type||'none';
   return t==='none'?anchorPad(g).tg:(t==='grout'?((b.grout||{}).tg||0):((b.standoff||{}).z||0)); }
-// ---- base plate loads for Hilti PROFIS: a tab-separated table (Excel / PROFIS paste) ----
-// One row per LRFD combination at each column, in the designer's and the .pe export's signs and axes:
-// N = P (+ tension), Vx, Vy, Mx, My as anchorCombos, Mz = the column torsion at the base (moment about the
-// column axis, right-hand rule, the same member-end sign as the other components). Forces from the results
-// the anchorage checks use (in-app analysis or pasted MIDAS results).
+const ANCHOR_FIELDS=()=>{ const L=_bpadLib||{}, gr=o=>Object.entries(o||{}); return [
+  ['Base plate',[['plate.B','Width B, along x','in',0.5],['plate.N','Length N, along y','in',0.5],['plate.t','Thickness t','in',0.125],['plate.grade','Steel',gr(L.plateGrades)]]],
+  ['Anchor rods',[['anchor.dia','Diameter',(L.anchorDias||[]).map(d=>[d,f(d,3)+'″'])],['anchor.grade','Steel',gr(L.anchorGrades)],['anchor.hef','Embedment h<sub>ef</sub>','in',0.5],['anchor.nx','Rods along x','',1],['anchor.ny','Rods along y','',1],
+    ['anchor.edx','Plate edge to rod, x','in',0.25],['anchor.edy','Plate edge to rod, y','in',0.25]]],
+  ['Concrete pedestal',[['conc.fc','Strength f′<sub>c</sub>','ksi',0.5],['conc.Bx','Size along x','in',1],['conc.By','Size along y','in',1],['conc.H','Depth','in',1],['conc.cracked','Concrete',[['true','Cracked'],['false','Uncracked']]]]]]; };
+const anchorGet=(g,p)=>p.split('.').reduce((o,k)=>(o||{})[k],g.bp||{});
+function renderAnchorGroups(){
+  const A=anchorState(), host=document.getElementById('anchorGroups'), g=anchorGroup(A.sel); if(!g) return;
+  const b=g.bp=g.bp||{}, so=(b.standoff||{}).type||'none', ev=_anchorEval[g.id]||{}, circP=(b.plate||{}).shape==='circle'||(b.anchor||{}).pattern==='circle', circC=(b.conc||{}).shape==='circle';
+  const skip=p=>(circP&&/^(plate\.[BN]|anchor\.(nx|ny|edx|edy))$/.test(p))||(circC&&/^conc\.B[xy]$/.test(p));
+  const key=[g.id,so,circP,circC,A.groups.length].join('|');
+  if(host.dataset.key!==key || !host.firstChild){   // same form: only the values are updated below, so the box being typed in keeps its focus
+    host.dataset.key=key;
+    const sel=(cls,opts,tip)=>`<select class="inp ${cls}" data-g="${g.id}" title="${tip}">${opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
+    const row=(l,c,u)=>`<label class="af"><span>${l}</span>${c}<span class="unit">${u||''}</span></label>`;
+    const sets=ANCHOR_FIELDS().map(([t,F])=>`<fieldset class="afs"><legend>${t}</legend>${F.filter(x=>!skip(x[0])).map(([p,l,u,st])=>Array.isArray(u)?row(l,`<select class="inp anchFld" data-p="${p}">${u.map(([v,n])=>`<option value="${v}">${aesc(n)}</option>`).join('')}</select>`):row(l,`<input class="inp anchFld" type="number" min="0" step="${st}" data-p="${p}">`,u)).join('')}
+      ${(t!=='Concrete pedestal'&&circP)||(t==='Concrete pedestal'&&circC)?'<div class="hint">Circular layout: its sizes are set on the Full design subtab.</div>':''}</fieldset>`).join('');
+    host.innerHTML=`<div class="toolbar" style="margin:0 0 10px"><label class="ctl-label" style="display:flex;gap:6px;align-items:center">Group name <input class="inp anchName" data-g="${g.id}" style="width:130px;text-transform:none"></label>
+        <button class="btn anchDup" data-g="${g.id}" title="Copy this detail into a new group">Duplicate</button>
+        ${A.groups.length>1?`<button class="btn anchDel" data-g="${g.id}" title="Delete this group (its columns move to the first group)">Delete group</button>`:''}
+        <button class="btn anchOpen" data-g="${g.id}" title="Reinforcement, eccentricities, circular plates, washers and every other input">More inputs: Full design →</button></div>
+      <div class="agrid"><div class="aform">${sets}
+        <fieldset class="afs"><legend>Installation (as Hilti PROFIS)</legend>
+          ${row('Stand-off',sel('anchSo',Object.entries(HILTI_SO),"Stand-off installation, as in Hilti PROFIS. See 'How these checks match Hilti PROFIS' on the Hilti PROFIS subtab."))}
+          ${row(so==='none'?'Grout pad (drawings only)':'Stand-off height e<sub>b</sub>',`<input class="inp anchGap" data-g="${g.id}" type="number" min="0" step="0.25">`,'in')}
+          ${row('Anchors',sel('anchTq',[['untorqued','Untorqued'],['torqued','Torqued']],'Anchor installation (Hilti PROFIS AnchorTorqueType). Torqued: ACI 318-19 Table 17.9.2a minimum spacing and edge distance 6dₐ, checked. Untorqued: spacing 4dₐ, edge distance = specified cover.'))}
+          ${row('Shear per anchor',sel('anchShare',[['hilti','V/n (Hilti)'],['case','By ACI case']],'Shear on each anchor for the steel and lever-arm checks. Hilti: a rigid plate shares the shear equally, V/n (as PROFIS). ACI case: the share of the governing ACI Fig. R17.7.2.1b breakout case.'))}
+        </fieldset></div>
+        <div><div id="anchorSketch"></div><div id="anchorSetupMsg" class="hint" style="margin-top:6px"></div></div></div>`;
+    const go=()=>refreshAnchorage(true);
+    host.querySelectorAll('.anchFld').forEach(el=>el.addEventListener('change',()=>{ const [a,k]=el.dataset.p.split('.'), q=g.bp[a]=g.bp[a]||{}; let v=el.value;
+      if(el.dataset.p==='conc.cracked') v=v==='true'; else if(k!=='grade'){ v=+v; if(k==='nx'||k==='ny') v=Math.round(v); if(!(v>0)){ el.value=q[k]; return; } }
+      q[k]=v; go(); }));
+    host.querySelector('.anchName').addEventListener('change',e=>{ g.name=e.target.value.trim()||g.id; refreshAnchorage(false); });
+    // stand-off installation (Hilti types) and its thickness
+    host.querySelector('.anchSo').addEventListener('change',e=>{ const b=g.bp, gap=anchorGapVal(g), v=e.target.value;
+      b.standoff=b.standoff||{}; b.grout=b.grout||{}; b.standoff.type=v;
+      if(v==='grout'){ b.grout.tg=gap||1.0; b.grout.present=true; } else if(v!=='none'){ b.standoff.z=gap||1.5; }
+      else anchorPad(g).tg=gap;
+      go(); });
+    host.querySelector('.anchGap').addEventListener('change',e=>{ const b=g.bp, t=(b.standoff||{}).type||'none', v=Math.max(0,+e.target.value||0);
+      if(t==='none') anchorPad(g).tg=v; else if(t==='grout'){ b.grout=b.grout||{}; b.grout.tg=v; b.grout.present=true; } else b.standoff.z=v;
+      go(); });
+    host.querySelector('.anchShare').addEventListener('change',e=>{ g.shareHilti=(e.target.value==='hilti'); go(); });
+    host.querySelector('.anchTq').addEventListener('change',e=>{ g.bp.anchor=g.bp.anchor||{}; g.bp.anchor.torqued=e.target.value==='torqued'; go(); });
+    host.querySelector('.anchOpen').addEventListener('click',()=>openAnchorGroup(g.id));
+    host.querySelector('.anchDup').addEventListener('click',()=>{ const id=anchorNewId();
+      A.groups.push(Object.assign(JSON.parse(JSON.stringify(g)),{id, name:g.name+' copy'})); A.sel=id; refreshAnchorage(false); });
+    const del=host.querySelector('.anchDel'); if(del) del.addEventListener('click',()=>{ const id=g.id; if(!confirm(`Delete anchorage group ${g.name}? Its columns move to ${A.groups.find(x=>x.id!==id).name}.`)) return;
+      A.groups=A.groups.filter(x=>x.id!==id); Object.keys(A.assign).forEach(k=>{ if(A.assign[k]===id) A.assign[k]=A.groups[0].id; }); A.sel=A.groups[0].id;
+      if(A.open===id) A.open=null; refreshAnchorage(false); });
+  }
+  const put=(el,v)=>{ if(el!==document.activeElement||el.tagName==='SELECT') el.value=v; };
+  host.querySelectorAll('.anchFld').forEach(el=>put(el,String(anchorGet(g,el.dataset.p))));
+  put(host.querySelector('.anchName'),g.name); put(host.querySelector('.anchSo'),so); put(host.querySelector('.anchGap'),anchorGapVal(g));
+  put(host.querySelector('.anchTq'),(b.anchor||{}).torqued?'torqued':'untorqued'); put(host.querySelector('.anchShare'),g.shareHilti!==false?'hilti':'case');
+  document.getElementById('anchorSketch').innerHTML=anchorSketch(g);
+  document.getElementById('anchorSetupMsg').innerHTML=anchorProblem(g)||`Column ${aesc(sectProps(state.colSect).desig)} from the canopy model. x runs along the canopy length and y along the frame.${ev.warns&&ev.warns.length?`<br><b>Designer warnings:</b> ${ev.warns.slice(0,4).map(aesc).join('; ')}${ev.warns.length>4?' …':''}`:''}`;
+}
+// why a group has no result, or ''
+function anchorProblem(g){ const ev=_anchorEval[g.id]||{};
+  if(ev.ok) return '';
+  if(ev.blockers) return `<div style="color:var(--rust)"><b>${aesc(g.name)}: output withheld by the designer.</b><br>${ev.blockers.map(aesc).join('<br>')}</div>`;
+  if(ev.err) return `<div style="color:var(--rust)"><b>${aesc(g.name)}: error in the designer.</b> ${aesc(ev.err)}</div>`;
+  return `<div>${aesc(g.name)} has no columns assigned. Assign columns to it under Column assignment on the Setup subtab.</div>`; }
+function renderAnchorAssign(){
+  const A=anchorState(), three=is3D(state), nf=three?frameYs(state).length:1, nc=nCols(state), X=computeModel(state).geom.colX, pc={};
+  A.groups.forEach(g=>{ pc[g.id]=anchorPerColumn(_anchorEval[g.id]); });
+  const opts=k=>A.groups.map(g=>`<option value="${g.id}"${anchorGroupOf(k)===g.id?' selected':''}>${aesc(g.name)}</option>`).join('');
+  const lab={}; anchorSupports().forEach(s=>{ lab[s.key]=s.label; });
+  const lines=[...Array(nc)].map((_,i)=>`<th>C${i+1}<br><span class="sm">x = ${f(X[i],1)} ft</span></th>`).join('');
+  let h=`<table class="rpt atl" style="max-width:${180+nc*190}px"><thead><tr><th>${three?'Frame':''}</th>${lines}</tr></thead><tbody>`;
+  for(let j=0;j<nf;j++){
+    h+=`<tr><td>${three?`F${j+1} <span class="sm">y = ${f(frameYs(state)[j],1)} ft</span>`:'Columns'}</td>`;
+    for(let i=0;i<nc;i++){ const k=anchorKey(j,i), r=(pc[anchorGroupOf(k)]||{})[lab[k]]; h+=`<td style="white-space:nowrap"><select class="inp anchAsg" data-k="${k}" aria-label="Group of ${lab[k]}">${opts(k)}</select> ${r?anchorStatusCell(r.worst):'—'}</td>`; }
+    h+='</tr>';
+  }
+  h+='</tbody></table>';
+  if(A.groups.length>1) h+=`<div class="toolbar" style="margin:8px 0 0"><span class="ctl-label">Assign a whole column line</span>${[...Array(nc)].map((_,i)=>`<select class="inp anchLine" data-i="${i}"><option value="">C${i+1} →</option>${A.groups.map(g=>`<option value="${g.id}">${aesc(g.name)}</option>`).join('')}</select>`).join('')}</div>`;
+  h+=`<div class="hint" style="margin-top:6px">The ratio is the governing one of the plate, bearing and anchor checks at that column, over every LRFD combination.${A.groups.length>1?'':' To use different details, add a group above and assign columns to it here.'}</div>`;
+  const host=document.getElementById('anchorAssign'); host.innerHTML=h;
+  host.querySelectorAll('.anchAsg').forEach(s=>s.addEventListener('change',()=>{ A.assign[s.dataset.k]=s.value; refreshAnchorage(false); }));
+  host.querySelectorAll('.anchLine').forEach(s=>s.addEventListener('change',()=>{ if(!s.value) return; for(let j=0;j<nf;j++) A.assign[anchorKey(j,+s.dataset.i)]=s.value; refreshAnchorage(false); }));
+}
+
+// ---- Results ----
+const ANCHOR_CHECK_SETS=[['Base plate and bearing',/plate bending|tearout|concrete bearing|plate fea/i],['Rods in tension or compression',/tension|pullout|breakout \(t\)|side-face|rod compression|rebar development/i],['Rods in shear',/shear|breakout \(v\)|pryout|stand-off bending/i],['Combined and installation',/./]];
+// demand and capacity of a check in the units of the Results tab, as text
+function anchorDemCap(c){ const d=c.dc; if(!d) return null;
+  if(d.rN!=null) return {dem:`N ${f(d.rN,2)}, V ${f(d.rV,2)}`, cap:'ratios combined (§17.8)', demT:'governing tension and shear ratios', capT:''};
+  const v=x=>d.unit==='kip'?`${uForce(x*1000)} ${uForceLbl()}`:`${f(x,d.unit==='ksi'?2:3)} ${d.unit}`;
+  return {dem:v(d.dem), cap:v(d.cap), demT:d.demTxt, capT:d.capTxt.replace(/_([A-Za-z]+)/g,'<sub>$1</sub>').replace(/\^([A-Za-z]+)/g,'<sup>$1</sup>')}; }
+function renderAnchorChecks(){
+  const A=anchorState(), g=anchorGroup(A.sel), host=document.getElementById('anchorChecks'), pc=document.getElementById('anchorPerCol'), all=document.getElementById('anchorAllWrap'); if(!g) return;
+  // every group, when there is more than one
+  all.style.display=A.groups.length>1?'':'none';
+  if(A.groups.length>1){ document.getElementById('anchorAll').innerHTML=`<table class="rpt atl"><thead><tr><th>Group</th><th>Columns</th><th>Base plate</th><th>Anchor rods</th><th>Ratio</th><th>Governing check</th><th>Column · combination</th></tr></thead><tbody>${A.groups.map(x=>{ const w=anchorWorst(_anchorEval[x.id]), d=anchorGroupDesc(x);
+      return `<tr class="arow${x.id===A.sel?' sel':''}" data-g="${x.id}"><td><b>${aesc(x.name)}</b></td><td>${anchorColumnsOf(x.id).map(c=>c.label).join(', ')||'none'}</td><td>${aesc(d.plate)}</td><td>${aesc(d.rods).replace(/hef/,'h<sub>ef</sub>')}</td><td style="white-space:nowrap">${anchorStatusCell(w?w.v:null)}</td><td>${w?aesc(w.label):''}</td><td>${w?aesc(w.combo||''):''}</td></tr>`; }).join('')}</tbody></table>`;
+    all.querySelectorAll('.arow').forEach(tr=>tr.addEventListener('click',()=>anchorSelect(tr.dataset.g))); }
+  document.getElementById('anchorResTitle').textContent=`${g.name}: every check`;
+  document.getElementById('anchorColTitle').textContent=`${g.name}: every column`;
+  const ev=_anchorEval[g.id], bad=anchorProblem(g), w=anchorWorst(ev), d=anchorGroupDesc(g);
+  const facts=`<div id="anchorResSketch">${anchorSketch(g)}</div><table class="akv"><tbody>${[['Base plate',d.plate],['Anchor rods',d.rods],['Concrete',d.conc],['Stand-off',d.grout],['Shear per anchor',g.shareHilti!==false?'V/n, as Hilti PROFIS':'by the governing ACI case'],['Columns',anchorColumnsOf(g.id).map(c=>c.label).join(', ')]].map(([k,v])=>`<tr><th>${k}</th><td>${aesc(v).replace(/hef/,'h<sub>ef</sub>').replace(/e_b/,'e<sub>b</sub>').replace(/f&#39;c|f'c/,'f′<sub>c</sub>')}</td></tr>`).join('')}</tbody></table>`;
+  if(bad){ host.innerHTML=`<div class="agrid"><div class="hint">${bad}</div><div>${facts}</div></div>`; pc.innerHTML=''; return; }
+  const on=ev.checks.filter(c=>!c.na), used=new Set(), bar=v=>{ const x=isFinite(v)?v:9, ok=x<=1; return `<span class="abar" aria-hidden="true"><i style="width:${f(Math.min(x,1.25)/1.25*100,1)}%;background:${ok?'var(--moss)':'var(--rust)'}"></i><s></s></span>`; };
+  const rows=ANCHOR_CHECK_SETS.map(([t,re])=>{ const L=on.filter(c=>!used.has(c)&&re.test(c.label)); L.forEach(c=>used.add(c)); if(!L.length) return '';
+    return `<tr class="agrp"><td colspan="5">${t}</td></tr>`+L.map(c=>{ const q=anchorDemCap(c), v=isFinite(c.dcr)?c.dcr:Infinity, gov=w&&c.label===w.label&&v===w.v;
+      return `<tr${gov?' class="sel"':''}><td>${aesc(c.label)}${gov?' <span class="atag">governs</span>':''}<br><span class="sm">${aesc(c.ref||'')}</span></td><td>${q?`${q.dem}<br><span class="sm">${aesc(q.demT)}</span>`:'—'}</td><td>${q?`${q.cap}${q.capT?`<br><span class="sm">${q.capT}</span>`:''}`:'—'}</td><td style="white-space:nowrap">${bar(v)} ${anchorStatusCell(v)}</td><td>${c.combo&&c.combo!=='—'?`${aesc(anchorColOf(c.combo))}<br><span class="sm">${aesc(anchorLoadOf(c.combo))}</span>`:'<span class="sm">every combination</span>'}</td></tr>`; }).join(''); }).join('');
+  const na=ev.checks.filter(c=>c.na).map(c=>aesc(c.label));
+  host.innerHTML=`<div class="agrid"><div style="overflow-x:auto"><table class="rpt atl"><thead><tr><th>Check</th><th>Demand</th><th>Capacity</th><th>Ratio</th><th>Governing column, combination</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="hint" style="margin-top:6px">The mark on each bar is a ratio of 1.0. Each check shows its own governing combination out of ${sep3(String(ev.n))} (${anchorColumnsOf(g.id).length} column${anchorColumnsOf(g.id).length>1?'s':''}). A dash: the check has no single demand and capacity (minimum distances, reinforcement). The worked equations are on the Full design subtab.${na.length?`<br>Not applicable to this detail: ${na.join(', ')}.`:''}${ev.warns&&ev.warns.length?`<br><b>Designer warnings:</b> ${ev.warns.slice(0,6).map(aesc).join('; ')}${ev.warns.length>6?' …':''}`:''}</div></div>
+    <div>${facts}</div></div>`;
+  // ratio of each check at each column, and the loads of the governing combination there
+  const P=anchorPerColumn(ev), lb=anchorModeLabels(ev), keys=ev.modes.map(m=>m.key).filter((k,i,a)=>a.indexOf(k)===i&&Object.values(P).some(q=>q.max[k]!==undefined)), by=new Map((ev.combos||[]).map(c=>[c.name,c]));
+  const cols=anchorColumnsOf(g.id).filter(c=>P[c.label]);
+  pc.innerHTML=`<div style="overflow-x:auto"><table class="rpt acm"><thead><tr><th>Column</th>${keys.map(k=>`<th>${aesc(lb[k])}</th>`).join('')}<th>Governing</th></tr></thead><tbody>${cols.map(c=>{ const q=P[c.label];
+      return `<tr><td>${c.label}</td>${keys.map(k=>{ const v=q.max[k]; return v===undefined?'<td>—</td>':`<td class="${v>1?'ng':v>0.9?'hi':''}${k===q.worstKey?' gov':''}">${isFinite(v)?f(v,2):'∞'}</td>`; }).join('')}<td style="white-space:nowrap">${anchorStatusCell(q.worst)}</td></tr>`; }).join('')}</tbody></table></div>
+    <div class="hint">Bold: the check that governs at that column. Shaded: above 0.90 (amber) or above 1.00 (red). Reinforcement, installation, stand-off compression and plate finite element checks apply to the group as a whole and are listed above only.</div>
+    <div class="subhead-lbl" style="margin-top:14px">Loads of the governing combination at each column</div>
+    <div style="overflow-x:auto"><table class="rpt acl"><thead><tr><th>Column</th><th>Ratio</th><th>Governing check</th><th>Combination</th><th>N (${uForceLbl()})</th><th>V<sub>x</sub> (${uForceLbl()})</th><th>V<sub>y</sub> (${uForceLbl()})</th><th>M<sub>x</sub> (${uMomLbl()})</th><th>M<sub>y</sub> (${uMomLbl()})</th>${is3D(state)?`<th>M<sub>z</sub> (${uMomLbl()})</th>`:''}</tr></thead><tbody>${cols.map(c=>{ const q=P[c.label], l=by.get(String(q.combo).replace(/ \(FEA\)$/,''))||{}, F=v=>uForce((v||0)*1000), M=v=>uMom((v||0)*1000/12);
+      return `<tr><td>${c.label}</td><td style="white-space:nowrap">${anchorStatusCell(q.worst)}</td><td>${aesc(lb[q.worstKey]||q.worstKey)}</td><td>${aesc(anchorLoadOf(q.combo))}</td><td>${F(l.P)}</td><td>${F(l.Vx)}</td><td>${F(l.Vy)}</td><td>${M(l.Mx)}</td><td>${M(l.My)}</td>${is3D(state)?`<td>${M(l.T)}</td>`:''}</tr>`; }).join('')}</tbody></table></div>
+    <div class="hint">N is positive in tension (uplift). x runs along the canopy length and y along the frame, as in the sketch and in Hilti PROFIS.</div>`;
+}
+
+// ---- Full design: the group in the designer (all its tabs, worked equations, drawings, report, PROFIS export) ----
+function anchorListSeg(host){
+  const A=anchorState(), g=anchorGroup(A.sel); if(!host||!g) return; const n=((_anchorEval[g.id]||{}).combos||[]).length, k=anchorKeep(g).size, sh=anchorShort(g);
+  host.innerHTML=`<span class="ctl-label">Load combinations</span><span class="seg" style="margin:0"><button data-l="gov" class="${sh?'on':''}" style="padding:6px 10px;white-space:nowrap;flex:0 0 auto"${anchorFeaOn(g)?' disabled title="The plate finite element analysis runs on every combination"':''}>Governing and extreme (${k})</button><button data-l="all" class="${sh?'':'on'}" style="padding:6px 10px;white-space:nowrap;flex:0 0 auto">Every combination (${sep3(String(n))})</button></span>`;
+  host.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ A.list=b.dataset.l; renderAnchorage(); }));
+}
+function anchorDesignSync(){
+  const A=anchorState(), g=anchorGroup(A.sel); if(!g||!_bpadReady) return;
+  anchorListSeg(document.getElementById('anchorListD'));
+  document.getElementById('anchorDetailTitle').textContent=`${g.name}: Base Plate & Anchor Bolt Designer`;
+  const sh=anchorShort(g), sig=_anchorSig, msg=document.getElementById('anchorDesignMsg');
+  const names=sh?[...anchorKeep(g).keys()]:null, n=((_anchorEval[g.id]||{}).combos||[]).length;
+  msg.innerHTML=sh?`The designer lists ${names.length} of ${sep3(String(n))} combinations: the governing one of each check, the governing one at each column, and the largest of each load. Its ratios are the same as with every combination, and the list follows your edits.`
+    :`The designer lists every combination (${sep3(String(n))}). It is slow to redraw with a list this long${anchorFeaOn(g)?'; the plate finite element analysis needs them all':''}.`;
+  if(_design.id===g.id && _design.sig===sig && _design.short===sh && (!names||names.every(x=>_design.names.has(x)))) return;
+  A.open=g.id;
+  const st=anchorDesignState(g,sh);
+  _bpadLoading++; try{ _bpadWin.BPAD_EMBED.load(st); } finally{ _bpadLoading--; }
+  _design={id:g.id, sig, short:sh, names:new Set(st.combos.map(c=>c.name))};
+}
+function openAnchorGroup(id){ const g=anchorGroup(id); if(!g||!_bpadReady) return; anchorState().sel=id; anchorGoSub('design'); }
+function anchorExportPe(id){ openAnchorGroup(id); setTimeout(()=>_bpadWin.BPAD_EMBED.exportProfis(),300); }
+
+// ---- Hilti PROFIS: the loads as a tab-separated table (Excel / PROFIS paste), the .pe file and the assumptions ----
+// One row per LRFD combination at each column, in the designer's and the .pe export's signs and axes (anchorCombos):
+// N = P (+ tension), Vx, Vy, Mx, My, Mz = the column torsion at the base (moment about the column axis, right-hand rule).
 const HC_F={lb:[1000,'lb',1], kip:[1,'kip',3]}, HC_M={'ft-lb':[1000/12,'ft-lb',1], 'in-lb':[1000,'in-lb',0], 'kip-ft':[1/12,'kip-ft',3], 'kip-in':[1,'kip-in',2]};
 function hiltiCopyOpts(){ const o=state.hiltiCopy&&typeof state.hiltiCopy==='object'?state.hiltiCopy:{}; state.hiltiCopy=Object.assign({F:'lb', M:'ft-lb', head:true, names:true},o); return state.hiltiCopy; }
-function anchorLoadRows(cols){
-  const loads=anchorComboNames(), three=is3D(state), out=[];
-  const kip=v=>(v||0)/1000, kin=v=>(v||0)*12/1000;
-  cols.forEach(c=>{ loads.forEach(ld=>{
-    const cf=midasColumnForces(ld, three?c.fj:undefined), q=cf[c.ci], r=q&&q.reaction; if(!r) return;
-    const base=q.elem!=null?['I','J'].map(e=>resRowAt(q.elem,e,ld)).filter(Boolean):[];
-    const br=base.find(x=>x.end==='I')||base[0];   // the base element runs up from the base node (I-end at the base)
-    out.push({name:`${c.label} ${ld}`, col:c.label, combo:ld, N:-kip(r.N), Vx:-kip(r.VL), Vy:-kip(r.V), Mx:-kin(r.M), My:-kin(r.ML), Mz:three&&br?kin(br.torsion):0});
-  }); });
-  return out;
+let hcScope='', hcMore=false;   // '' = the selected group, 'all' = every group, or one column label of the group
+function anchorLoadRows(){
+  const A=anchorState(), gs=hcScope==='all'?A.groups:[anchorGroup(A.sel)].filter(Boolean), ord={}, out=[]; anchorSupports().forEach((s,i)=>{ ord[s.label]=i; });
+  gs.forEach(g=>{ const one=hcScope&&hcScope!=='all'?hcScope:'', why=anchorKeep(g,one), sh=A.list!=='all';
+    ((_anchorEval[g.id]||{}).combos||[]).forEach(c=>{ const col=anchorColOf(c.name); if((one&&col!==one)||(sh&&!why.has(c.name))) return;
+      out.push({name:c.name.replace(' · ',' '), col, N:c.P, Vx:c.Vx, Vy:c.Vy, Mx:c.Mx, My:c.My, Mz:c.T||0, why:why.get(c.name)||[]}); }); });
+  return out.map((r,i)=>[r,i]).sort((a,b)=>ord[a[0].col]-ord[b[0].col]||a[1]-b[1]).map(x=>x[0]);
 }
-function anchorLoadText(cols){
-  const o=hiltiCopyOpts(), F=HC_F[o.F]||HC_F.lb, M=HC_M[o.M]||HC_M['ft-lb'], rows=anchorLoadRows(cols);
-  const nf=v=>(+(v*F[0]).toFixed(F[2])).toFixed(F[2]), nm=v=>(+(v*M[0]).toFixed(M[2])).toFixed(M[2]);
-  const L=[]; if(o.head) L.push((o.names?['Load combination']:[]).concat([`N [${F[1]}]`,`Vx [${F[1]}]`,`Vy [${F[1]}]`,`Mx [${M[1]}]`,`My [${M[1]}]`,`Mz [${M[1]}]`]).join('\t'));
-  rows.forEach(r=>L.push((o.names?[r.name]:[]).concat([nf(r.N),nf(r.Vx),nf(r.Vy),nm(r.Mx),nm(r.My),nm(r.Mz)]).join('\t')));
-  return {text:L.join('\r\n'), n:rows.length};
+function anchorLoadCells(r){ const o=hiltiCopyOpts(), F=HC_F[o.F]||HC_F.lb, M=HC_M[o.M]||HC_M['ft-lb'];
+  const nz=t=>/^-0(\.0+)?$/.test(t)?t.slice(1):t, nf=v=>nz((v*F[0]).toFixed(F[2])), nm=v=>nz((v*M[0]).toFixed(M[2]));
+  return [nf(r.N),nf(r.Vx),nf(r.Vy),nm(r.Mx),nm(r.My),nm(r.Mz)]; }
+function anchorLoadText(rows){
+  const o=hiltiCopyOpts(), F=(HC_F[o.F]||HC_F.lb)[1], M=(HC_M[o.M]||HC_M['ft-lb'])[1], L=[];
+  if(o.head) L.push((o.names?['Load combination']:[]).concat([`N [${F}]`,`Vx [${F}]`,`Vy [${F}]`,`Mx [${M}]`,`My [${M}]`,`Mz [${M}]`]).join('\t'));
+  rows.forEach(r=>L.push((o.names?[r.name]:[]).concat(anchorLoadCells(r)).join('\t')));
+  return L.join('\r\n');
 }
 function copyText(text){
   const fallback=()=>{ const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select();
@@ -6883,125 +7187,38 @@ function copyText(text){
   try{ if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(fallback); }catch(e){}
   return fallback();
 }
-function anchorCopyLoads(cols, what, btn){
-  const msg=document.getElementById('hcMsg');
-  if(!RESULT_ROWS.length){ if(msg) msg.innerHTML='<span style="color:var(--rust)">No analysis results yet: run the analysis (Results tab).</span>'; return; }
-  const {text,n}=anchorLoadText(cols);
-  if(!n){ if(msg) msg.innerHTML='<span style="color:var(--rust)">No base reactions for these columns.</span>'; return; }
-  const o=hiltiCopyOpts();
-  copyText(text).then(()=>{ if(msg) msg.innerHTML=`<b style="color:var(--moss)">✓ Copied</b> ${n} load combination${n>1?'s':''} (${aesc(what)}; ${resSrcName()} results, force ${HC_F[o.F][1]}, moment ${HC_M[o.M][1]}). Paste into the PROFIS load combinations table or a spreadsheet.`;
-      if(btn){ const t=btn.textContent; btn.textContent='Copied ✓'; setTimeout(()=>btn.textContent=t,1400); } },
-    ()=>{ if(msg) msg.innerHTML='<span style="color:var(--rust)">The browser refused the clipboard. The table is shown below: select it and copy (Ctrl+C).</span>';
+function anchorCopyLoads(btn){
+  const msg=document.getElementById('hcMsg'), o=hiltiCopyOpts(), rows=anchorLoadRows();
+  if(!rows.length){ msg.innerHTML='<span style="color:var(--rust)">No base reactions for these columns.</span>'; return; }
+  const text=anchorLoadText(rows);
+  copyText(text).then(()=>{ msg.innerHTML=`<b style="color:var(--moss)">✓ Copied</b> ${sep3(String(rows.length))} load combination${rows.length>1?'s':''} (force ${HC_F[o.F][1]}, moment ${HC_M[o.M][1]}).`;
+      const t=btn.textContent; btn.textContent='Copied ✓'; setTimeout(()=>btn.textContent=t,1400); },
+    ()=>{ msg.innerHTML='<span style="color:var(--rust)">The browser refused the clipboard. The table is shown below: select it and copy (Ctrl+C).</span>';
       const box=document.getElementById('hcFallback'); if(box){ box.style.display='block'; box.value=text; box.focus(); box.select(); } });
 }
 function renderHiltiCopyBar(){
-  const host=document.getElementById('hcBar'); if(!host) return; const o=hiltiCopyOpts();
-  host.innerHTML=`<span style="font-size:12px;font-weight:600">Base plate loads for Hilti:</span>
-    <button class="btn" id="hcAll" title="Copy N, Vx, Vy, Mx, My, Mz of every LRFD combination at every column base, tab-separated">Copy all base reactions</button>
-    <label style="font-size:12px">Force <select id="hcF" class="inp">${Object.keys(HC_F).map(k=>`<option value="${k}"${o.F===k?' selected':''}>${HC_F[k][1]}</option>`).join('')}</select></label>
-    <label style="font-size:12px">Moment <select id="hcM" class="inp">${Object.keys(HC_M).map(k=>`<option value="${k}"${o.M===k?' selected':''}>${HC_M[k][1]}</option>`).join('')}</select></label>
-    <label style="font-size:12px"><input type="checkbox" id="hcHead"${o.head?' checked':''}> header row</label>
-    <label style="font-size:12px"><input type="checkbox" id="hcNames"${o.names?' checked':''}> combination names</label>
-    <span id="hcMsg" style="font-size:12px"></span>
-    <textarea id="hcFallback" class="inp" style="display:none;width:100%;height:120px;font-family:var(--mono);font-size:11px;margin-top:6px" readonly></textarea>
-    <div class="hint" style="margin-top:4px">One row per LRFD combination at each column (column label + combination name), columns N, V<sub>x</sub>, V<sub>y</sub>, M<sub>x</sub>, M<sub>y</sub>, M<sub>z</sub>, tab-separated. Signs and axes as the PROFIS .pe export: N + = tension; x along the plate B side, y along N; M<sub>z</sub> = column torsion at the base (3D). Each group's <b>Copy loads</b> button copies only its columns. Set the units to match the PROFIS project settings.</div>`;
-  const all=()=>anchorSupports();
-  document.getElementById('hcAll').onclick=e=>anchorCopyLoads(all(),'all column bases',e.target);
-  document.getElementById('hcF').onchange=e=>{ hiltiCopyOpts().F=e.target.value; };
-  document.getElementById('hcM').onchange=e=>{ hiltiCopyOpts().M=e.target.value; };
-  document.getElementById('hcHead').onchange=e=>{ hiltiCopyOpts().head=e.target.checked; };
-  document.getElementById('hcNames').onchange=e=>{ hiltiCopyOpts().names=e.target.checked; };
-}
-function renderAnchorGroups(){
-  const A=anchorState();
-  let h=`<table class="rpt"><thead><tr><th>Group</th><th>Columns</th><th>Base plate</th><th>Anchor rods</th><th>Concrete</th><th>Governing ratio</th><th>Governing check · column · combination</th><th></th></tr></thead><tbody>`;
-  A.groups.forEach(g=>{
-    const b=g.bp||{}, P=b.plate||{}, R=b.anchor||{}, C=b.conc||{}, ev=_anchorEval[g.id], cols=anchorColumnsOf(g.id), w=anchorWorst(ev);
-    const gov=w?`${aesc(w.label)}<br><span class="sm">${aesc(w.combo||'')}</span>`:(ev&&ev.blockers?`<span style="color:var(--rust)">${aesc(ev.blockers[0])}</span>`:(ev&&ev.err?`<span style="color:var(--rust)">error: ${aesc(ev.err)}</span>`:(cols.length?'':'<span class="sm">no columns assigned</span>')));
-    h+=`<tr${A.sel===g.id?' style="background:#f0f5e8"':''} data-g="${g.id}">
-      <td><input class="inp anchName" data-g="${g.id}" value="${aesc(g.name)}" style="width:90px"></td>
-      <td>${cols.length}<br><span class="sm">${cols.map(c=>c.label).join(', ')||'—'}</span></td>
-      <td>${f(P.B,1)}″ × ${f(P.N,1)}″ × ${f(P.t,3)}″<br><span class="sm">${aesc(((_bpadLib||{}).plateGrades||{})[P.grade]||P.grade||'')}</span></td>
-      <td>${(R.nx||0)*(R.ny||0)} × ⌀${f(R.dia,3)}″ · h<sub>ef</sub> ${f(R.hef,1)}″<br><span class="sm">${aesc(((_bpadLib||{}).anchorGrades||{})[R.grade]||R.grade||'')}</span>
-        <br><select class="inp anchTq" data-g="${g.id}" title="Anchor installation (Hilti PROFIS AnchorTorqueType). Torqued: ACI 318-19 Table 17.9.2a minimum spacing and edge distance 6dₐ, checked. Untorqued: spacing 4dₐ, edge distance = specified cover." style="font-size:11px;padding:1px 2px;margin-top:2px">
-          <option value="untorqued"${R.torqued?'':' selected'}>Untorqued</option><option value="torqued"${R.torqued?' selected':''}>Torqued</option></select>
-        <br><select class="inp anchShare" data-g="${g.id}" title="Shear on each anchor for the steel and lever-arm checks. Hilti: a rigid plate shares the shear equally, V/n (as PROFIS). ACI case: the share of the governing ACI Fig. R17.7.2.1b breakout case." style="font-size:11px;padding:1px 2px;margin-top:2px">
-          <option value="hilti"${g.shareHilti!==false?' selected':''}>Shear V/n (Hilti)</option><option value="case"${g.shareHilti===false?' selected':''}>Shear by ACI case</option></select></td>
-      <td>f′c ${f(C.fc,1)} ksi<br><span class="sm">pedestal ${f(C.Bx,0)}″ × ${f(C.By,0)}″ × ${f(C.H,0)}″${C.cracked?' · cracked':''}</span>
-        <br><select class="inp anchSo" data-g="${g.id}" title="Stand-off installation, as in Hilti PROFIS. See 'How these checks match Hilti PROFIS' below." style="font-size:11px;padding:1px 2px;margin-top:2px">
-          ${Object.entries(HILTI_SO).map(([k,v])=>`<option value="${k}"${((b.standoff||{}).type||'none')===k?' selected':''}>${v}</option>`).join('')}</select>
-        <span class="sm" style="white-space:nowrap">${((b.standoff||{}).type||'none')==='none'?'grout pad':'e<sub>b</sub>'} <input class="inp anchGap" data-g="${g.id}" type="number" min="0" step="0.25" value="${anchorGapVal(g)}" style="width:52px;font-size:11px;padding:1px 2px">″</span></td>
-      <td>${anchorStatusCell(w?w.v:null)}</td><td>${gov}</td>
-      <td style="white-space:nowrap"><button class="btn anchOpen" data-g="${g.id}">Open details</button>
-        <button class="btn anchPe" data-g="${g.id}" title="Download this group as a Hilti PROFIS Engineering file">PROFIS .pe</button>
-        <button class="btn anchCopy" data-g="${g.id}" title="Copy this group's base plate loads (every combination at its columns) for pasting into Hilti PROFIS or a spreadsheet">Copy loads</button>
-        <button class="btn anchDup" data-g="${g.id}" title="Copy this detail into a new group">Copy</button>
-        ${A.groups.length>1?`<button class="btn anchDel" data-g="${g.id}" title="Delete this group (its columns move to the first group)">✕</button>`:''}</td></tr>`;
-  });
-  const host=document.getElementById('anchorGroups'); host.innerHTML=h+'</tbody></table>';
-  host.querySelectorAll('tr[data-g]').forEach(tr=>tr.addEventListener('click',e=>{ if(e.target.closest('button,input')) return; A.sel=tr.dataset.g; renderAnchorGroups(); renderAnchorChecks(); }));
-  host.querySelectorAll('.anchName').forEach(inp=>inp.addEventListener('change',()=>{ const g=anchorGroup(inp.dataset.g); g.name=inp.value.trim()||g.id; refreshAnchorage(false); }));
-  // stand-off installation (Hilti types) and its thickness
-  host.querySelectorAll('.anchSo').forEach(sel=>sel.addEventListener('change',()=>{ const g=anchorGroup(sel.dataset.g), b=g.bp=g.bp||{}, gap=anchorGapVal(g);
-    b.standoff=b.standoff||{}; b.grout=b.grout||{}; b.standoff.type=sel.value;
-    if(sel.value==='grout'){ b.grout.tg=gap||1.0; b.grout.present=true; } else if(sel.value!=='none'){ b.standoff.z=gap||1.5; }
-    else anchorPad(g).tg=gap;
-    refreshAnchorage(true); }));
-  host.querySelectorAll('.anchGap').forEach(inp=>inp.addEventListener('change',()=>{ const g=anchorGroup(inp.dataset.g), b=g.bp=g.bp||{}, t=(b.standoff||{}).type||'none', v=Math.max(0,+inp.value||0);
-    if(t==='none') anchorPad(g).tg=v; else if(t==='grout'){ b.grout=b.grout||{}; b.grout.tg=v; b.grout.present=true; } else b.standoff.z=v;
-    refreshAnchorage(true); }));
-  host.querySelectorAll('.anchShare').forEach(sel=>sel.addEventListener('change',()=>{ anchorGroup(sel.dataset.g).shareHilti=(sel.value==='hilti'); refreshAnchorage(true); }));
-  // anchor installation: torqued / untorqued (same input as 2. Anchors in the designer)
-  host.querySelectorAll('.anchTq').forEach(sel=>sel.addEventListener('change',()=>{ const g=anchorGroup(sel.dataset.g); g.bp=g.bp||{}; g.bp.anchor=g.bp.anchor||{};
-    g.bp.anchor.torqued=sel.value==='torqued'; refreshAnchorage(true); }));
-  host.querySelectorAll('.anchOpen').forEach(b=>b.addEventListener('click',()=>{ A.sel=b.dataset.g; openAnchorGroup(b.dataset.g); renderAnchorGroups(); renderAnchorChecks(); }));
-  host.querySelectorAll('.anchCopy').forEach(b=>b.addEventListener('click',()=>{ const g=anchorGroup(b.dataset.g); anchorCopyLoads(anchorColumnsOf(g.id), g.name, b); }));
-  renderHiltiCopyBar();
-  host.querySelectorAll('.anchPe').forEach(b=>b.addEventListener('click',()=>{ openAnchorGroup(b.dataset.g); setTimeout(()=>_bpadWin.BPAD_EMBED.exportProfis(),300); }));
-  host.querySelectorAll('.anchDup').forEach(b=>b.addEventListener('click',()=>{ const src=anchorGroup(b.dataset.g), id=anchorNewId();
-    A.groups.push({id, name:src.name+' copy', bp:JSON.parse(JSON.stringify(src.bp||{}))}); A.sel=id; refreshAnchorage(false); }));
-  host.querySelectorAll('.anchDel').forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset.g; if(!confirm(`Delete anchorage group ${anchorGroup(id).name}? Its columns move to ${A.groups.find(g=>g.id!==id).name}.`)) return;
-    A.groups=A.groups.filter(g=>g.id!==id); Object.keys(A.assign).forEach(k=>{ if(A.assign[k]===id) A.assign[k]=A.groups[0].id; });
-    if(A.open===id){ A.open=null; document.getElementById('anchorDetail').style.display='none'; } refreshAnchorage(false); }));
-}
-function renderAnchorAssign(){
-  const A=anchorState(), sup=anchorSupports(), three=is3D(state), nf=three?frameYs(state).length:1, nc=nCols(state);
-  const opts=k=>A.groups.map(g=>`<option value="${g.id}"${anchorGroupOf(k)===g.id?' selected':''}>${aesc(g.name)}</option>`).join('');
-  const lines=[...Array(nc)].map((_,i)=>`<th>C${i+1}<br><span class="sm">x = ${f(computeModel(state).geom.colX[i],1)} ft</span></th>`).join('');
-  let h=`<table class="rpt" style="max-width:${160+nc*150}px"><thead><tr><th>${three?'Frame':''}</th>${lines}</tr></thead><tbody>`;
-  for(let j=0;j<nf;j++){
-    h+=`<tr><td>${three?`F${j+1}<br><span class="sm">y = ${f(frameYs(state)[j],1)} ft</span>`:'Columns'}</td>`;
-    for(let i=0;i<nc;i++){ const k=anchorKey(j,i); h+=`<td><select class="inp anchAsg" data-k="${k}">${opts(k)}</select></td>`; }
-    h+='</tr>';
-  }
-  h+='</tbody></table>';
-  h+=`<div class="toolbar" style="margin:6px 0 0;gap:8px;flex-wrap:wrap"><span class="ctl-label">Assign a whole column line</span>${[...Array(nc)].map((_,i)=>`<select class="inp anchLine" data-i="${i}"><option value="">C${i+1} →</option>${A.groups.map(g=>`<option value="${g.id}">${aesc(g.name)}</option>`).join('')}</select>`).join('')}</div>`;
-  const host=document.getElementById('anchorAssign'); host.innerHTML=h;
-  host.querySelectorAll('.anchAsg').forEach(s=>s.addEventListener('change',()=>{ A.assign[s.dataset.k]=s.value; refreshAnchorage(false); }));
-  host.querySelectorAll('.anchLine').forEach(s=>s.addEventListener('change',()=>{ if(!s.value) return; for(let j=0;j<nf;j++) A.assign[anchorKey(j,+s.dataset.i)]=s.value; refreshAnchorage(false); }));
-}
-// the selected group's checks, and the governing ratio at each of its columns
-function renderAnchorChecks(){
-  const A=anchorState(), g=anchorGroup(A.sel), host=document.getElementById('anchorChecks'); if(!g){ host.innerHTML=''; return; }
-  const ev=_anchorEval[g.id];
-  if(!ev||!ev.ok){ host.innerHTML=ev&&ev.blockers?`<div class="hint" style="color:var(--rust)"><b>${aesc(g.name)}: output withheld by the designer.</b><br>${ev.blockers.map(esc).join('<br>')}</div>`:(ev&&ev.empty?`<div class="hint">${aesc(g.name)} has no columns assigned.</div>`:''); return; }
-  const rows=ev.checks.filter(c=>!c.na).map(c=>`<tr><td style="text-align:left">${aesc(c.label)}</td><td>${aesc(c.ref||'')}</td><td>${anchorStatusCell(isFinite(c.dcr)?c.dcr:Infinity)}</td><td style="text-align:left">${aesc(c.combo||'')}</td></tr>`).join('');
-  const modeLbl={}; (ev.modes||[]).forEach(m=>{ modeLbl[m.key]=m.label; });
-  const perCol={}; (ev.rows||[]).forEach(r=>{ const c=String(r.combo).split(' · ')[0]; if(!perCol[c]||r.worst>perCol[c].worst) perCol[c]=r; });
-  const colRows=anchorColumnsOf(g.id).map(c=>{ const r=perCol[c.label]; return `<tr><td>${c.label}</td><td>${r?anchorStatusCell(r.worst):'—'}</td><td style="text-align:left">${r?aesc(String(r.combo).split(' · ')[1]||''):''}</td><td style="text-align:left">${r?aesc(modeLbl[r.worstKey]||r.worstKey||''):''}</td></tr>`; }).join('');
-  host.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px">
-    <div><div class="subhead-lbl">${aesc(g.name)} — every check (governing combination)</div><table class="rpt"><thead><tr><th>Check</th><th>Reference</th><th>Ratio</th><th style="text-align:left">Governing column · combination</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div><div class="subhead-lbl">${aesc(g.name)} — governing ratio at each column</div><table class="rpt"><thead><tr><th>Column</th><th>Ratio</th><th style="text-align:left">Combination</th><th style="text-align:left">Check</th></tr></thead><tbody>${colRows}</tbody></table>
-    <div class="hint" style="margin-top:6px">${ev.n} load combinations (${anchorComboNames().length} LRFD combinations × ${anchorColumnsOf(g.id).length} columns).${ev.warns&&ev.warns.length?`<br><b>Designer warnings:</b> ${ev.warns.slice(0,4).map(aesc).join('; ')}${ev.warns.length>4?' …':''}`:''}</div></div></div>`;
-}
-// show a group in the designer (all its tabs, worked equations, drawings, report, PROFIS export)
-function openAnchorGroup(id, keepScroll){
-  const A=anchorState(), g=anchorGroup(id); if(!g||!_bpadReady) return;
-  A.open=id;
-  const box=document.getElementById('anchorDetail'); box.style.display='block';
-  document.getElementById('anchorDetailTitle').textContent=`${g.name} — Base Plate & Anchor Bolt Designer`;
-  _bpadLoading++; try{ _bpadWin.BPAD_EMBED.load(anchorDesignState(g)); } finally{ _bpadLoading--; }
-  if(!keepScroll) box.scrollIntoView({behavior:'smooth', block:'start'});
+  const host=document.getElementById('hcBar'), A=anchorState(), g=anchorGroup(A.sel); if(!host||!g) return; const o=hiltiCopyOpts(), cols=anchorColumnsOf(g.id);
+  if(hcScope&&hcScope!=='all'&&!cols.some(c=>c.label===hcScope)) hcScope=''; if(hcScope==='all'&&A.groups.length<2) hcScope='';
+  const rows=anchorLoadRows(), sh=A.list!=='all', F=HC_F[o.F][1], M=HC_M[o.M][1], lim=hcMore?Infinity:40;
+  const pick=(id,opts,v)=>`<select id="${id}" class="inp">${opts.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  host.innerHTML=`<div class="toolbar" style="margin:0 0 8px">
+      <label class="hcl">Columns ${pick('hcScope',[['',`${aesc(g.name)}, all ${cols.length} column${cols.length===1?'':'s'}`]].concat(cols.length>1?cols.map(c=>[c.label,c.label+' only']):[],A.groups.length>1?[['all','Every group']]:[]),hcScope)}</label>
+      <label class="hcl">Combinations ${pick('hcList',[['gov','Governing and extreme'],['all','Every combination']],sh?'gov':'all')}</label>
+      <label class="hcl">Force ${pick('hcF',Object.keys(HC_F).map(k=>[k,HC_F[k][1]]),o.F)}</label><label class="hcl">Moment ${pick('hcM',Object.keys(HC_M).map(k=>[k,HC_M[k][1]]),o.M)}</label>
+      <label class="hcl"><input type="checkbox" id="hcHead"${o.head?' checked':''}> header row</label><label class="hcl"><input type="checkbox" id="hcNames"${o.names?' checked':''}> names</label></div>
+    <div class="toolbar" style="margin:0 0 8px"><button class="btn primary" id="hcAll">Copy ${sep3(String(rows.length))} load combination${rows.length===1?'':'s'}</button><button class="btn anchPe" data-g="${g.id}" title="Download this group as a Hilti PROFIS Engineering file">Export ${aesc(g.name)} to PROFIS (.pe)</button><span id="hcMsg" style="font-size:12px"></span></div>
+    <textarea id="hcFallback" class="inp" style="display:none;width:100%;height:120px;font-family:var(--mono);font-size:11px;margin-bottom:8px" readonly aria-label="Loads to copy"></textarea>
+    <div style="overflow:auto;max-height:460px;border:1px solid var(--line)"><table class="rpt acl" id="hcTable"><thead><tr><th>Load combination</th><th>N [${F}]</th><th>V<sub>x</sub> [${F}]</th><th>V<sub>y</sub> [${F}]</th><th>M<sub>x</sub> [${M}]</th><th>M<sub>y</sub> [${M}]</th><th>M<sub>z</sub> [${M}]</th>${sh?'<th style="text-align:left">Listed because</th>':''}</tr></thead>
+      <tbody>${rows.slice(0,lim).map(r=>`<tr><td>${aesc(r.name)}</td>${anchorLoadCells(r).map(v=>`<td>${v}</td>`).join('')}${sh?`<td class="why">${aesc(r.why.join('; '))}</td>`:''}</tr>`).join('')}</tbody></table></div>
+    ${rows.length>lim?`<button class="btn" id="hcMore" style="margin-top:6px;padding:5px 10px">Show all ${sep3(String(rows.length))} rows</button>`:''}
+    <div class="hint" style="margin-top:6px">${sh?`“Governing and extreme” lists the combination that governs each check, the one that governs at each column, and the largest of each load. The checks in this app give the same ratios with these alone as with every combination. PROFIS can pick another governing combination where its shear breakout differs (see below); use “Every combination” for a complete record.`:'One row per LRFD combination at each column.'}
+      N is positive in tension; x runs along the plate B side (canopy length) and y along N (frame); M<sub>z</sub> is the column torsion at the base (3D). Set the units to match the PROFIS project. The .pe file carries the same combinations for the whole group, in SI units.</div>`;
+  const on=(id,fn)=>{ document.getElementById(id).onchange=e=>{ fn(e.target); hcMore=false; renderHiltiCopyBar(); }; };
+  on('hcScope',t=>{ hcScope=t.value; }); on('hcList',t=>{ A.list=t.value; }); on('hcF',t=>{ o.F=t.value; }); on('hcM',t=>{ o.M=t.value; });
+  document.getElementById('hcHead').onchange=e=>{ o.head=e.target.checked; }; document.getElementById('hcNames').onchange=e=>{ o.names=e.target.checked; };
+  document.getElementById('hcAll').onclick=e=>anchorCopyLoads(e.target);
+  host.querySelector('.anchPe').onclick=()=>anchorExportPe(g.id);
+  const more=document.getElementById('hcMore'); if(more) more.onclick=()=>{ hcMore=true; renderHiltiCopyBar(); };
 }
 
 // 3D: frame picker for the results tab + all-frames governing table
@@ -7186,11 +7403,9 @@ document.getElementById('threedReact').addEventListener('change',()=>draw3D());
   }));
 })();
 document.getElementById('resFrameSel').addEventListener('change',e=>setResFrame(+e.target.value));
-document.getElementById('anchorAdd').onclick=()=>{ const id=addAnchorGroup(); anchorState().sel=id; refreshAnchorage(false); };
-document.getElementById('anchorRecheck').onclick=()=>refreshAnchorage(true);
+document.querySelectorAll('#anchorSubnav button').forEach(b=>b.onclick=()=>anchorGoSub(b.dataset.sub));
 document.getElementById('anchorPe').onclick=()=>{ if(_bpadReady) _bpadWin.BPAD_EMBED.exportProfis(); };
 document.getElementById('anchorPrint').onclick=()=>{ if(_bpadReady) _bpadWin.BPAD_EMBED.print(); };
-document.getElementById('anchorClose').onclick=()=>{ anchorState().open=null; document.getElementById('anchorDetail').style.display='none'; };
 document.getElementById('resFramePrev').onclick=()=>{ if(resFrame>0) setResFrame(resFrame-1); };
 document.getElementById('resFrameNext').onclick=()=>{ if(resFrame<frameYs(state).length-1) setResFrame(resFrame+1); };
 document.getElementById('wsQty').addEventListener('change',()=>renderWhole());
@@ -8793,7 +9008,7 @@ function applyProject(obj){
   if(!obj.resUnits) state.resUnits={F:'lbf',M:'ft-lbf',D:'in'};
   if(!obj.anchor) state.anchor=anchorDefaults();
   ['relRafter','relEave','relPurlin'].forEach(k=>{ if(!(k in obj)) state[k]='continuous'; });   // older projects: no member releases
-  _anchorEval={}; _anchorSig='';   // older 3D projects: seeded from the per-column bases
+  _anchorEval={}; _anchorSig=''; _design.id=null;   // older 3D projects: seeded from the per-column bases
   refreshAllInputs(); updateCfgTag(); syncResUnitsUI(); recompute();
   // restore pasted MIDAS results (if any) and re-derive reactions/comparison
   const pasteEl=document.getElementById('resPaste');
@@ -11004,7 +11219,7 @@ details.rp-lz{border-top:0.4pt solid #bbb;padding:2pt 0;} details.rp-lz>summary{
 </script>
 <!--SHARED-DXF-END-->
 <!--BPAD-EMBED-START-->
-<script type="application/octet-stream" id="bpadGz" data-file="BasePlateAnchorDesigner.html" data-commit="dac0ee49" data-sha="17c245c80925" data-bytes="2365425">
+<script type="application/octet-stream" id="bpadGz" data-file="BasePlateAnchorDesigner.html" data-commit="dac0ee49" data-sha="17c245c80925" data-bytes="2370451">
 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
@@ -11310,8 +11525,8 @@ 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
-7ApU/s8aVTGJfv2TmuEqCa6Nao6WSuC9vMJ3BDYE9wmADF/wkHsId26C7IiQa5B3aWkR5uPxYJ6lrHImWtoE1wT52tB6fmFu2e0pZXyeB7c0jNe91hnbNj99OrNWYUneDbVf9PfOqXL5VU8bKKYWYShNIsHhYks6f3XBnvgKfb4LFRAIJH7RUhkWCKNp4K9jgXdBglCdMd/C0YV96dN2g+LXQoMhxLUl8eOdVwRYN9HHDLjHZdyyUDUhXznlOOtWI6QDonVLB0sL8WGqIevPLcWTCZnCW4hdc6ed5vOiZV0nSFb6xXWMONfhq+u/wF/sV9MyK8LvqxJ/RpQDZ2QPeg0n0COL0T5RHXsebO++DlYbm8uNJ8HueRQ0HusJ9UXQ060cQCTx00DIcYAogIxJzKIr8WJJBNH6NFloInLqJL/ovfaI///Ku7beto0s/O5fwdBATK1l2q7TtKHCBKrjtsGiWbcO9FIEBiVSl5oiWY4U2bD93/fchpwhKTnBdhfY3QebIjkczo3nOud8/sGnfr2KCdAJjm16ZqSKrNbA58Sga0UaNmgeU7IilaAB4yltm/6Qb0lTOqe0pklWi1ft9I8H2y3UFiZawdk2Pc6X1C+Asz859AdchorwfX3HxyQyRl6C9mDUsJt5aaf518hqBKh2FUnCf0kARntkK0sl9BeYdRSjTdn0MTCkDwGPSX8qULCHhyLtiDvQLz+ooZxWT2QUpdAyWQ070Ck5R9sB52JD9fS2Tg/3/LlxQlTprAk+jBZTHAiCyyXkpkVrFLyLWwsqrfcV49FFdcr2ut6N+bmLRW9F+xza3gRPdaCIWB4FsgWYZaxBn9WDXqWmt/E9D3aAevaty7btX3257d8C+FSNBMlkobcvfiVo5wFtSWzkK2ETiXWNe/WXQHYOZ/9hyM7h7H8CshO68X8A2bk17vHLkDuHhq/434TaWbdwJ2rnyvYwdQVxKjsWVKdgJgBPygK+BlbSAK10CEes1/urAD5BJHe7X+EGdTpz1gSINej8+YgWQZWbm8yoxCxH0xybvhp4zQbmoc6fztJ8A2f0Z8k/sAVfNP1XAUZTG2GU/CGzVZ0DGuMQQ1y/yOF+Ixx4rfhNYV1kOJTm+mJJbGtG/2kpbL0TpBudRRS/4ItsjoBjtCShYmhWDStqb07QYKS26LEFqtW7556BWI9DEfw+TT/h3lCWbim1Yf2qz1DnY6U+VP3G72VIWDXeNO3AiAUK9STI6XBmg5ya0KbdQKaWdBtYZ/1aOg7qn/+t0KdfCXz6RbCnr4/VpFwUqzd7r/UP+OIZUfg8yhA1RUvYJAngoomdKI6KFX7OKJ/vkMdpWybBDh+ru2xyhMnNfaiSrThCJfi9miDE+m0eZQ8H8pqiLiW5xrE+Lg9SntAH6ykMfhDXvFZOCOqTm+O8XznlOkPXNAZe6/2p+mnkwNMShKQ+py63qj7QLbVy4OPnGxPx5tZgdc01QZ75xYrClcRs26x5lubjKK3kJuXvYUVHzgfCE8XvCiP4HDJzq1azIsTl2uQlqJk4wtd/c0xGj9AoqidGDAaIoHkt8J62MJP5GaPYjLHE9qo52nzxssbHkLW2J2DuiOamoFU9tlZXHAErZ+WRQoqQM9fbuiPzfVo65R5fiNKM7n5q2RpfuqTtxKKgm5PN5mTOFtfom7RQPhqYKfyCr69xhBBCwJctBbhFfL6YzFnawr3S+j2NjkgDpb4fLofvri9++eHindb8h5fvW8MLs5Aqf0veYYIYM8mF2Eg577XV7mdhyOfIB7b1iIJyhM+3sjXLdadKrfvnepGseOct7V3Duahbk9dPbocozXucq47FhMaq1MZf6GZ+E2hXAlnsKDFFa760am0xfF1LS1gDpkg9aDPqeYgDK2aOOQ7YvJprGePqQieoq4UVYchBRgiDxtYetDrB+VWqnOAHFYae2SssNOzoWWsTIlqlA5frd/vkhwxcStFPo04Tp9R28DbUm1zG6lLKEttpuNz9eVwiVITzxgngE/X2x6vsEh02veqUNf3LMp8uVO9edLAAVR7nGVuBomz16B5KhSYARd+H5f8RyT8w2Jv+vgBDXJH+81RV7RWFYZi2JOwRmHRgTgKqAey+sj5e1Xcs2saYFeQpFGuxu1+D+n1B24Cno5u4yIsjNEvzxCI9ynVOeFoOkiAGWDayJE1q6CtAThpT5lNodpwnrL4Qb9FN8lVxmRcwlE+POxKBC6zyQ75K7tl9H7xA773zTXE7gLsYbRt8C1e+h/Mx+uvK4BROVZ4uYmd/8mr84mU0QDyZGe3GCPan4+nL5GwwydO8DPbP4rMX35wMDBDCYiX1HKGffK2Cs+L20bUkJkz5ZrvalOppisGWPomAS1JxUmrjvoeqBoyffGsY5CWRJ2hbxZmjma0iPGRmmb8TEY+IKaIQUXFzQSRg3sCuFA6gmYuhC/fXldrFQO6ERB4XgLraK2vRLtRoUkm8H1W2w7IEZUb5dcLzaRL9GmImTVinPyZRKNudxwWc/AOrV4i7pUmCi9TLLPIOifSuAh8Xk5udBd5n1m3BYeLWmNmnqS0noZbL6/b1YXKzxL6DzWIC3C7fRd+kdq9H+3KilWdGXOEQNSxtRmhnR20GJjZxMapBQ2ejoF1nVG02um7cH/1S1LQYlmz4h4+HAfeVbg7azOUZliEGw1xmypXWXEYuNJ2dwoUf92qOUIsToca5WS4Xq8CNo8lJkrx45fZFdY/iO0lgsWfEVamgY2B4NKQEDxCNBT+ZLsZlVN4FTTU1W9ajEun9IYTM7kVsBW0nz0Uv9+/oC/sUzsjM2MJbH1TODOZwmwBzgWxof0TDmK2qXPac1WXw2MOUMyrQ2UO2lObIS36mj2lE4Dce+vgj7o/h//gRK7PDWBwjWVyQLb1G/rhe3zHTjeoS5jUKFulXkY6cmqXB/puyq5B40lnrvqwqXwUJN4eH9Y5FwtBoLXV4gtei/sbXQGRxV8fPZJSwvvVe824HrLC8roLtoGYcHek70ku0E2xdb1c9czRESSPdgMhogiaEiJA5jb1dgXBGYeyY3sjIm6F5AtNelsOAVssYwlcGin2jSUJoq6ZgoXVmFanpXk07PavxwEssLx7HYzZmtvJM5+sJWSs3EpCJXgwQyJLKIS1dT8wJ7y9iy8WvGPsKca/gMApreBZzKVQreOuSuPLXi1Dh/4ERR87oAO+p4V5vYEfbp6EBDOMTQlhSdjk+xvWUe2Mg4XHylg+HLhkJGIFx7C/VzI6+x9dsSus1BuaM9Y5NC0tjg4uZRXX37SbwvA2/etN+NdyCdz88uG6vHf8/TlvBgiBuM0l1dK+DccroDirYlEZQdifsV2V3BIZebwrRCYhoiVHOFua/wPXyTHyvsQ2KQYwLiWg1kwOq9B57GJyfI0N5ywfqdOCiPAiKAfRWbj9/LvdlAB6biQTa6GRbw0vvbbQwpBVwAv9BBpiUDNTUdywQMdRRgmeE2fTYnvtlCE/8EsEc3jbHDq0Lobf08dixHEqjVXrbhLwQZDy1wm0NeJTTvyd3+gr8bLSEaDRulctNPV+xHInbAn5czHznt9Pv/O8wHnsMgp4SXcHM+LDWlh/D7W9ylgLkYlFXZGce+lCXwIoXRZo4NxT5AfTlz3WUip1ldJw1k2Zlw1A2uf6U5EuYrGJl+SsfHk5x5x8sEWikCgiuIzjVs+K6lJoesebg12gdnMB/oPd4zIJsaKxsrwJf28LkJyILjEpGbZ/fFaAiwnqINv7oti8/7kQ08kYlpix41bMV9Lpjizic+J8RuuGtHEF8CFxYl+4AOuRTf+hj8MwzzGNxeGpWRik9RutrGO83UHK0RsMrHkN9merDbocj/n1T3TqGdh5nwx6/koKRJyLAwAUOa2w2UwYULZOydFyyrBhLrKXH81fHNm1MYQCrPMB/CFaAUsWSAlxVTXM0HhiCiMHnHMBfNVlt645BwTBucTcml8Xgr4BJMCjX+cCp6XKoRg2enxh2AIuNosLL
-l9lUYLBQ2vvZURiuXsmeUi11sEFjByhn06rqtrZJti0GqFmyQvjyBGikSCDNmvQnZ1jru3dgzuNyO/Im3HTNfW5wTqlltsOZmhq728y0mG016sSLz4jsmTGirVVJvQAzE3339VhCcWqjbJ2Ig5VYUNE5TO5j53ZjOEmMZ2i3Mwwnhfpr42sFNkeyXploWzcrxWTINl+o1Xy2xKkBmwVZ2mJnIW/Ex7QTvnPOpXgLM9m7xYAosHyUVUxa0TAZiX1Z9XxjfGB2LLNE1sq81lLMyL11x7i65qLoMDdSyVoNpFOvw7KIH9fptyfsKqt8MqZT5hh3veIR/Rdv/glBB+f58RckAA==
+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
 </script>
 <!--BPAD-EMBED-END-->
 </body>
