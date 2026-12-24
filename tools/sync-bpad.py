@@ -20,7 +20,9 @@ START, END = "<!--BPAD-EMBED-START-->", "<!--BPAD-EMBED-END-->"
 # the designer functions/globals the adapter relies on; a sync stops if any is gone
 REQUIRED = ["function autosave(", "function loadAutosave(", "let S = defaultState()", "let CC=",
             "function mergeState(", "function defaultState(", "function computeAll(", "function allChecks(",
-            "function dcrMatrix(", "function validateInputs(", "let VALIDATION=", "function refreshAll(",
+            "function dcrMatrix(", "function naAnchorForces(", "function comboCapacities(", "function plateBending(",
+            "function plateTearout(", "function bearingCheck(", "function interaction(", "function anchorCoords(",
+            "function bpCircPlate(", "function bpCircPier(", "function validateInputs(", "let VALIDATION=", "function refreshAll(",
             "function openProfisExport(", "function openPrintSettings(", "</body>"]
 
 
