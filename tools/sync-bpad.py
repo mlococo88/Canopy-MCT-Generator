@@ -72,12 +72,13 @@ def inline_shared(repo, html):
     def rep(m):
         path = repo / m.group(1)
         js = path.read_text(encoding="utf-8")
-        if "</script" in js.lower():
-            sys.exit(f"{m.group(1)} contains </script and cannot be inlined.")
+        js = re.sub(r"</(?=script)", r"<\\/", js, flags=re.I)   # "</script" (in a comment or a string) would end the inline script; "<\/script" is the same text to JS
         return f'<script data-src="{m.group(1)}">\n{js}\n</script>'
-    out, n = re.subn(r'<script src="(shared/[\w.\-]+\.js)"></script>', rep, html)
-    if re.search(r'<script src="(?!https?:)', out):
-        sys.exit("The designer still has a relative <script src>: " + re.search(r'<script src="(?!https?:)[^"]*"', out).group(0))
+    tag = r'<script src="(shared/[\w.\-]+\.js)"></script>'
+    left = re.search(r'<script src="(?!https?:)[^"]*"', re.sub(tag, "", html))   # the designer's own tags only: an inlined file may name a tag in a comment
+    if left:
+        sys.exit("The designer has a relative <script src> this script does not inline: " + left.group(0))
+    out, n = re.subn(tag, rep, html)
     print(f"Inlined {n} shared script(s) into the designer")
     return out
 

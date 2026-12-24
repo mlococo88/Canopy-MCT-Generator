@@ -1,4 +1,4 @@
-/* Canopy MCT Generator — embed adapter for BasePlateAnchorDesigner.html.
+/* Steel Canopy Designer — embed adapter for BasePlateAnchorDesigner.html.
    tools/sync-bpad.py appends this script to the designer (after all of its own
    scripts) before the designer is compressed into index.html. It runs inside the
    designer's iframe, after the designer's scripts have been parsed and before
@@ -29,8 +29,19 @@
     "#projMetaBtns,.allToolsLink,#restoreStatus{display:none !important}"+
     /* the designer's own anchor groups (BC-3): the canopy has its anchorage groups, one designer state each */
     "#bpGroupBar{display:none !important}"+
+    /* output pop-out windows reopen the page by its address, which the embedded copy does not have */
+    ".spPopBtn{display:none !important}"+
     "#bpadEmbedNote{margin:4px 0 2px;padding:5px 8px;border:1px solid #c9b46a;background:#fbf6e3;color:#3d3420;font-size:9pt;border-radius:3px}";
   document.head.appendChild(css);
+
+  /* Plate finite element analysis (off by default, a choice of each group): the designer runs it in a worker after the checks.
+     Groups that have it on are analysed one after another, and the canopy page is told when a result arrives. */
+  var feaQ={}, hasFea=typeof bpFeaOthers==="function" && typeof bpFeaDone==="function" && typeof bpFeaTick==="function" && typeof bpFeaIn==="function";
+  if(hasFea){
+    var others0=window.bpFeaOthers, done0=window.bpFeaDone;
+    window.bpFeaOthers=function(){ return others0().concat(Object.keys(feaQ).map(function(k){ return function(){ return mergeState(clone(feaQ[k])); }; })); };
+    window.bpFeaDone=function(j,r){ var dead=j.dead; done0(j,r); var h=host(); if(!dead && h && h.feaDone){ try{ h.feaDone(); }catch(e){} } };
+  }
 
   window.BPAD_EMBED={
     commit:"__BPAD_COMMIT__",
@@ -46,8 +57,11 @@
       finally{ quiet--; }
     },
     get:function(){ return clone(S); },
+    /* before and after evaluating every group: which groups need the plate analysis, and start it */
+    feaReset:function(){ feaQ={}; },
+    feaRun:function(){ if(hasFea) bpFeaTick(); },
     /* run every check for a group's inputs without touching what is on screen */
-    evaluate:function(st){
+    evaluate:function(st,id){
       var sS=S, sC=CC, sV=VALIDATION;
       try{
         S=mergeState(clone(st)); S.ui=sS.ui;
@@ -56,6 +70,8 @@
         var wr=(VALIDATION.warns||[]).map(function(w){ return typeof w==="string"?w:((w.code?w.code+" — ":"")+(w.msg||"")); });
         if(bl.length) return {ok:false, blockers:bl, warns:wr};
         CC=computeAll();
+        var fea=null;
+        if(hasFea && bpFeaIn().on){ if(id!==undefined) feaQ[id]=clone(st); fea={code:CC.fea?CC.fea.code:"none", msg:CC.fea&&CC.fea.msg||""}; }
         var checks=allChecks().map(function(c){ return {label:c.label, ref:c.ref, dcr:c.dcr, combo:c.combo, na:!!c.na}; });
         var m=dcrMatrix();
         var rows=(m.rows||[]).map(function(r){ return {combo:r.combo, worst:r.worst, worstKey:r.worstKey}; });
@@ -65,7 +81,7 @@
         (CC.combos||[]).forEach(function(c){ var Vr=Math.hypot(c.raw.Vx,c.raw.Vy); if(!(Vr>1e-9)) return;
           var id=c.vCase?c.vCase.id:"all"; sh.cases[id]=(sh.cases[id]||0)+1;
           if(c.Vu_per>sh.Vu){ sh.Vu=c.Vu_per; sh.Vres=Vr; sh.k=c.Vu_per/(Vr/nA); sh.combo=c.name; sh.label=c.vCase?c.vCase.label:"all anchors"; } });
-        return {ok:true, checks:checks, rows:rows, modes:m.modes, warns:wr, shear:sh};
+        return {ok:true, checks:checks, rows:rows, modes:m.modes, warns:wr, shear:sh, fea:fea};
       }catch(e){ return {ok:false, err:String(e&&e.message||e)}; }
       finally{ S=sS; CC=sC; VALIDATION=sV; }
     },
