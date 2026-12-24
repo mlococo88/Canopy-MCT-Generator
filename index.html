@@ -212,9 +212,14 @@
   }
 .md-grid{display:grid;grid-template-columns:210px minmax(0,1fr);gap:6px 12px;align-items:center;max-width:720px;font-size:12px}
 .md-grid select.inp{max-width:360px}
-/* Anchorage tab */
+/* subtabs of the Results, Members and Anchorage tabs */
 .subnav{display:flex;gap:2px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-top:none;border-radius:0 0 5px 5px;padding:0 8px;margin-bottom:18px}
+.subnav.top{border-top:1px solid var(--line);border-radius:5px}
 .subnav button{font:600 12px var(--sans);padding:9px 16px;border:none;border-bottom:3px solid transparent;background:none;cursor:pointer;color:var(--muted);white-space:nowrap} .subnav button:hover{color:var(--steel)} .subnav button.active{color:var(--steel);border-bottom-color:var(--steel)}
+/* Output tab: report section picker */
+.rpp-bar{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;padding:10px 14px;font-size:12px} #rpPick .seg button{padding:7px 14px;white-space:nowrap}
+.rpp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px 18px;padding:12px 14px 14px;border-top:1px solid var(--line);font-size:12px} .rpp-grid label{display:flex;gap:6px;align-items:center;cursor:pointer;padding:2px 0} .rpp-s{font-weight:600} .rpp-p{margin-left:20px} .rpp-grid input{margin:0}
+/* Anchorage tab */
 .achips{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:8px} .achips:empty{display:none}
 .achip{display:grid;grid-template-columns:auto auto;gap:0 14px;text-align:left;font:12px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line-strong);border-radius:5px;padding:6px 11px;cursor:pointer}
 .achip:hover{border-color:var(--steel)} .achip.on{border-color:var(--steel);box-shadow:inset 0 0 0 1px var(--steel);background:var(--steel-light)}
@@ -629,10 +634,14 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
     <div id="staleWarn" style="display:none;background:var(--rust-light);border:1px solid var(--rust);border-radius:5px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--rust);line-height:1.5">
       <b>⚠ Pasted MIDAS results are out of date.</b> An input has changed since these results were pasted, so they no longer match the current model. Re-run the analysis in MIDAS with the updated MCT and paste the new beam forces, or clear the results.
     </div>
+    <div class="subnav top" id="resSubnav" role="tablist" aria-label="Results">
+      <button role="tab" data-sub="analysis">Analysis</button><button role="tab" data-sub="whole">Whole structure</button><button role="tab" data-sub="frames">Frame diagrams</button><button role="tab" data-sub="react">Base reactions</button>
+    </div>
+    <div id="resSub-analysis">
     <div class="panel" id="anaPanel">
       <div class="panel-head"><h2>Structural analysis</h2><span class="tag" id="anaTag">linear elastic · in-app</span></div>
       <div class="panel-body">
-        <div class="hint" style="margin-bottom:8px">First-order linear elastic analysis of the generated MCT model, run in the browser: 3D beam elements with shear deformation (AISC shear areas), the same supports, end releases, load cases, combinations and envelope written to MIDAS. A 2D frame is solved as a plane frame. Results appear in the diagrams, reactions, report, Excel and DXF below, and update automatically when the model changes. This analysis has no second-order (P-Δ) effects; the Members tab runs its own second-order analysis for the member checks.</div>
+        <div class="hint" style="margin-bottom:8px">First-order linear elastic analysis of the generated MCT model, run in the browser: 3D beam elements with shear deformation (AISC shear areas), the same supports, end releases, load cases, combinations and envelope written to MIDAS. A 2D frame is solved as a plane frame. Results appear on the other subtabs, in the report, Excel and DXF, and update automatically when the model changes. This analysis has no second-order (P-Δ) effects; the Members tab runs its own second-order analysis for the member checks.</div>
         <div class="toolbar" style="margin:0;flex-wrap:wrap;gap:10px">
           <button class="btn primary" id="anaRunBtn">▶ Run in-app analysis</button>
           <span style="display:flex;align-items:center;gap:6px"><span class="ctl-label">Results shown</span>
@@ -654,6 +663,13 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
         </div>
       </div>
     </div>
+    <div class="panel" id="resTablePanel" style="display:none">
+      <div class="panel-head"><h2>Governing values by case</h2><span class="tag">peak |M|, |V|, axial</span></div>
+      <div class="panel-body" style="padding:0;max-height:340px;overflow-y:auto"><div id="resTable"></div></div>
+    </div>
+    </div>
+    <div id="resSub-whole" style="display:none">
+      <div class="placeholder resNone" style="padding:30px 20px">No results yet. <button class="btn primary resRun">▶ Run in-app analysis</button> or paste the MIDAS beam forces on the Analysis subtab.</div>
     <div class="panel" id="resWholePanel" style="display:none">
       <div class="panel-head">
         <h2>Whole structure — every frame, eave beam and purlin</h2>
@@ -672,7 +688,7 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
         </span>
       </div>
       <div class="panel-body">
-        <div class="hint" style="margin-bottom:6px">Coloured members: each member is coloured by the largest magnitude of the chosen result at either end of each element. Diagrams: the result is drawn along every member as in MIDAS (strong-axis results offset in the member's local z direction, weak-axis results in local y, same sign convention as the frame diagrams below); the envelope shows the max and min curves. Envelope = the governing value across all strength combinations. Hover a member or a diagram for the frame, element, end, value and governing combination. Reactions: support forces FX, FY, FZ (blue, single head, pointing the way the support pushes on the structure) and moments MX, MY, MZ (green, double head, right-hand rule) in global axes at every column base; for the envelope each component is its own governing value. Click a row in the frame table to show that frame in the diagrams below.</div>
+        <div class="hint" style="margin-bottom:6px">Coloured members: each member is coloured by the largest magnitude of the chosen result at either end of each element. Diagrams: the result is drawn along every member as in MIDAS (strong-axis results offset in the member's local z direction, weak-axis results in local y, same sign convention as on the Frame diagrams subtab); the envelope shows the max and min curves. Envelope = the governing value across all strength combinations. Hover a member or a diagram for the frame, element, end, value and governing combination. Reactions: support forces FX, FY, FZ (blue, single head, pointing the way the support pushes on the structure) and moments MX, MY, MZ (green, double head, right-hand rule) in global axes at every column base; for the envelope each component is its own governing value. Click a row in the frame table to see that frame on the Frame diagrams subtab.</div>
         <div class="toolbar" style="margin:0 0 6px;gap:10px;flex-wrap:wrap;align-items:center">
           <span class="ctl-label">Display</span>
           <span class="seg" id="segWsMode" style="margin:0;width:230px"><button data-v="colour" class="on">Coloured members</button><button data-v="diagram">Diagrams</button></span>
@@ -692,11 +708,14 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
         <div id="wsLongTable"></div>
       </div>
     </div>
+    </div>
+    <div id="resSub-frames" style="display:none">
+      <div class="placeholder resNone" style="padding:30px 20px">No results yet. <button class="btn primary resRun">▶ Run in-app analysis</button> or paste the MIDAS beam forces on the Analysis subtab.</div>
     <div class="panel" id="resFrameBar" style="display:none">
       <div class="panel-body" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px">
-        <span id="resFrameWrap" style="display:inline-flex;align-items:center;gap:6px"><span class="ctl-label">Frame shown below</span>
+        <span id="resFrameWrap" style="display:inline-flex;align-items:center;gap:6px"><span class="ctl-label">Frame</span>
           <button class="btn" id="resFramePrev" title="Previous frame">◀</button><select id="resFrameSel"></select><button class="btn" id="resFrameNext" title="Next frame">▶</button></span>
-        <span class="hint" id="resFrameHint" style="margin:0">The member key, diagrams and free-body below show one frame. The whole-structure view above covers every frame.</span>
+        <span class="hint" id="resFrameHint" style="margin:0">The member key and diagrams show one frame, the same one as on the Base reactions subtab. The Whole structure subtab covers every frame.</span>
       </div>
     </div>
     <div class="panel" id="resKeyPanel" style="display:none">
@@ -718,21 +737,19 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
       <div class="panel-body"><div class="hint" id="resHidNote" style="display:none;margin-bottom:8px"></div><div id="resDiagramGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px"></div></div>
       <div class="hint" style="padding:8px 14px 12px">Moment (green) and shear (orange) are overlaid on each member, from the results at the element ends, joined by straight lines (refine the mesh for smoother curves). One diagram per load case and combination, all to one scale. The table under each diagram gives the largest and smallest moment, shear and axial force of each member (Beam, each column).</div>
     </div>
-    <div class="panel" id="resReactPanel">
+    </div>
+    <div id="resSub-react" style="display:none">
+      <div class="placeholder resNone" style="padding:30px 20px">No results yet. <button class="btn primary resRun">▶ Run in-app analysis</button> or paste the MIDAS beam forces on the Analysis subtab.</div>
+    <div class="panel" id="resReactPanel" style="display:none">
       <div class="panel-head">
         <h2>Column base reactions</h2>
         <span class="tag" id="reactSrcTag">awaiting MIDAS results</span>
       </div>
       <div class="panel-body">
-        <div class="hint" style="margin-bottom:8px"><b style="color:#c0392b">Member forces</b> are as reported at the base; <b style="color:#1d4e6b">reactions</b> are equal and opposite (what the foundation sees). Axis map: Axial → vertical (N), Shear-z → horizontal (V), Moment-y → base moment (M).</div>
-
-        <!-- EMPTY STATE — shown until MIDAS results are pasted -->
-        <div id="reactEmpty" class="placeholder" style="padding:30px 20px">
-          Run the in-app analysis above, or paste the MIDAS beam-force results, to read the column base reactions and free-body diagram.
-        </div>
+        <div class="hint" style="margin-bottom:8px"><b style="color:#c0392b">Member forces</b> are as reported at the base; <b style="color:#1d4e6b">reactions</b> are equal and opposite: the forces of the foundation on the column base (the loads on the foundation are the reactions reversed). Axis map: Axial → vertical (N), Shear-z → horizontal (V), Moment-y → base moment (M); in 3D, Shear-y → V<sub>long</sub> and Moment-z → M<sub>long</sub>.</div>
 
         <!-- MIDAS — shown only when results pasted -->
-        <div id="midasBlock" style="display:none">
+        <div id="midasBlock">
           <div class="subhead-lbl" style="display:flex;align-items:center;gap:8px"><span id="reactSrcHead">MIDAS results — design values</span>
             <span id="reactFrameWrap" style="display:none;gap:6px;align-items:center;margin-left:auto"><span class="ctl-label">Frame</span><select id="reactFrameSel"></select></span>
             <span id="reactCaseWrap" style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="ctl-label">Show</span><select id="reactCaseSelect"></select></span>
@@ -749,9 +766,6 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
         </div>
       </div>
     </div>
-    <div class="panel" id="resTablePanel" style="display:none">
-      <div class="panel-head"><h2>Governing values by case</h2><span class="tag">peak |M|, |V|, axial</span></div>
-      <div class="panel-body" style="padding:0;max-height:340px;overflow-y:auto"><div id="resTable"></div></div>
     </div>
   </div>
 </section>
@@ -760,6 +774,11 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
 <!-- ============ TAB 6: MEMBER DESIGN ============ -->
 <section class="tabpage" id="tab-members">
   <div class="onecol">
+    <div class="panel" style="margin-bottom:0;border-radius:5px 5px 0 0"><div class="panel-body" id="mdStatus" style="font-size:12px"></div></div>
+    <div class="subnav" id="mdSubnav" role="tablist" aria-label="Member design">
+      <button role="tab" data-sub="setup">Setup</button><button role="tab" data-sub="strength">Strength</button><button role="tab" data-sub="defl">Deflection</button><button role="tab" data-sub="explorer">Member explorer</button>
+    </div>
+    <div id="mdSub-setup" style="display:none">
     <div class="panel">
       <div class="panel-head"><h2>Member design</h2><span class="tag">rectangular HSS · AISC 360-16 LRFD · second-order analysis</span></div>
       <div class="panel-body">
@@ -767,14 +786,20 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
         <div id="mdInputs"></div>
       </div>
     </div>
+    </div>
+    <div id="mdSub-strength">
     <div class="panel">
       <div class="panel-head"><h2>Strength checks</h2><span class="tag">governing ratio per member</span></div>
-      <div class="panel-body"><div id="mdStatus" style="font-size:12px;margin-bottom:8px"></div><div id="mdSummary"></div></div>
+      <div class="panel-body"><div id="mdSummary"></div></div>
     </div>
+    </div>
+    <div id="mdSub-defl" style="display:none">
     <div class="panel">
       <div class="panel-head"><h2>Deflection and drift</h2><span class="tag">serviceability · unfactored loads</span></div>
       <div class="panel-body"><div id="mdDefl"></div></div>
     </div>
+    </div>
+    <div id="mdSub-explorer" style="display:none">
     <div class="panel" id="mdExplorer">
       <div class="panel-head"><h2>Member explorer</h2><span class="tag">select a member · forces · deflection · worked check</span></div>
       <div class="panel-body">
@@ -786,9 +811,10 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
         <div class="hint">Governing (the default): forces as the envelope of every combination, max (solid) and min (dashed), with the worked check at the member's governing point; deflection under the service load with the member's largest deflection ratio. Or choose one combination or load. Moment, shear, axial force and torsion along the member from the second-order analysis (values at the element ends; M<sub>x</sub> and the V that goes with it are about the strong axis; for a column, bending in the frame plane). Signs as the analysis rows (MIDAS local axes): for a beam, + M<sub>x</sub> = top fibre in tension (hogging). Deflection: unfactored service loads, first-order; beams relative to the line between each span's supports (overhangs: relative to the support), columns relative to the base.</div>
       </div>
     </div>
-    <div class="panel">
+    <div class="panel" id="mdWorked">
       <div class="panel-head"><h2 id="mdDetailTitle">Worked check</h2><span class="tag">governing point of the chosen combination</span></div>
       <div class="panel-body"><div id="mdDetail"></div></div>
+    </div>
     </div>
   </div>
 </section>
@@ -886,11 +912,12 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
   <div class="onecol">
     <div class="toolbar">
       <button class="btn primary" id="reportBtn">↻ Refresh report</button>
-      <button class="btn primary" id="printReportBtn" title="Print the whole report (every section open) with a running header and page numbers; choose Save as PDF in the print dialog">⬇ Print / PDF report</button>
+      <button class="btn primary" id="printReportBtn" title="Print the report below, every section in it open, with a running header and page numbers; choose Save as PDF in the print dialog">⬇ Print / PDF report</button>
       <button class="btn primary" id="xlsxBtn" title="Formal submittal workbook with live Excel formulas">⬇ Excel calc (.xlsx)</button>
       <button class="btn primary" id="dxfBtn" title="Plan set for AutoCAD: framing plan, elevations, base layout, loads">⬇ DXF drawings</button>
-      <span class="hint" style="margin-left:auto">The report rebuilds when you open this tab. Navigate with the contents tree, search, expand or collapse sections; "Print / PDF report" prints every section with a running header and page numbers (choose Save as PDF).</span>
+      <span class="hint" style="margin-left:auto">The report rebuilds when you open this tab. Navigate with the contents tree, search, expand or collapse sections; "Print / PDF report" prints the sections included below, with a running header and page numbers (choose Save as PDF).</span>
     </div>
+    <div class="panel" id="rpPick" style="margin-bottom:14px"></div>
     <div id="reportInline" style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:0">
       <div class="placeholder">Generating report…</div>
     </div>
@@ -1105,8 +1132,10 @@ const state = Object.assign({}, DEFAULTS, {
   beamSect: 'W12X26', colSect: 'HSS6X6X.250',   // AISC designations
   md: null,                      // Member Design tab options (mdOpts fills the defaults, MD_DEF)
   hiltiCopy: null,               // Anchorage tab: units and columns of the copied base plate loads (hiltiCopyOpts fills the defaults)
+  reportOff: null,               // Output tab: keys of the report parts left out (RP_PARTS); null = the full report
   midasPaste: ''                 // raw pasted MIDAS beam-force text (saved with project)
 });
+const STATE0=JSON.stringify(state);   // the state of a fresh page: applyProject starts from it
 
 // ===========================================================================
 // AISC shape database (AISC10(US)) — curated subset for canopies.
@@ -3472,15 +3501,31 @@ function showResults(){
   selectResults();
   const loads=[...new Set(MIDAS_ROWS.map(r=>r.load).filter(Boolean))];
   document.getElementById('resTag').textContent=MIDAS_ROWS.length?`${MIDAS_ROWS.length} rows · ${loads.length} cases`:(state.midasPaste&&state.midasPaste.trim()?'no data — check format':'no data');
-  const hasData=RESULT_ROWS.length>0, onTab=document.getElementById('tab-results').classList.contains('active');
-  document.getElementById('resPlotPanel').style.display=hasData?'block':'none';
-  document.getElementById('resKeyPanel').style.display=hasData?'block':'none';
-  if(!hasData) document.getElementById('resTablePanel').style.display='none';
-  if(hasData && onTab){ drawResultsPlot(); buildResultsTable(); }
-  refreshReactionPanel();
+  const onTab=document.getElementById('tab-results').classList.contains('active');
+  if(onTab) renderResults(); else refreshResFrameSel();
   updateStaleWarning();
   renderAnaPanel();
 }
+// The Results tab: subtabs, the open one drawn (Plotly needs it visible to size)
+let resSub='analysis';
+function showSub(navId, prefix, sub){
+  document.querySelectorAll(`#${navId} button`).forEach(b=>{ const on=b.dataset.sub===sub; b.classList.toggle('active',on); b.setAttribute('aria-selected',on);
+    document.getElementById(prefix+b.dataset.sub).style.display=on?'':'none'; });
+}
+function renderResults(){
+  const has=RESULT_ROWS.length>0, three=is3D(state), show=(id,on)=>{ document.getElementById(id).style.display=on?'':'none'; };
+  document.querySelector('#resSubnav [data-sub="whole"]').style.display=three?'':'none';
+  if(resSub==='whole'&&!three) resSub='frames';
+  showSub('resSubnav','resSub-',resSub);
+  document.querySelectorAll('.resNone').forEach(e=>{ e.style.display=has?'none':''; });
+  ['resKeyPanel','resPlotPanel','resReactPanel','resTablePanel'].forEach(id=>show(id,has));
+  refreshResFrameSel();
+  if(resSub==='analysis') buildResultsTable();
+  else if(resSub==='whole') renderWhole();
+  else if(resSub==='frames') drawResultsPlot();
+  else refreshReactionPanel();
+}
+function resGoSub(sub){ resSub=sub; renderResults(); }
 function doParseResults(){
   const text=document.getElementById('resPaste').value;
   state.midasPaste=text;
@@ -4414,7 +4459,7 @@ async function buildReportModel(){
   const sections=[];
 
   // ---- 1 Summary ----
-  const sumItems=[rpNote(`Mono-slope ${cfgWord} canopy${is3d?`, 3D structure of ${frameYs(s).length} frames over ${f(length3D(s),1)} ft`:', 2D frame'}, with ${nCols(s)===1?'a cantilever column':(is3d||s.baseFixity==='fixed'?'fixed':'pinned')+' column bases'}. The roof spans ${f(g.L,2)} ft in plan at ${f(thetaDeg,2)}°. Loads by ASCE 7-16 (dead, balanced snow, open-building wind); the model is written as a MIDAS Civil .mct file and analysed in this tool.`)];
+  const sumItems=[rpNote(`Mono-slope ${cfgWord} canopy${is3d?`, 3D structure of ${frameYs(s).length} frames over ${f(length3D(s),1)} ft`:', 2D frame'}, with ${nCols(s)===1?'a cantilever column':(is3d||s.baseFixity==='fixed'?'fixed':'pinned')+' column bases'}. The roof spans ${f(g.L,2)} ft in plan at ${f(thetaDeg,2)}°. Loads by ASCE 7-16 (dead, ${lrUsed(s)?'roof live, ':''}${partialSnowCases(s).length?'balanced and partial':'balanced'} snow, open-building wind); the model is written as a MIDAS Civil .mct file and analysed in this tool.`)];
   let govRows=[];
   if(hasRes){
     if(stale) sumItems.push(rpNote('The analysis results are out of date: an input changed after they were made. Re-run the analysis (Results tab) before relying on them.',true));
@@ -4426,15 +4471,15 @@ async function buildReportModel(){
       rows:govRows, wide:true});
   } else sumItems.push(rpNote('No analysis results yet: run the analysis on the [[tab:results|Results tab]] (or paste MIDAS results) to add the base reactions and the anchorage checks.',true));
   if(hasRes && anchorInUse()){ const A2=anchorState();
-    sumItems.push({type:'table', caption:'Anchorage groups: governing ratio (details in [[A-sum]]).', head:['Group','Columns','Governing ratio','Check','Combination'],
+    sumItems.push({type:'table', caption:'Anchorage groups: governing ratio (see [[A-sum]]).', head:['Group','Columns','Governing ratio','Check','Combination'],
       rows:A2.groups.filter(gr=>anchorColumnsOf(gr.id).length).map(gr=>{ const w=anchorWorst(_anchorEval[gr.id]); return [gr.name, anchorColumnsOf(gr.id).map(c=>c.label).join(', '),
         w&&isFinite(w.v)?{t:f(w.v,2)+(w.v<=1?' OK':' NG'),n:true,cls:w.v<=1?'ok':'ng'}:'—', w?w.label:'', w?(w.combo||''):'']; })}); }
-  sections.push({title:'Summary', subs:[{title:'Structure and governing results', items:sumItems}]});
+  sections.push({title:'Summary', subs:[{rk:'sum', title:'Structure and governing results', items:sumItems}]});
 
   // ---- 2 Design basis and inputs ----
   const kv=rows=>({type:'kv', rows:rows.filter(r=>r&&r[1]!==undefined&&r[1]!==null&&r[1]!=='')});
   const bp=sectProps(s.beamSect), cp=sectProps(s.colSect);
-  sections.push({title:'Design basis and inputs', subs:F([
+  sections.push({title:'Design basis and inputs', rk:'inp', subs:F([
     {title:'Configuration', items:[kv([
       ['Model', is3d?`3D structure: ${frameYs(s).length} frames, ${nFrameBays(s)} bay${nFrameBays(s)>1?'s':''} along the length`:'2D frame (tributary width)'],
       ['Columns per frame', String(nCols(s))],
@@ -4469,8 +4514,9 @@ async function buildReportModel(){
   ])});
 
   // ---- 3 Geometry ----
-  sections.push({title:'Geometry', subs:F([{title:'Geometry derivation', key:'G-der', items:F([rpNote('Worked on the [[tab:geometry|Geometry tab]].'), ...rpDeriv('geomDerived','geo'), figGeom, figPlan])},
-    is3d?{title:'3D structure', items:F([fig3D, {type:'table', caption:'Frames along the length: position from the front edge, tributary width, and each column base elevation / column length.',
+  sections.push({title:'Geometry', subs:F([{rk:'geoFig', title:'Elevation and plan', items:F([figGeom, figPlan])},
+    {rk:'geo', title:'Geometry derivation', key:'G-der', items:[rpNote('Worked on the [[tab:geometry|Geometry tab]].'), ...rpDeriv('geomDerived','geo')]},
+    is3d?{rk:'geo3d', title:'3D structure', items:F([fig3D, {type:'table', caption:'Frames along the length: position from the front edge, tributary width, and each column base elevation / column length.',
       head:['Frame','y (ft)','Tributary width (ft)',...g.colX.map((x,i)=>`C${i+1} (x = ${f(x,2)} ft): base el. / length (ft)`)],
       rows:frameYs(s).map((y,j)=>[`F${j+1}`,rpN(y,2),rpN(frameTribs(s)[j],2),...g.colX.map((x,i)=>`${f(g.colBaseF[j][i],2)} / ${f(g.colHF[j][i],2)}`)]), wide:true},
       {type:'kv', rows:[['Length (front edge to back edge)', `${f(length3D(s),2)} ft`],['Eave beams', `${s.longSect} along the low and high roof edges, full length`],
@@ -4478,16 +4524,16 @@ async function buildReportModel(){
         ['Member end releases', releaseSummary3D(s).length?releaseSummary3D(s).join('; '):'none (continuous)']]}])}:null])});
 
   // ---- 4 Gravity ----
-  sections.push({title:'Dead and snow loads', subs:[{title:'Gravity loads', key:'D-der', items:F([rpNote('Surface loads act on the horizontal projection (MIDAS bPROJ = YES); member self weight is added from the section areas and the steel density. Worked on the [[tab:gravity|Dead & Snow tab]].'),
+  sections.push({title:'Dead and snow loads', rk:'grav', subs:[{title:'Gravity loads', key:'D-der', items:F([rpNote('Surface loads act on the horizontal projection (MIDAS bPROJ = YES); member self weight is added from the section areas and the steel density. Worked on the [[tab:gravity|Dead & Snow tab]].'),
     ...rpDeriv('gravDerived','grav'), figGrav, partialSnowCases(s).length?{type:'figure', caption:`Partial snow cases (ASCE 7-16 §7.5), roof plans with the load on each span in psf${is3d?'; canopy length to the right, high side up':'; low side at the left'}. ${partialSnowNote(s)}`, svg:partialSnowSheet(s)}:null].filter(Boolean))}]});
 
   // ---- 5 Wind ----
-  const wSubs=[{title:'Wind pressures and lateral loads', key:'W-der', items:F([rpNote('Open-building monoslope free roof, ASCE 7-16 §27.3 (Fig. 27.3-4 across the frames). Net pressure $p = q_h G C_N$ normal to the roof. Worked on the [[tab:wind|Wind tab]].'), ...rpDeriv('windDerived','wind')])},
-    {title:'Wind cases across the frames', items:[{type:'table', caption:'Fig. 27.3-4: windward and leeward half coefficients and pressures (p_lower on the low half, p_upper on the high half).',
+  const wSubs=[{rk:'wind', title:'Wind pressures and lateral loads', key:'W-der', items:F([rpNote('Open-building monoslope free roof, ASCE 7-16 §27.3 (Fig. 27.3-4 across the frames). Net pressure $p = q_h G C_N$ normal to the roof. Worked on the [[tab:wind|Wind tab]].'), ...rpDeriv('windDerived','wind')])},
+    {rk:'windX', title:'Wind cases across the frames', items:[{type:'table', caption:'Fig. 27.3-4: windward and leeward half coefficients and pressures (p_lower on the low half, p_upper on the high half).',
       head:['Case','γ','C_NW','C_NL','p_W (psf)','p_L (psf)','p_lower (psf)','p_upper (psf)'],
       rows:wcases.map(w=>[w.name,w.gamma+'°',rpN(w.cnw,3),rpN(w.cnl,3),rpN(w.pW,1),rpN(w.pL,1),rpN(w.pLower,1),rpN(w.pUpper,1)])}, ...F(windFigs.slice(0,wcases.length))]}];
   if(lcases.length){ const lc0=lcases[0], fl=(s.flow==='obstr')?'obstr':'clear';
-    wSubs.push({title:'Wind along the length (3D)', items:F([rpNote(`ASCE 7-16 Fig. 27.3-7 (free roofs, γ = 90°, 270°): C_N by the distance from the windward edge in multiples of the mean roof height h = ${f(lc0.h,2)} ft; $p = q_h G C_N$ with $q_h G$ = ${f(s.q_h*s.G,2)} psf.`),
+    wSubs.push({rk:'windY', title:'Wind along the length (3D)', items:F([rpNote(`ASCE 7-16 Fig. 27.3-7 (free roofs, γ = 90°, 270°): C_N by the distance from the windward edge in multiples of the mean roof height h = ${f(lc0.h,2)} ft; $p = q_h G C_N$ with $q_h G$ = ${f(s.q_h*s.G,2)} psf.`),
       {type:'table', head:['Distance from the windward edge','C_N case A','C_N case B'], rows:[[`≤ h (0 to ${f(lc0.h,1)} ft)`,rpN(CN90_ZONES[0][fl].A),rpN(CN90_ZONES[0][fl].B)],[`h to 2h (${f(lc0.h,1)} to ${f(2*lc0.h,1)} ft)`,rpN(CN90_ZONES[1][fl].A),rpN(CN90_ZONES[1][fl].B)],['> 2h',rpN(CN90_ZONES[2][fl].A),rpN(CN90_ZONES[2][fl].B)]]},
       rpNote(loadViaPurlins(s)?'With purlins, the purlins and eave beams carry the stepped zone pressure element by element.':'Without purlins, each frame receives C_N averaged over the roof strip it carries (length-weighted across the zones), as a uniform pressure along its beam:'),
       ...(loadViaPurlins(s)?[]:[{type:'table', head:['Case',...frameYs(s).map((y,j)=>`F${j+1}: C̄_N / p (psf)`)], rows:lcases.map(lc=>[lc.name,...lc.frames.map(fr=>`${f(fr.cn,3)} / ${f(fr.p,1)}`)]), wide:true}]),
@@ -4495,14 +4541,14 @@ async function buildReportModel(){
   sections.push({title:'Wind loads', subs:wSubs});
 
   // ---- 6 Load combinations ----
-  sections.push({title:'Load combinations', subs:[{title:'Strength combinations (ASCE 7-16 §2.3.1)', key:'C-lrfd', items:[
+  sections.push({title:'Load combinations', rk:'comb', subs:[{title:'Strength combinations (ASCE 7-16 §2.3.1)', key:'C-lrfd', items:[
     {type:'table', lazy:combos.length>20, title:`${combos.filter(c=>!isPartialLoad(c.name)).length} LRFD combinations`, head:['Name','Combination','Factors'], rows:combos.filter(c=>!isPartialLoad(c.name)).map(c=>[c.name,c.desc,c.terms.map(([n,k])=>`${k} ${n}`).join(' + ')])},
     ...(partialSnowCases(s).length?[{type:'table', caption:`Partial snow: each case replaces S in STR2, STR3 and STR4 (${1+2*allW.length} combinations per case, ${partialSnowCases(s).length*(1+2*allW.length)} in all).`, head:['Load case','Loading','Load on the spans (psf)','Combinations'], rows:partialSnowCases(s).map(c=>[c.name,c.desc,c.w.map(v=>f(v*c.psf,1)).join(' / '),`STR2 ${c.tag}, STR3 ${c.tag} and STR4 ${c.tag} with each wind case`])}]:[]),
     rpNote('An envelope of all strength combinations is also written to the MIDAS model; the governing reactions are taken from it.')]}]});
 
   // ---- 7 Analysis model ----
   const nEl=fn=>mesh.elements.filter(fn).length;
-  sections.push({title:'Analysis model', subs:[{title:'MIDAS model', items:F([kv([
+  sections.push({title:'Analysis model', rk:'model', subs:[{title:'MIDAS model', items:F([kv([
       ['Nodes / elements', `${mesh.nodes.length} / ${mesh.elements.length}`],
       ['Roof beam / column elements', `${nEl(e=>e.member==='beam')} / ${nEl(e=>/^col\d/.test(e.member))}`],
       ...(is3d?[['Edge / eave beam elements', String(nEl(e=>e.sec===3))],['Purlin elements', String(nEl(e=>e.sec===4))],['Frames', `${mesh.frames.length} at y = ${mesh.ys.map(y=>f(y,2)).join(', ')} ft`]]:[]),
@@ -4517,8 +4563,9 @@ async function buildReportModel(){
     const loads=resLoadsShown(), hidN=resHiddenN(), lng=is3d;
     const caseRows=[]; const frames=is3d?frameYs(s).map((_,j)=>j):[undefined];
     loads.forEach(L=>frames.forEach(fj=>{ midasColumnForces(L,fj).forEach(c=>{ if(c.reaction) caseRows.push([L,c.label,{t:uForce(c.reaction.N),n:true},{t:uForce(c.reaction.V),n:true},{t:uMom(c.reaction.M),n:true}].concat(lng?[{t:uForce(c.reaction.VL||0),n:true},{t:uMom(c.reaction.ML||0),n:true}]:[])); }); }));
-    let figFBD=null; try{ reactShowCase='__gov__'; const _a=reactAllFrames,_m=fbdShowMember; reactAllFrames=false; fbdShowMember=false; drawFBDInto('plotReact', midasData()); reactAllFrames=_a; fbdShowMember=_m;
-      figFBD=rpFig(await rpSnap('plotReact'), `Column base free body${is3d?` (frame ${Math.min(resFrame,frameYs(s).length-1)+1})`:''}: governing support reactions on each column (envelope).`); }catch(e){}
+    let figFBD=[]; try{ reactShowCase='__gov__'; const _a=reactAllFrames,_m=fbdShowMember; reactAllFrames=false; fbdShowMember=false; const D=midasData().filter(d=>d.reaction);
+      for(let i=0;i<D.length;i+=2){ const part=D.slice(i,i+2); drawFBDInto('plotReact', part, D); figFBD.push(rpFig(await rpSnap('plotReact'), `Column base reactions, ${part.map(d=>d.label).join(' and ')}: governing values (envelope), each with its combination.`)); }
+      reactAllFrames=_a; fbdShowMember=_m; }catch(e){ console.warn(e); }
     const peak=loads.map(L=>{ const rr=resRows(L); return {cells:[L,{t:uMom(Math.max(...rr.map(r=>Math.abs(r.momentY)))),n:true},{t:uForce(Math.max(...rr.map(r=>Math.abs(r.shearZ)))),n:true},{t:uForce(Math.max(...rr.map(r=>Math.abs(r.axial)))),n:true}], cls:/envelope/i.test(L)?'hi':''}; });
     // the element key and the moment / shear diagrams of every case and combination, on the frame the Results tab shows
     const fSel=is3d?Math.min(resFrame,frameYs(s).length-1):0, fTxt=is3d?` (frame ${fSel+1})`:'';
@@ -4543,16 +4590,16 @@ async function buildReportModel(){
     }
     const peaks=rpMemberPeaks(mesh, envL.length?envL:loads);
     sections.push({title:'Analysis results', subs:[
-      {title:'Governing base reactions', key:'R-gov', items:F([rpNote(`From the ${src}, read at each column base element. Sign convention: N + = compression; V and M in the frame plane${lng?'; V_long and M_long along the canopy length (column weak axis), from the wind along the length':''}. The vertical reaction is given twice: the largest compression and the largest net uplift (negative; none when no combination lifts the column). V and M are the values of largest magnitude over the envelope, with their signs; the components need not act together.`),
+      {rk:'resGov', title:'Governing base reactions', key:'R-gov', items:F([rpNote(`From the ${src}, read at each column base element. Sign convention: N + = compression; V and M in the frame plane${lng?'; V_long and M_long along the canopy length (column weak axis), from the wind along the length':''}. The vertical reaction is given twice: the largest compression and the largest net uplift (negative; none when no combination lifts the column). V and M are the values of largest magnitude over the envelope, with their signs; the components need not act together.`),
         stale?rpNote('The results are out of date: re-run the analysis.',true):null,
-        {type:'table', head:['Support',`N, compression (${uForceLbl()})`,'combination',`N, net uplift (${uForceLbl()})`,'combination',`V (${uForceLbl()})`,'combination',`M (${uMomLbl()})`,'combination'].concat(lng?[`V_long (${uForceLbl()})`,`M_long (${uMomLbl()})`]:[]), rows:govRows, wide:true}, figFBD])},
-      {title:'Reactions by load case and combination', items:[{type:'table', lazy:true, title:`Reactions at every column base, ${loads.length} cases and combinations${hidN?` (${hidN} partial snow ones that set no governing value are left out)`:''}`, head:['Load / combination','Support',`N (${uForceLbl()})`,`V (${uForceLbl()})`,`M (${uMomLbl()})`].concat(lng?[`V_long (${uForceLbl()})`,`M_long (${uMomLbl()})`]:[]), rows:caseRows, wide:true}]},
-      {title:'Member forces by member', items:[{type:'table', caption:`Largest member forces of each member group, ${envL.length?'envelope of the strength combinations':'all loads'}, with the governing load: strong-axis moment M_y, weak-axis moment M_z${is3d?' (eave beams and purlins bend about it under wind across the frames)':''}, shear V_z and axial N.`,
+        {type:'table', head:['Support',`N, compression (${uForceLbl()})`,'combination',`N, net uplift (${uForceLbl()})`,'combination',`V (${uForceLbl()})`,'combination',`M (${uMomLbl()})`,'combination'].concat(lng?[`V_long (${uForceLbl()})`,`M_long (${uMomLbl()})`]:[]), rows:govRows, wide:true}, ...figFBD])},
+      {rk:'resCase', title:'Reactions by load case and combination', items:[{type:'table', lazy:true, title:`Reactions at every column base, ${loads.length} cases and combinations${hidN?` (${hidN} partial snow ones that set no governing value are left out)`:''}`, head:['Load / combination','Support',`N (${uForceLbl()})`,`V (${uForceLbl()})`,`M (${uMomLbl()})`].concat(lng?[`V_long (${uForceLbl()})`,`M_long (${uMomLbl()})`]:[]), rows:caseRows, wide:true}]},
+      {rk:'resMem', title:'Member forces by member', items:[{type:'table', caption:`Largest member forces of each member group, ${envL.length?'envelope of the strength combinations':'all loads'}, with the governing load: strong-axis moment M_y, weak-axis moment M_z${is3d?' (eave beams and purlins bend about it under wind across the frames)':''}, shear V_z and axial N.`,
           head:['Member',`|M_y| (${uMomLbl()})`,'load',`|M_z| (${uMomLbl()})`,`|V_z| (${uForceLbl()})`,`|N| (${uForceLbl()})`,'load (N)'],
           rows:peaks.map(([k,q])=>[k,{t:uMom(q.My[0]),n:true},q.My[1],{t:uMom(q.Mz[0]),n:true},{t:uForce(q.Vz[0]),n:true},{t:uForce(q.N[0]),n:true},q.N[1]]), wide:true},
         {type:'table', lazy:loads.length>20, title:'Peak |M|, |V|, |N| over all members, per case', head:['Load / combination',`|M|max (${uMomLbl()})`,`|V|max (${uForceLbl()})`,`|N|max (${uForceLbl()})`], rows:peak}]},
-      ...(is3d&&wholeItems.filter(Boolean).length?[{title:'Whole structure (3D)', items:F([rpNote('Member forces of every frame, eave beam and purlin: [[tab:results|Results tab]] (whole-structure view; coloured members or diagrams, any load).'), ...wholeItems])}]:[]),
-      {title:'Moment and shear diagrams'+fTxt, items:F([rpNote(`The ${RES_SRC==='app'?'analysis':'MIDAS'} node values plotted along the members (straight between nodes), every case and combination${resLoads().some(isPartialLoad)?' except the partial snow ones (they are in the envelope)':''}, each with its members' max / min.${is3d?' The frame is the one selected on the Results tab; choose another there and refresh the report for its diagrams.':''}`), figKey, ...diagItems])}]});
+      ...(is3d&&wholeItems.filter(Boolean).length?[{rk:'resWhole', title:'Whole structure (3D)', items:F([rpNote('Member forces of every frame, eave beam and purlin: [[tab:results.whole|Results tab]] (whole-structure view; coloured members or diagrams, any load).'), ...wholeItems])}]:[]),
+      {rk:'resDiag', title:'Moment and shear diagrams'+fTxt, items:F([rpNote(`The ${RES_SRC==='app'?'analysis':'MIDAS'} node values plotted along the members (straight between nodes), every case and combination${resLoads().some(isPartialLoad)?' except the partial snow ones (they are in the envelope)':''}, each with its members' max / min.${is3d?' The frame is the one selected on the Results tab; choose another there and refresh the report for its diagrams.':''}`), figKey, ...diagItems])}]});
   }
 
   // ---- Member design ----
@@ -4563,7 +4610,7 @@ async function buildReportModel(){
       const types=[...new Set(hss.map(g=>g.type))];
       const govOf=t=>hss.filter(g=>g.type===t).reduce((m,g)=>!m||g.worst.r.gov>m.worst.r.gov?g:m,null);
       const dW=MD_TYPES.reduce((m,[k,nm])=>(m[k]=nm,m),{});
-      sumItems.push({type:'table', caption:'HSS members: governing ratio of each member type (AISC 360-16, details in [[M-sum]]).', head:['Member type','Governing member','Section','Ratio','Check','Combination'],
+      sumItems.push({type:'table', caption:'HSS members: governing ratio of each member type (AISC 360-16, see [[M-sum]]).', head:['Member type','Governing member','Section','Ratio','Check','Combination'],
         rows:types.map(t=>{ const g=govOf(t); return [dW[t]||t, g.label, g.secName, rc(g.worst.r.gov), MD_CHECK[g.worst.r.govKey](g.worst.r), g.worst.run]; })});
       let fig3d=null; const figDiag={};
       try{ const sc=document.getElementById('plotScratch'); mdDraw3D(sc,R,null,{h:440}); fig3d=rpFig(await rpSnap('plotScratch',760,440),'HSS members coloured by their governing ratio: green ≤ 0.5, olive ≤ 0.8, amber ≤ 1.0, red > 1.0; grey: W-shape, not checked for strength.');
@@ -4572,7 +4619,7 @@ async function buildReportModel(){
           if(!rn||!set) continue; mdDrawDiagrams(sc,R,g,rn,set,g.worst.at,{h:620});
           figDiag[t]=rpFig(await rpSnap('plotScratch',760,620),`${g.label} (${g.secName}): moment, shear, axial force and torsion under ${rn.name} (second-order analysis; dotted line: the governing point), and the deflection under ${set.name} (unfactored). For a beam, + M_x = top fibre in tension.`); }
         Plotly.purge(sc); }catch(e){ console.warn('member figures',e); }
-      const subs=[{title:'Basis', key:'M-sum', items:F([
+      const subs=[{rk:'md', title:'Basis', key:'M-sum', items:F([
         rpNote(`Rectangular HSS members, AISC 360-16 LRFD, ${R.grade.name} (F_y = ${R.grade.Fy} ksi, F_u = ${R.grade.Fu} ksi${o.grade==='A1085'?', nominal wall thickness for the slenderness ratios; the area and section moduli are the AISC table values at t_des = 0.93 t_nom (conservative)':', design wall thickness t_des = 0.93 t_nom'}). Every HSS member is checked at both ends of every analysis element for every LRFD combination: tension (D2), compression (E3, E7), flexure about both axes (F7), shear (G4, k_v = 5), torsion (H3.1) and combined forces (H1.1; H3.2 when T_r > 0.2T_c). Worked on the [[tab:members|Members tab]].`),
         rpNote(dam?`Direct Analysis Method (AISC 360-16 Ch. C): a second-order elastic (P-Δ) analysis of the in-app model with 0.8τ_b EI and 0.8EA (C2.3, τ_b from each element's axial force), notional loads N_i = 0.002Y_i at every node (C2.2b) in every combination: in each of ±X${is3d?' and ±Y':''} for the gravity-only combinations and in the direction of the net lateral load for the others; K = 1 (C3)${is3d?'':'; this is a plane (2D) model, whose out-of-plane sway is not analysed, so buckling about the weak axis uses K_y from the inputs (columns '+o.K.col[1]+')'}.`
           :`Effective Length Method (AISC 360-16 Appendix 7): a second-order elastic (P-Δ) analysis of the in-app model with nominal stiffness; notional loads N_i = 0.002Y_i as minimum lateral loads in the gravity-only combinations, in each of ±X${is3d?' and ±Y':''} (App. 7.2.2); effective length factors K: ${MD_TYPES.map(([k,nm])=>`${nm.toLowerCase()} K_x = ${o.K[k][0]}, K_y = ${o.K[k][1]}`).join('; ')} (App. 7.2.3). The method is permitted while Δ_2nd/Δ_1st ≤ 1.5 (App. 7.2.1).`),
@@ -4582,17 +4629,17 @@ async function buildReportModel(){
         rpNote('P-δ inside the members: every element has its geometric stiffness (consistent with a cubic deflected shape), so the second-order analysis includes the member curvature; the results changed by less than 0.1 % between 2 and 18 elements per column in a check. The forces are checked at both ends of every element, at its quarter points, and at any peak of the moment between its nodes (the element\'s uniform-load solution); no separate B_1 amplification.'),
         rpNote(`Unbraced lengths: columns from the base to the roof beam; rafters between the columns in the frame plane and between the eave beams and purlins out of it; eave beams and purlins between the frames. $L_b$ of a rafter: ${o.rafterLb==='sign'?'by the flange in compression (top flange braced by the purlins and eaves; bottom flange (hogging: over the columns, along the overhangs, under uplift) braced at the columns only)':o.rafterLb==='columns'?'between the columns':'between the purlins and eaves'}${o.roofBraced===false?'; no roof bracing: rafters braced at the columns only':'; the purlins and eave beams are taken as braces of the rafters (a roof diaphragm or bracing must anchor them, AISC 360-16 Appendix 6)'}. Each member is checked at every point with its governing unbraced length (its longest segment; an overhang counts as ${dam?'its length (K = 1)':'2.1 × its length'}). $C_b$ = ${o.Cb} for beams, 1.0 for columns and where an overhang sets L_b. Square HSS: no lateral-torsional buckling (F7.4 User Note).`),
         rpNote('Tension: A_e = A_g (welded end connections, no holes, U = 1.0). Flat widths b = B − 3t, h = H − 3t (B4.1b(d)). Torsion with biaxial bending (H3-6): both flexure ratios and the larger shear ratio. Connections are not checked.'),
-        other.length?rpNote(`Not checked for strength (W-shapes): ${[...new Set(other.map(g=>g.secName))].join(', ')}, ${other.length} member${other.length>1?'s':''}. Their deflections are checked in [[M-defl]].`,true):null,
+        other.length?rpNote(`Not checked for strength (W-shapes): ${[...new Set(other.map(g=>g.secName))].join(', ')}, ${other.length} member${other.length>1?'s':''}. For their deflections see [[M-defl]].`,true):null,
         {type:'table', caption:'Governing ratio of every HSS member.', head:['Member','Section','Ratio','Governing check','Combination','Location','P / M_x / M_y / V / T'],
           rows:hss.map(g=>{ const W=g.worst; return [g.label,g.secName,rc(W.r.gov),MD_CHECK[W.r.govKey](W.r),W.run,f(W.at,2)+' ft',`${f(W.r.P,2)} / ${f(W.r.Mx,2)} / ${f(W.r.My,2)} / ${f(Math.max(W.r.Vx,W.r.Vy),2)} / ${f(W.r.T,2)}`]; }), wide:true}, fig3d])}];
-      types.forEach(t=>{ const g=govOf(t); subs.push({title:`${dW[t]||t}: governing member ${g.label} (${g.secName})`, items:[
+      types.forEach(t=>{ const g=govOf(t); subs.push({rk:'mdCalc', title:`${dW[t]||t}: governing member ${g.label} (${g.secName})`, items:[
         rpNote(`Governing point: ${g.worst.run}, element ${g.worst.elem} ${g.worst.pos}, ${f(g.worst.at,2)} ft from the start of the member. Ratio ${f(g.worst.r.gov,3)} ${g.worst.r.gov<=1?'OK':'NG'}.`),
         figDiag[t]||null,
         {type:'steps', scope:'md-'+t, steps:mdSteps(g)},
         (()=>{ const S=mdCheckSummary(R,g,g.worst,g.by); return {type:'table', caption:`Summary of the check: ${g.label} (${g.secName}), ${g.worst.run}. Member: strength ${f(S.strength,2)}, overall ${f(S.all,2)} ${S.all<=1?'OK':'NG'}.`,
           head:['Limit state','AISC 360-16','Where (combination, location)','Demand','Capacity','D/C ratio'], rows:S.rows.map(x=>[x.lim+(x.k===S.gov?' (governs strength)':''),x.ref,x.where||'',(x.dem[0]?`$${x.dem[0]}$ = `:'')+x.dem[1],(x.cap[0]?`$${x.cap[0]}$ = `:'')+x.cap[1],rc(x.ratio)])}; })()].filter(Boolean)}); });
       const dmax=mdDeflWorst(R);
-      subs.push({title:'Deflection and drift', key:'M-defl', items:[
+      subs.push({rk:'mdDefl', title:'Deflection and drift', key:'M-defl', items:[
         rpNote(`Unfactored load cases, nominal stiffness, first-order analysis. Spans: the deflection relative to the line between the span's supports, limit L/${o.defl.S} under S and under ${o.defl.wFac}W (the worst wind case), and L/${o.defl.DS} under D + S. Overhangs: the tip relative to the support, limit 2L/${o.defl.S} and 2L/${o.defl.DS} (L = overhang). Checked at the nodes and along each element (its bending between the nodes). Columns: drift of the top relative to the base under ${o.defl.wFac}W (the wind at a 10-year return period, ASCE 7-16 Commentary CC.2.2; IBC Table 1604.3 footnote f permits 0.42W), limit H/${o.defl.drift}.`),
         {type:'table', caption:'Largest deflection ratio of each member and load.', head:['Member','Section','Span','Load',`Deflection (${uDispLbl()})`,`Limit (${uDispLbl()})`,'Ratio'],
           rows:dmax.map(x=>[x.g,x.sec,x.span,x.load,{t:uDisp(Math.abs(x.d)),n:true},{t:uDisp(x.lim)+` (${x.cant?'2L':'L'}/${x.den})`,n:true},rc(x.ratio)]), wide:true},
@@ -4605,7 +4652,7 @@ async function buildReportModel(){
   // ---- 9 Anchorage ----
   if(hasRes && anchorInUse()){ try{ await anchorEvaluateAll(); }catch(e){ console.warn('anchorage',e); }
     const A2=anchorState(), gs=A2.groups.filter(gr=>anchorColumnsOf(gr.id).length);
-    if(gs.length) sections.push({title:'Column base anchorage', subs:[
+    if(gs.length) sections.push({title:'Column base anchorage', rk:'anc', subs:[
       {title:'Basis', key:'A-sum', items:[rpNote(`Each anchorage group is one base plate and anchor rod detail, checked with the Base Plate & Anchor Bolt Designer (All-Structural) for every LRFD combination at every column assigned to it: AISC Design Guide 1 (bearing, plate bending), AISC 360 J3.10, ACI 318-19 Chapter 17 (cast-in anchors). ${is3d?'The torsion about the column axis is part of every combination: each anchor takes V/n plus T r_i/Σr² perpendicular to its radius, added as vectors; breakout with ψ_ec,V (ACI 318-19 §17.7.2.3). ':''}The assumptions follow Hilti PROFIS Engineering; see "How these checks match Hilti PROFIS" on the [[tab:anchor|Anchorage tab]], Hilti PROFIS subtab. The full worked calculation of a group is its designer Report (Anchorage tab, Full design).`)]},
       ...gs.map(gr=>{ const d=anchorGroupDesc(gr), ev=_anchorEval[gr.id]||{}, w=anchorWorst(ev);
         return {title:`${gr.name}: ${anchorColumnsOf(gr.id).length} column${anchorColumnsOf(gr.id).length>1?'s':''}`, items:F([kv([['Columns', anchorColumnsOf(gr.id).map(c=>c.label).join(', ')],['Base plate', d.plate],['Anchor rods', d.rods],['Concrete', d.conc],['Stand-off', d.grout],
@@ -4622,7 +4669,7 @@ async function buildReportModel(){
   }
 
   // ---- Assumptions ----
-  sections.push({title:'Assumptions and limitations', subs:[
+  sections.push({title:'Assumptions and limitations', rk:'lim', subs:[
     {title:'Included', items:F([
       rpNote(`Mono-slope (single-pitch) open roof, ${nCols(s)} column line${nCols(s)>1?'s':''}, ${nCols(s)===1?'cantilever':(is3d?'fixed':s.baseFixity)+' column bases'}.`),
       rpNote('Dead and snow as surface pressures over the tributary width, on the horizontal projection; member self weight added automatically.'),
@@ -4648,15 +4695,70 @@ async function buildReportModel(){
     head:{left:proj, right:'Steel Canopy Designer', foot:'Generated '+today}, refs, sections};
 }
 
+// ---- the report section picker ----
+// [section, [[key, part, 1 = in the short report], …]]; a key is the rk of a section or subsection of buildReportModel
+const RP_PARTS=[
+  ['Summary',[['sum','',1]]],
+  ['Design basis and inputs',[['inp','',1]]],
+  ['Geometry',[['geoFig','Elevation and plan',1],['geo','Worked geometry'],['geo3d','3D structure',1]]],
+  ['Dead and snow loads (worked)',[['grav','']]],
+  ['Wind loads',[['wind','Worked pressures'],['windX','Cases across the frames',1],['windY','Cases along the length',1]]],
+  ['Load combinations',[['comb','',1]]],
+  ['Analysis model',[['model','']]],
+  ['Analysis results',[['resGov','Governing base reactions',1],['resCase','Reactions by combination'],['resMem','Member forces',1],['resWhole','Whole structure (3D)'],['resDiag','Diagrams by combination']]],
+  ['Member design',[['md','Basis and governing ratios',1],['mdCalc','Worked checks'],['mdDefl','Deflection and drift',1]]],
+  ['Column base anchorage',[['anc','',1]]],
+  ['Assumptions and limitations',[['lim','',1]]]];
+const RP_KEYS=RP_PARTS.flatMap(([,L])=>L), RP_SHORT=RP_KEYS.filter(p=>!p[2]).map(p=>p[0]);
+let _rpOpen=false, _rpT=null;
+function rpHave(){ const S=new Set(); ((REPORT.model||{}).sections||[]).forEach(x=>{ if(x.rk) S.add(x.rk); x.subs.forEach(q=>q.rk&&S.add(q.rk)); }); return S; }
+function rpOff(){ return new Set(Array.isArray(state.reportOff)?state.reportOff:[]); }
+// the report without the parts left out: a reference to a part that is not in it names the part instead of its number
+function rpFilter(M, off){
+  const sections=M.sections.filter(x=>!off.has(x.rk)).map(x=>Object.assign({},x,{subs:x.subs.filter(q=>!off.has(q.rk))})).filter(x=>x.subs.length);
+  const names={}, keep=new Set(sections.flatMap(x=>x.subs));
+  M.sections.forEach(x=>x.subs.forEach(q=>{ if(q.key&&!keep.has(q)) names[q.key]=`\u201c${x.title}: ${q.title}\u201d, left out of this report`; }));
+  const fix=v=>typeof v==='string'?(v.includes('[[')?v.replace(/\[\[([^\]|]+)\]\]/g,(m,k)=>names[k]||m):v):Array.isArray(v)?v.map(fix)
+    :v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,k==='svg'?x:fix(x)])):v;
+  if(Object.keys(names).length) sections.forEach(x=>{ x.subs=x.subs.map(fix); });
+  const have=rpHave(), out=RP_PARTS.map(([t,L])=>{ const all=L.filter(p=>have.has(p[0])), o=all.filter(p=>off.has(p[0])); return !o.length?'':o.length===all.length?t:`${t}: ${o.map(p=>p[1][0].toLowerCase()+p[1].slice(1)).join(', ')}`; }).filter(Boolean);
+  if(out.length&&sections.length) sections[0].note=`Left out of this report: ${out.join('; ')}.`;
+  return Object.assign({},M,{sections});
+}
+function mountReport(host){
+  const goto=name=>{ const [t,sub]=name.split('.'); if(t==='results'&&sub) resSub=sub; const b=document.querySelector(`#tabnav button[data-tab="${t}"]`); if(b) b.click(); };
+  const off=rpOff();
+  REPORT.api=SharedReport.mount(host, off.size?rpFilter(REPORT.model,off):REPORT.model, {closed:REPORT.closed, onGoto:goto, spy:true});
+  renderReportPicker();
+}
+function rpSet(off){
+  const have=rpHave();
+  if(![...have].some(k=>!off.has(k))) return renderReportPicker();   // at least one part stays
+  state.reportOff=off.size?[...off]:null; REPORT.closed.clear(); renderReportPicker();
+  clearTimeout(_rpT); _rpT=setTimeout(()=>{ const host=document.getElementById('reportInline'); if(REPORT.model&&!REPORT.building) mountReport(host); },150);
+}
+function renderReportPicker(){
+  const el=document.getElementById('rpPick'); if(!el||!REPORT.model) return;
+  const have=rpHave(), off=rpOff(), here=RP_KEYS.map(p=>p[0]).filter(k=>have.has(k)), n=here.filter(k=>!off.has(k)).length;
+  const is=L=>here.every(k=>off.has(k)===L.includes(k));
+  const box=(k,label,cls)=>`<label class="${cls}"><input type="checkbox" data-k="${k}"> ${label}</label>`;
+  el.innerHTML=`<div class="panel-body rpp-bar"><b>Report sections</b><span class="seg" style="margin:0"><button data-p="full" class="${is([])?'on':''}">Full report</button><button data-p="short" class="${is(RP_SHORT)?'on':''}">Short report</button></span>`
+    +`<button class="btn" id="rppMore" aria-expanded="${_rpOpen}">${_rpOpen?'Hide sections ▴':'Choose sections ▾'}</button><span class="hint" style="margin:0">${n===here.length?'Every section is included.':`${n} of ${here.length} parts included. A note at the start of the report lists what is left out.`} Saved with the project. The Excel calc and the drawings do not change.</span></div>`
+    +(_rpOpen?`<div class="rpp-grid">${RP_PARTS.map(([t,L],i)=>{ const P=L.filter(p=>have.has(p[0])); return !P.length?'':`<div>${box('#'+i,t,'rpp-s')}${P.length>1?P.map(p=>box(p[0],p[1],'rpp-p')).join(''):''}</div>`; }).join('')}</div>`:'');
+  el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>rpSet(new Set(b.dataset.p==='full'?[]:RP_SHORT)));
+  document.getElementById('rppMore').onclick=()=>{ _rpOpen=!_rpOpen; renderReportPicker(); };
+  el.querySelectorAll('input[data-k]').forEach(c=>{ const k=c.dataset.k, L=k[0]==='#'?RP_PARTS[+k.slice(1)][1].map(p=>p[0]).filter(x=>have.has(x)):[k], m=L.filter(x=>!off.has(x)).length;
+    c.checked=m>0&&m===L.length; c.indeterminate=m>0&&m<L.length;
+    c.onchange=()=>{ const o=rpOff(); L.forEach(x=>c.checked?o.delete(x):o.add(x)); rpSet(o); const q=el.querySelector(`input[data-k="${k}"]`); if(q) q.focus(); }; });
+}
 async function buildReport(){
   const host=document.getElementById('reportInline'); if(!host || REPORT.building) return;
   if(!window.SharedReport || !window.SharedSteps){ host.innerHTML='<div class="placeholder">The report viewer (shared/report.js, shared/steps.js) is not embedded in this file: run tools/sync-bpad.py.</div>'; return; }
   REPORT.building=true;
   if(!host.dataset.built) host.innerHTML='<div class="placeholder">Generating report…</div>';
   try{
-    const M=await buildReportModel(); REPORT.model=M;
-    const goto=name=>{ const b=document.querySelector(`#tabnav button[data-tab="${name}"]`); if(b) b.click(); };
-    REPORT.api=SharedReport.mount(host, M, {closed:REPORT.closed, onGoto:goto, spy:true});
+    REPORT.model=await buildReportModel();
+    mountReport(host);
     host.dataset.built='1';
   }catch(err){ console.warn('buildReport failed:',err); host.innerHTML='<div class="placeholder">Report generation hit an error: '+aesc(err.message)+'</div>'; }
   finally{ REPORT.building=false; }
@@ -6155,7 +6257,7 @@ function diagramTracesFor(load, field, color, fillc, kRef){
 }
 function drawResultsPlot(){
   if(!RESULT_ROWS.length){return;}
-  drawKeyDiagram();
+  resHidNote(); drawKeyDiagram();
   const grid=document.getElementById('resDiagramGrid'); if(!grid) return;
   const showM=(()=>{const c=document.getElementById('resShowM');return c?c.checked:true;})();
   const showV=(()=>{const c=document.getElementById('resShowV');return c?c.checked:true;})();
@@ -6168,16 +6270,12 @@ function drawResultsPlot(){
     resRows(ld).filter(r=>frameEls.has(r.elem)).forEach(r=>{gMaxM=Math.max(gMaxM,Math.abs(r.momentY));gMaxV=Math.max(gMaxV,Math.abs(r.shearZ));});
   });
   const kM=2.4/gMaxM, kV=2.4/gMaxV;
-  // build a plot div per combo
-  grid.innerHTML='';
+  // a plot div per combo: every cell first, so the plots are drawn at the final cell width
+  grid.innerHTML=loads.map((ld,idx)=>`<div style="position:relative;min-width:0"><div style="font-size:11.5px;font-weight:600;margin:0 0 2px 4px">${ld}</div>`
+      +`<div id="resDiag_${idx}" style="height:280px"></div>`
+      +`<div style="padding:0 4px;overflow-x:auto">${statsTableHTML(ld)}</div></div>`).join('');
   loads.forEach((ld,idx)=>{
     const id=`resDiag_${idx}`;
-    const cell=document.createElement('div');
-    cell.style.position='relative';
-    cell.innerHTML=`<div style="font-size:11.5px;font-weight:600;margin:0 0 2px 4px">${ld}</div>`
-      +`<div id="${id}" style="height:280px"></div>`
-      +`<div style="padding:0 4px;overflow-x:auto">${statsTableHTML(ld)}</div>`;
-    grid.appendChild(cell);
     const base=structureTraces(g,s).map(t=>{
       if(!t.line) return Object.assign({},t,{opacity:0.4});
       return Object.assign({},t,{line:Object.assign({},t.line,{width:1.5,color:'#c4ced4'}),opacity:0.6});
@@ -6196,14 +6294,13 @@ function drawResultsPlot(){
 function resHidNote(){
   const el=document.getElementById('resHidNote'); if(!el) return; const P=resLoads().filter(isPartialLoad).length, h=resHiddenN();
   el.style.display=P?'block':'none'; if(!P) return;
-  el.innerHTML=(resShowAll?`Diagrams and tables include all ${P} partial snow cases and combinations. `:`The ${P} partial snow cases and combinations are in the envelope and in the load selectors. They have no diagram here, and the table below lists only the ${P-h} that set a governing value. `)
+  el.innerHTML=(resShowAll?`Diagrams and tables include all ${P} partial snow cases and combinations. `:`The ${P} partial snow cases and combinations are in the envelope and in the load selectors. They have no diagram here, and the table on the Analysis subtab lists only the ${P-h} that set a governing value. `)
     +`<a href="#" id="resShowAllLnk">${resShowAll?'Hide them':'Show all'}</a>`;
-  document.getElementById('resShowAllLnk').onclick=e=>{ e.preventDefault(); resShowAll=!resShowAll; drawResultsPlot(); buildResultsTable(); };
+  document.getElementById('resShowAllLnk').onclick=e=>{ e.preventDefault(); resShowAll=!resShowAll; drawResultsPlot(); };
 }
 function buildResultsTable(){
-  resHidNote();
-  if(!RESULT_ROWS.length){document.getElementById('resTablePanel').style.display='none';return;}
-  const loads=resLoadsShown();
+  if(!RESULT_ROWS.length) return;
+  const loads=resLoadsShown(), P=resLoads().filter(isPartialLoad).length, hid=resHiddenN();
   let h=`<table><thead><tr><th>Load / combo</th><th>|M|max (${uMomLbl()})</th><th>|V|max (${uForceLbl()})</th><th>|N|max (${uForceLbl()})</th></tr></thead><tbody>`;
   loads.forEach(lc=>{
     const rows=resRows(lc);
@@ -6213,8 +6310,7 @@ function buildResultsTable(){
     const gov=/envelope/i.test(lc);
     h+=`<tr${gov?' style="background:#f0f5e8"':''}><td>${lc}</td><td>${uMom(mM)}</td><td>${uForce(mV)}</td><td>${uForce(mN)}</td></tr>`;
   });
-  document.getElementById('resTable').innerHTML=h+'</tbody></table>';
-  document.getElementById('resTablePanel').style.display='block';
+  document.getElementById('resTable').innerHTML=h+'</tbody></table>'+(hid?`<div class="hint" style="padding:6px 14px 10px">${hid} of the ${P} partial snow cases and combinations set no governing value and are left out (Frame diagrams subtab, "Show all").</div>`:'');
 }
 
 // ---- column base reactions: MIDAS (from pasted beam-force results) ----
@@ -6260,103 +6356,114 @@ function buildReactTableInto(divId,data,isGov){
   document.getElementById(divId).innerHTML=h+'</tbody></table>';
 }
 
-// Column base free-body sketch (SVG): one card per support, in the frame elevation (X right,
-// Z up, viewed from the front). Blue = support reactions acting on the column (N up = +,
-// V toward +X = +, M counter-clockwise = + in this view); red (optional) = the column member
-// forces at the base, equal and opposite. Arrow lengths scale with magnitude across the cards.
-// 3D: the out-of-plane components (V long, M long) are listed under each card.
+// Column base free body (SVG): one card per support. The front elevation (X right, Z up) has N, V and M;
+// in 3D a second elevation along the canopy (Y right, Z up, seen from the high side) has V long and M long.
+// Blue = support reactions on the column base, drawn in the direction they act: +N up, +V toward +X, +M
+// counter-clockwise, +V long toward -Y (V long = -FY), +M long counter-clockwise (= +MX). Red (optional) = the
+// member forces at the cut, equal and opposite. Arrow lengths scale with magnitude over all of ref (default: data).
+// The plate, rods and pedestal are those of the column's anchorage group; without one, a plain plate.
 let fbdShowMember=false;
-function drawFBDInto(plotId,data){
+function fbdBase(d){
+  const g=anchorInUse()?anchorGroup(anchorGroupOf(anchorKey(d.fj||0,d.ci))):null, cp=sectProps(state.colSect);
+  if(!g||!g.bp||!g.bp.plate) return {cp, B:cp.b+8, N:cp.d+8, t:1, xs:[], ys:[], ex:0, ey:0, px:0, py:0, gap:0, Bx:cp.b+16, By:cp.d+16};
+  const G=dxfAnchorGeo(g), P=G.P, C=G.Cn, D=+P.D||0, B=+P.B||D||1, N=+P.N||D||1, q=v=>+(+v).toFixed(3);
+  return {cp:G.cp, B, N, t:+P.t||1, xs:G.xs, ys:G.ys, dia:+G.R.dia||1, ex:G.ex, ey:G.ey, px:G.px, py:G.py, gap:G.gap||0, Bx:+C.Bx||+C.D||B, By:+C.By||+C.D||N,
+    txt:`${aesc(g.name)}: plate ${q(B)} × ${q(N)} × ${q(P.t)} in, ${G.nx*G.ny} rods ⌀${q(G.R.dia)} in`};
+}
+function drawFBDInto(plotId,data,ref){
   const host=document.getElementById(plotId); if(!host) return;
-  const ok=data.filter(d=>d.reaction); host.style.height='auto';
+  const ok=data.filter(d=>d.reaction), all=(ref||data).filter(d=>d.reaction); host.style.height='auto';
   if(!ok.length){ host.innerHTML=''; return; }
-  const lng=ok.some(d=>d.reaction.VL!=null), pinned=state.baseFixity==='pinned';
-  const BLUE='#1d4e6b', RED='#b3402d', INK='#16191d', MUTED='#6a665d', STEEL='#5b6770';
-  const fu=uForceLbl(), mu=uMomLbl();
-  const mx=k=>Math.max(1e-9,...ok.map(d=>Math.abs(d.reaction[k]||0)));
-  const NM=mx('N'), VM=mx('V');
-  const lenN=v=>22+(pinned?34:44)*Math.abs(v)/NM, lenV=v=>22+44*Math.abs(v)/VM;
-  // layout: rows of cards (one row per frame for "all frames", else up to 4 per row)
-  const byRow=[]; const frames=[...new Set(ok.map(d=>d.fj))];
-  if(frames.length>1 && frames[0]!=null) frames.forEach(fj=>byRow.push(ok.filter(d=>d.fj===fj)));
-  else for(let i=0;i<ok.length;i+=4) byRow.push(ok.slice(i,i+4));
-  const W=360, H=(lng?346:312)+(ok.some(d=>d.up)?16:0), cols=Math.max(...byRow.map(r=>r.length));
-  // base elevation and length of each column; bases step down by elevation within a row
-  // (the drawing scale caps the largest step at 48 px; the column top stays level)
+  const lng=ok.some(d=>d.reaction.VL!=null), pinned=state.baseFixity==='pinned'&&!is3D(state), mem=fbdShowMember;
+  const BLUE='#1d4e6b', RED='#b3402d', INK='#16191d', MUTED='#6a665d', fu=uForceLbl(), mu=uMomLbl();
+  const mx=(...k)=>Math.max(1e-9,...all.flatMap(d=>k.map(q=>Math.abs(d.reaction[q]||0)))), NM=mx('N'), VM=mx('V','VL');
+  // layout: a view is VW0 wide; the two views side by side, or one above the other on a narrow screen
+  const VW0=360, avail=host.clientWidth||760, stack=lng&&avail<620, W=lng&&!stack?2*VW0:VW0, perRow=Math.max(1,Math.floor(avail/(W*0.88)));
+  const rows=[]; [...new Set(ok.map(d=>d.fj))].forEach(fj=>{ const r=ok.filter(d=>d.fj===fj); for(let i=0;i<r.length;i+=perRow) rows.push(r.slice(i,i+perRow)); });
   const gm=computeModel(state).geom, zOf=d=>gm.colBaseF[d.fj!=null?d.fj:0][d.ci], hOf=d=>gm.colHF[d.fj!=null?d.fj:0][d.ci];
-  const rowStep=byRow.map(r=>{ const zs=r.map(zOf), zt=Math.max(...zs), rg=zt-Math.min(...zs);
-    const k=rg>1e-6?Math.min(10,48/rg):0; return {zt,k,max:rg*k}; });
-  const rowTop=[]; let acc=34; byRow.forEach((r,ri)=>{ rowTop.push(acc); acc+=H+rowStep[ri].max; });
-  const VW=Math.max(cols*W,560), VH=acc+36;
-  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="${o.s||13}" font-weight="${o.w||400}" fill="${o.c||INK}" text-anchor="${o.a||'middle'}"${o.b?' dominant-baseline="'+o.b+'"':''}>${esc(t)}</text>`;
-  const arrow=(x1,y1,x2,y2,c,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w||3}" marker-end="url(#ah${c===RED?'r':'b'})"/>`;
-  // circular arrow of radius r around (cx,cy); ccw=true draws a counter-clockwise arc (screen)
-  const arc=(cx,cy,r,ccw,c)=>{ const a0=ccw?-200:20, a1=ccw?20:-200, p=a=>[cx+r*Math.cos(a*Math.PI/180), cy-r*Math.sin(a*Math.PI/180)];
-    const [x0,y0]=p(a0), [x1,y1]=p(a1); return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 1 ${ccw?0:1} ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${c}" stroke-width="2.6" marker-end="url(#ah${c===RED?'r':'b'})"/>`; };
-  let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}" width="100%" style="max-width:${Math.min(VW,1200)}px;display:block;margin:0 auto" role="img" aria-label="Column base free-body diagram">
-  <defs>
-    <marker id="ahb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${BLUE}"/></marker>
-    <marker id="ahr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${RED}"/></marker>
-    <marker id="tk" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="5" y1="0" x2="5" y2="10" stroke="${MUTED}" stroke-width="1.6"/></marker>
-    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#a49d8f" stroke-width="1.4"/></pattern>
-  </defs>
-  <rect x="0" y="0" width="${VW}" height="${VH}" fill="#fcfbf8"/>`;
-  // legend
-  svg+=`<g transform="translate(14,20)">${arrow(0,0,26,0,BLUE,2.6)}${T(32,0,'Support reaction on the column',{a:'start',s:12,c:BLUE,b:'middle'})}`+
-       (fbdShowMember?`${arrow(250,0,276,0,RED,2.6)}${T(282,0,'Column member force at the base (equal and opposite)',{a:'start',s:12,c:RED,b:'middle'})}`:'')+`</g>`+
-       T(VW/2,VH-26,'Front elevation (X to the right, Z up): +N acts upward, +V toward +X, +M counter-clockwise.',{s:11,c:MUTED})+
-       T(VW/2,VH-11,'Arrow lengths scale with magnitude. Lower bases are drawn stepped down (steps not to scale).',{s:11,c:MUTED});
-  byRow.forEach((row,ri)=>row.forEach((d,ci)=>{
-    const st=rowStep[ri], z=zOf(d), dz=st.zt-z, step=dz*st.k, Hc=H+st.max;
-    const ox=(VW-row.length*W)/2+ci*W, oy=rowTop[ri], cx=ox+W/2, base=oy+160+step, top=oy+58, R=d.reaction, Mf=d.member;
-    svg+=`<g>`;
-    svg+=`<rect x="${ox+6}" y="${oy+4}" width="${W-12}" height="${Hc-12}" rx="8" fill="#fff" stroke="#e2ddd0"/>`;
-    svg+=T(cx,oy+26,d.label||('Col '+(d.ci+1)),{s:15,w:700});
-    svg+=T(cx,oy+44,`${d.x!=null?`x = ${f(d.x,1)} ft · `:''}column length ${f(hOf(d),2)} ft`,{s:11,c:MUTED});
-    // column (break line at top), base plate, foundation
-    svg+=`<rect x="${cx-9}" y="${top}" width="18" height="${base-top-6}" fill="${STEEL}"/>`;
-    svg+=`<path d="M${cx-15},${top+2} l7,-6 l8,10 l8,-10 l7,6" fill="none" stroke="${STEEL}" stroke-width="2"/>`;
-    svg+=`<rect x="${cx-26}" y="${base-6}" width="52" height="6" fill="#3d454c"/>`;
-    if(pinned) svg+=`<path d="M${cx},${base} l-16,20 h32 z" fill="#fff" stroke="${INK}" stroke-width="1.6"/><rect x="${cx-38}" y="${base+20}" width="76" height="9" fill="url(#hatch)"/><line x1="${cx-38}" y1="${base+20}" x2="${cx+38}" y2="${base+20}" stroke="${INK}" stroke-width="1.6"/>`;
-    else svg+=`<rect x="${cx-46}" y="${base}" width="92" height="12" fill="url(#hatch)"/><line x1="${cx-46}" y1="${base}" x2="${cx+46}" y2="${base}" stroke="${INK}" stroke-width="1.8"/>`;
-    const fy=pinned?base+30:base+12;
-    // base elevation, and how far this base sits below the highest base in the row
-    const ely=base+(pinned?44:30);
-    svg+=T(cx-50,ely,`base EL ${z>=0?'+':''}${f(z,2)} ft`,{s:12,w:600,c:INK,a:'end'});
-    if(step>0.5){ const yr=base-step, xd=ox+22;
-      svg+=T(cx-50,ely+15,`${f(dz,2)} ft lower`,{s:10.5,c:MUTED,a:'end'});
-      svg+=`<line x1="${xd-8}" y1="${yr}" x2="${cx-30}" y2="${yr}" stroke="${MUTED}" stroke-width="1" stroke-dasharray="4 3"/>`;
-      svg+=`<line x1="${xd}" y1="${base}" x2="${cx-30}" y2="${base}" stroke="${MUTED}" stroke-width="1" stroke-dasharray="4 3"/>`;
-      svg+=`<line x1="${xd}" y1="${yr}" x2="${xd}" y2="${base}" stroke="${MUTED}" stroke-width="1.2" marker-start="url(#tk)" marker-end="url(#tk)"/>`; }
-    // N: vertical reaction below the base
-    const lN=lenN(R.N);
-    if(Math.abs(R.N)>1e-6){ if(R.N>0) svg+=arrow(cx,fy+lN,cx,fy+2,BLUE); else svg+=arrow(cx,fy+2,cx,fy+lN,BLUE); }
-    svg+=T(cx+12,fy+Math.max(lN,26)/2+2,`N = ${uForce(R.N)} ${fu}`,{s:13,w:600,c:BLUE,a:'start',b:'middle'});
-    // V: horizontal reaction at the base, on the left side
-    const lV=lenV(R.V), vy=base-16;
-    if(Math.abs(R.V)>1e-6){ if(R.V>0) svg+=arrow(cx-14-lV,vy,cx-14,vy,BLUE); else svg+=arrow(cx-14,vy,cx-14-lV,vy,BLUE); }
-    svg+=T(cx-20,vy-12,`V = ${uForce(R.V)} ${fu}`,{s:13,w:600,c:BLUE,a:'end'});
-    // M: curved arrow around the base, right side
-    if(Math.abs(R.M)>1e-6) svg+=arc(cx+30,base-36,17,R.M>0,BLUE);
-    svg+=T(cx+56,base-34,`M = ${uMom(R.M)} ${mu}${pinned&&Math.abs(R.M)<0.5?' (pinned)':''}`,{s:13,w:600,c:BLUE,a:'start',b:'middle'});
-    // member forces at the top of the stub (optional)
-    if(fbdShowMember && Mf){
-      const my=top+4;
-      if(Math.abs(Mf.N)>1e-6){ if(Mf.N>0) svg+=arrow(cx+30,my+30,cx+30,my,RED,2.4); else svg+=arrow(cx+30,my,cx+30,my+30,RED,2.4); }
-      if(Math.abs(Mf.V)>1e-6){ if(Mf.V>0) svg+=arrow(cx-60,my+44,cx-16,my+44,RED,2.4); else svg+=arrow(cx-16,my+44,cx-60,my+44,RED,2.4); }
-      svg+=T(cx+40,my+6,`N ${uForce(Mf.N)}`,{s:11,c:RED,a:'start'})+T(cx+40,my+22,`M ${uMom(Mf.M)}`,{s:11,c:RED,a:'start'})+T(cx-20,my+36,`V ${uForce(Mf.V)}`,{s:11,c:RED,a:'end'});
-    }
-    // out-of-plane (3D) and governing combinations
-    let ly=oy+Hc-(lng?56:34)-(d.up?16:0);
-    if(lng){ svg+=T(cx,ly,`V long = ${uForce(R.VL||0)} ${fu} · M long = ${uMom(R.ML||0)} ${mu}`,{s:12,c:BLUE}); ly+=16;
-      svg+=T(cx,ly,'out of plane: along the canopy length',{s:10,c:MUTED}); ly+=18; }
-    if(d.gov) svg+=T(cx,ly,`N: ${d.gov.N} · V: ${d.gov.V} · M: ${d.gov.M}`,{s:10.5,c:MUTED});
-    if(d.up) svg+=T(cx,ly+16,d.up.v<0?`Net uplift: ${uForce(d.up.v)} ${fu} (${d.up.load})`:'No net uplift',{s:11.5,w:d.up.v<0?700:400,c:d.up.v<0?RED:MUTED});
-    svg+=`</g>`;
-  }));
-  svg+='</svg>';
-  host.innerHTML=svg;
+  // a lower base is drawn lower, up to 48 px (the column tops stay level)
+  const zt={}, zk={}; ok.forEach(d=>{ const z=zOf(d); zt[d.fj]=Math.max(zt[d.fj]==null?-1e9:zt[d.fj],z); });
+  ok.forEach(d=>{ zk[d.fj]=Math.max(zk[d.fj]||0,zt[d.fj]-zOf(d)); }); const stepOf=d=>zk[d.fj]>1e-6?(zt[d.fj]-zOf(d))*Math.min(10,48/zk[d.fj]):0;
+  const HDR=W>VW0?54:68, TOP=26+(mem?44:0), STUB=mem?182:140, BELOW=122, SIDE=66, cols=Math.max(...rows.map(r=>r.length)), LEG=mem&&stack?46:30;
+  const rowH=rows.map(r=>{ const st=Math.max(...r.map(stepOf)), v=TOP+STUB+st; return HDR+v+BELOW+(stack?v+SIDE:0)+10; });
+  const VW=Math.max(cols*W,VW0), geo=ok.map(fbdBase), s=104/Math.max(...geo.map(g=>Math.max(g.B,g.N)));
+  const notes=['X points to the high side of the roof'+(lng?', Y to the back of the canopy':'')+', Z up. Positive: N up, V toward +X, M counter-clockwise'+(lng?', V long toward −Y, M long counter-clockwise':'')+'.',
+    'Arrow lengths scale with the forces.'+(ok.some(d=>d.gov)?' Each governing value is its own maximum over the strength combinations: they do not act together.':'')];
+  const nl=notes.flatMap(t=>{ const m=Math.floor((VW-24)/5.35), o=['']; t.split(' ').forEach(w=>{ if((o[o.length-1]+' '+w).length>m) o.push(w); else o[o.length-1]=(o[o.length-1]+' '+w).trim(); }); return o; });
+  const VH=LEG+rowH.reduce((a,b)=>a+b,0)+12+15*nl.length, n1=v=>(+v).toFixed(1), o=[];
+  const T=(x,y,t,p={})=>o.push(`<text x="${n1(x)}" y="${n1(y)}" font-size="${p.s||13}" font-weight="${p.w||400}" fill="${p.c||INK}" text-anchor="${p.a||'start'}"${p.h?' paint-order="stroke" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"':''}>${t}</text>`);
+  const line=(a,b,c,d,st)=>o.push(`<line x1="${n1(a)}" y1="${n1(b)}" x2="${n1(c)}" y2="${n1(d)}" ${st}/>`), rect=(x,y,w,h,st)=>o.push(`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" ${st}/>`);
+  const head=(x,y,ux,uy,c,k)=>o.push(`<path d="M${n1(x)} ${n1(y)} L${n1(x-ux*k-uy*k*0.42)} ${n1(y-uy*k+ux*k*0.42)} L${n1(x-ux*k+uy*k*0.42)} ${n1(y-uy*k-ux*k*0.42)} z" fill="${c}"/>`);
+  const arrow=(x1,y1,x2,y2,c,w)=>{ const L=Math.hypot(x2-x1,y2-y1)||1, ux=(x2-x1)/L, uy=(y2-y1)/L, k=3.6*w; line(x1,y1,x2-ux*k*0.8,y2-uy*k*0.8,`stroke="${c}" stroke-width="${w}"`); head(x2,y2,ux,uy,c,k); };
+  // moment: an arc over the column, 25° to 155°, ending in an arrow head; counter-clockwise ends on the left
+  const arc=(cx,cy,r,ccw,c,w)=>{ const A=25*Math.PI/180, sg=ccw?-1:1, k=3.6*w, B=A+0.7*k/r, ex=cx+sg*r*Math.cos(A), ey=cy-r*Math.sin(A), bx=cx+sg*r*Math.cos(B), by=cy-r*Math.sin(B), sx=cx-sg*r*Math.cos(A);
+    const p=`M${n1(sx)} ${n1(ey)} A${r} ${r} 0 0 ${ccw?0:1} ${n1(bx)} ${n1(by)}`, L=Math.hypot(ex-bx,ey-by);
+    o.push(`<path d="${p}" fill="none" stroke="#fff" stroke-width="${w+4}"/><path d="${p}" fill="none" stroke="${c}" stroke-width="${w}"/>`); head(ex+(ex-bx)/L*3,ey+(ey-by)/L*3,(ex-bx)/L,(ey-by)/L,c,k); };
+  const sub='<tspan font-size="9.5" dy="2.5">long</tspan><tspan dy="-2.5">', lab=(k,v,u)=>k.length>1?`${k[0]}${sub} = ${v} ${u}</tspan>`:`${k} = ${v} ${u}`;
+  const val=(x,y,k,v,u,note,a,nc)=>{ [].concat(note||[]).forEach((t,i)=>T(x,y+14+13*i,aesc(t),{s:10.5,c:nc||MUTED,w:nc?600:400,a,h:1})); T(x,y,lab(k,v,u),{w:700,c:BLUE,a}); };
+  // one elevation of the base: along = the view along the canopy
+  const view=(d,G,ox,y0,step,along)=>{
+    const R=d.reaction, gv=d.gov||{}, M=d.member, cx=ox+VW0/2, top=y0+TOP, base=top+STUB+step, kV=along?'VL':'V', kM=along?'ML':'M';
+    T(ox+16,y0+12,along?'Along the canopy, seen from the high side':'Across the frame, seen from the front',{s:11,w:600,c:MUTED});
+    // geometry, right positive: across, right = +X = plate y; along, right = +Y = minus plate x
+    const pw=(along?G.B:G.N)*s, off=along?G.ex*s:-G.ey*s, pc=cx+off, cw=Math.max(14,(along?G.cp.b:G.cp.d)*s), rods=along?G.xs.map(x=>-x):G.ys;
+    const conW=Math.min(Math.max((along?G.Bx:G.By)*s,pw+10),236), cc=pc+(along?G.px:-G.py)*s, gap=G.gap>0?Math.min(Math.max(G.gap*s,4),14):0, tp=Math.max(5,G.t*s), pt=base-gap-tp, dep=50;
+    const l=cc-conW/2, r=cc+conW/2, b=base+dep;
+    o.push(`<path d="M${n1(l)} ${n1(base)} H${n1(r)} V${n1(b)} H${n1(cc+12)} l-6 7 l-12 -14 l-6 7 H${n1(l)} z" fill="url(#fbdCn)" stroke="#a49d8f" stroke-width="1.2"/>`);
+    [...new Set(rods.map(v=>+v.toFixed(3)))].forEach(v=>{ const x=pc+v*s, w=Math.max(2.4,G.dia*s), k=Math.max(3,0.8*G.dia*s); rect(x-w/2,pt-2.4*k,w,base+dep-8-pt+2.4*k,'fill="#8d887b"'); rect(x-k,pt-1.7*k,2*k,1.7*k,'fill="#5d5a52"'); });
+    if(gap) rect(pc-pw/2,base-gap,pw,gap,'fill="#d8d2c2" stroke="#a49d8f" stroke-width="0.7"');
+    rect(pc-pw/2,pt,pw,tp,'fill="#3d454c"');
+    const cl=cx-cw/2, cr=cx+cw/2;
+    o.push(`<path d="M${n1(cl)} ${n1(pt)} V${n1(top+4)} H${n1(cx-5)} l3 -7 l5 14 l3 -7 H${n1(cr)} V${n1(pt)} z" fill="#c3ced6" stroke="#5b6770" stroke-width="1.3"/>`);
+    if(G.cp.shape==='H'){ if(along) line(cx,top+10,cx,pt,'stroke="#5b6770" stroke-width="1" stroke-dasharray="5 3"'); else [cl,cr].forEach((x,i)=>{ const q=x+(i?-1:1)*Math.max(2.5,(G.cp.tf||0.4)*s); line(q,top+5,q,pt,'stroke="#5b6770" stroke-width="0.9"'); }); }
+    if(pinned) o.push(`<circle cx="${n1(cx)}" cy="${n1(pt-7)}" r="5.5" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`);
+    // axes of the view
+    const ax=ox+VW0-52, ay=y0+30, st='stroke="#8d887b" stroke-width="1.2"'; line(ax,ay,ax+18,ay,st); head(ax+22,ay,1,0,'#8d887b',7); line(ax,ay,ax,ay-18,st); head(ax,ay-22,0,-1,'#8d887b',7); T(ax+25,ay+4,along?'Y':'X',{s:10.5,c:MUTED}); T(ax,ay-26,'Z',{s:10.5,c:MUTED,a:'middle'});
+    // V at the plate: the arrow pushes the plate from the side it comes from. V long is positive toward -Y (left)
+    const V=R[kV]||0, right=along?V<0:V>0, vy=base-gap-tp/2, side=right?-1:1, xe=pc+side*(pw/2+4), lv=24+42*Math.abs(V)/VM;
+    if(Math.abs(V)>1e-6) arrow(xe+side*lv,vy,xe,vy,BLUE,3.4);
+    val(right?ox+14:ox+VW0-14,vy-24,kV,uForce(V),fu,gv[kV],right?'start':'end');
+    // M over the column
+    const Mv=R[kM]||0; if(Math.abs(Mv)>(pinned?0.5:1e-6)) arc(cx,pt-20,54,Mv>0,BLUE,3.4);
+    val(cx+42,pt-88,kM,uMom(Mv),mu,pinned&&Math.abs(Mv)<0.5?'pinned base':gv[kM]);
+    // N under the plate: compression up, uplift down; the governing values show both
+    if(!along){ const ln=v=>62+36*Math.abs(v)/NM, L=[], C=d.comp, U=d.up;
+      if(C||U){ if(C&&C.v>0) L.push([C.v,C.load]); if(U&&U.v<0) L.push([U.v,U.load]); } else L.push([R.N,'']);
+      if(!L.length) L.push([0,'']);
+      L.forEach(([v,ld],i)=>{ const x=cx+(L.length>1?(i?15:-15):0), e=base+3+ln(v), lf=L.length>1&&!i;
+        if(Math.abs(v)>1e-6){ if(v>0) arrow(x,e,x,base+3,BLUE,3.4); else arrow(x,base+3,x,e,BLUE,3.4); }
+        val(x+(lf?-12:12),base+dep+24,'N',uForce(v),fu,[v>0?'compression':v<0?'net uplift':'',ld].filter(Boolean),lf?'end':'start',v<0?RED:null); });
+      if(U&&!(U.v<0)) T(cx+12,base+dep+64,'no net uplift',{s:10.5,c:MUTED}); }
+    // how far this base is below the highest one of the frame
+    if(!along&&step>0.5){ const sd=right?1:-1, xd=cx+sd*158, yr=base-step, ds=`stroke="${MUTED}" stroke-width="1" stroke-dasharray="4 3"`;
+      line(xd+sd*6,yr,cx+sd*(cw/2+4),yr,ds); line(xd+sd*6,base,cc+sd*conW/2,base,ds); line(xd,yr,xd,base,`stroke="${MUTED}" stroke-width="1.2"`); line(xd-4,yr,xd+4,yr,`stroke="${MUTED}" stroke-width="1.4"`); line(xd-4,base,xd+4,base,`stroke="${MUTED}" stroke-width="1.4"`);
+      T(xd+sd*8,base+15,`${f(zt[d.fj]-zOf(d),2)} ft lower`,{s:10.5,c:MUTED,a:right?'end':'start',h:1}); }
+    // member forces at the cut
+    if(mem&&M){ const mv=M[kV]||0, mr=along?mv<0:mv>0, q=(x,y,k,v,a)=>T(x,y,lab(k,v,'').replace(/ (<\/tspan>)?$/,'$1'),{s:11.5,w:600,c:RED,a,h:1});
+      if(!along&&Math.abs(M.N)>1e-6){ if(M.N>0) arrow(cx,top-4,cx,top-36,RED,2.6); else arrow(cx,top-36,cx,top-4,RED,2.6); }
+      if(!along) q(cx+12,top-20,'N',uForce(M.N));
+      if(Math.abs(mv)>1e-6){ const sd=mr?-1:1, xx=cx+sd*(cw/2+4); arrow(xx+sd*(20+30*Math.abs(mv)/VM),top+13,xx,top+13,RED,2.6); }
+      q(cx-(mr?1:-1)*(cw/2+12),top+2,kV,uForce(mv),mr?'end':'start');
+      if(Math.abs(M[kM]||0)>(pinned?0.5:1e-6)) arc(cx,top+64,34,M[kM]>0,RED,2.6);
+      q(mr?cx+40:cx-40,top+40,kM,uMom(M[kM]||0),mr?'start':'end'); }
+  };
+  arrow(16,16,46,16,BLUE,3); T(53,20,'Support reaction on the column base',{s:12,c:BLUE});
+  if(mem){ const lx=stack||VW<560?0:270, ly=lx?16:34; arrow(lx+16,ly,lx+46,ly,RED,2.6); T(lx+53,ly+4,'Member force at the cut (equal and opposite)',{s:12,c:RED}); }
+  let oy=LEG+(mem&&!stack&&VW<560?16:0); const extra=oy-LEG;
+  rows.forEach((row,ri)=>{ row.forEach((d,ci)=>{
+      const ox=(VW-row.length*W)/2+ci*W, G=fbdBase(d), z=zOf(d), step=stepOf(d), y0=oy+HDR;
+      rect(ox+5,oy+3,W-10,rowH[ri]-8,'rx="7" fill="#fff" stroke="#e2ddd0"');
+      T(ox+16,oy+25,aesc(d.label||('Col '+(d.ci+1))),{s:16,w:700});
+      T(ox+16,oy+41,`${d.x!=null?`x = ${f(d.x,1)} ft · `:''}column ${f(hOf(d),2)} ft long · base EL ${z>=0?'+':''}${f(z,2)} ft`,{s:11,c:MUTED});
+      const pl=G.txt||'plain plate shown: no anchorage group yet'; if(W>VW0) T(ox+W-16,oy+25,pl,{s:11,c:MUTED,a:'end'}); else T(ox+16,oy+55,pl,{s:11,c:MUTED});
+      view(d,G,ox,y0,step,false);
+      if(lng){ if(stack) view(d,G,ox,y0+TOP+STUB+Math.max(...row.map(stepOf))+BELOW,step,true); else { line(ox+VW0,y0+2,ox+VW0,oy+rowH[ri]-18,'stroke="#e2ddd0" stroke-width="1"'); view(d,G,ox+VW0,y0,step,true); } }
+    }); oy+=rowH[ri]; });
+  nl.forEach((t,i)=>T(VW/2,oy+14+15*i,t,{s:11,c:MUTED,a:'middle'}));
+  const H=VH+extra;
+  host.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n1(VW)} ${n1(H)}" width="100%" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" style="max-width:${VW}px;display:block;margin:0 auto" role="img" aria-label="Column base reactions, elevations">
+  <defs><pattern id="fbdCn" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#f0ece2"/><circle cx="4" cy="5" r="0.9" fill="#b9b2a2"/><circle cx="15" cy="9" r="0.7" fill="#b9b2a2"/><circle cx="8" cy="16" r="0.8" fill="#b9b2a2"/><path d="M16 17 l3 -3 l1 4 z" fill="none" stroke="#b9b2a2" stroke-width="0.7"/></pattern></defs>
+  <rect width="${n1(VW)}" height="${n1(H)}" fill="#fcfbf8"/>${o.join('')}</svg>`;
 }
 // SVG figure -> PNG data URL (for the report)
 async function svgToPng(svgEl,scale){
@@ -6428,7 +6535,7 @@ function renderWhole(){
   document.getElementById('wsDefWrap').title=defOK?'':'Pick a load case or combination (the envelope has no single deflected shape)';
   document.getElementById('wsLoadLbl').textContent=`· ${wsLoad==='__env__'?(hasEnv?'envelope':'all loads'):wsLoad} · ${resSrcName()}`;
   wsTables(mesh);
-  if(document.getElementById('tab-results').classList.contains('active')) drawWhole(mesh);
+  drawWhole(mesh);
 }
 function wsTables(mesh){
   const fl=uForceLbl(), ml=uMomLbl(), app=RES_SRC==='app';
@@ -6447,11 +6554,11 @@ function wsTables(mesh){
   const hi=(v,t)=>t>0&&v>=t*(1-1e-9)?' style="background:#fbeee9;font-weight:600"':'';
   let h=`<table class="rpt ws-frames"><thead><tr><th>Frame</th>${cols.map(c=>`<th>${c[2]} (${wsIsMom(c[1])?ml:fl})</th>`).join('')}${app?`<th>Max deflection (${uDispLbl()})</th>`:''}</tr></thead><tbody>`;
   fr.forEach(r=>{ const cur=r.F.j===Math.min(resFrame,mesh.frames.length-1);
-    h+=`<tr data-fj="${r.F.j}" style="cursor:pointer${cur?';outline:2px solid var(--steel,#1d4e6b);outline-offset:-2px':''}" title="Show frame ${r.F.j+1} in the diagrams below"><td>${cur?'▸ ':''}Frame ${r.F.j+1}<br><span class="sm">y = ${f(r.F.y,1)} ft</span></td>`+
+    h+=`<tr data-fj="${r.F.j}" style="cursor:pointer${cur?';outline:2px solid var(--steel,#1d4e6b);outline-offset:-2px':''}" title="Show the diagrams of frame ${r.F.j+1}"><td>${cur?'▸ ':''}Frame ${r.F.j+1}<br><span class="sm">y = ${f(r.F.y,1)} ft</span></td>`+
       r.vals.map((v,k)=>`<td${hi(v.v,top[k])}>${cell(v,cols[k][3])}</td>`).join('')+(app?`<td${hi(r.defl?r.defl.v:0,topD)}>${dcell(r.defl)}</td>`:'')+'</tr>'; });
   h+=`</tbody></table><div class="hint" style="margin-top:4px">Shaded = the frame that governs that column. M<sub>long</sub> is the column weak-axis moment from wind along the length.${app?(wsLoad==='__env__'?' Deflection: largest translation of any node in the frame over the unfactored load cases.':' Deflection: largest translation of any node in the frame.'):''}</div>`;
   const ft=document.getElementById('wsFrameTable'); ft.innerHTML=h;
-  ft.querySelectorAll('tr[data-fj]').forEach(tr=>tr.addEventListener('click',()=>{ setResFrame(+tr.dataset.fj); document.getElementById('resFrameBar').scrollIntoView({behavior:'smooth',block:'start'}); }));
+  ft.querySelectorAll('tr[data-fj]').forEach(tr=>tr.addEventListener('click',()=>{ resFrame=+tr.dataset.fj; resGoSub('frames'); }));
   // ---- longitudinal lines ----
   const lq=[['momentY','|M| vertical',uMom],['shearZ','|V| vertical',uForce],['momentZ','|M| horizontal',uMom],['shearY','|V| horizontal',uForce],['axial','|N|',uForce]];
   const ln=mesh.longLines.map(L=>{ const els=mesh.elements.filter(e=>e.member==='long'+L.li);
@@ -6639,8 +6746,7 @@ function wsReactionTraces(mesh,ld,mr,opt){
   return traces;
 }
 function setResFrame(j){
-  resFrame=j; const sel=document.getElementById('resFrameSel'); if(sel) sel.value=String(j);
-  if(RESULT_ROWS.length) drawResultsPlot(); refreshReactionPanel();
+  resFrame=j; renderResults();
 }
 
 // ============================================================================
@@ -6885,7 +6991,6 @@ function anchorGroupDesc(g){
 
 // ---- UI: the group chips, then four subtabs (Setup, Results, Full design, Hilti PROFIS) for the selected group ----
 let anchorSub='setup', _anchorRun=0, _design={id:null, sig:'', short:null, names:new Set()};
-const ANCHOR_SUBS=['setup','results','design','hilti'];
 async function refreshAnchorage(reloadOpen){
   const A=anchorState(), status=document.getElementById('anchorStatus'), main=document.getElementById('anchorMain');
   if(reloadOpen) _design.id=null;   // the designer view shows an older state of the group
@@ -6913,8 +7018,7 @@ async function refreshAnchorage(reloadOpen){
 // draw the chips and the open subtab (the others are drawn when they are opened)
 function renderAnchorage(){
   renderAnchorChips();
-  document.querySelectorAll('#anchorSubnav button').forEach(b=>{ const on=b.dataset.sub===anchorSub; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
-  ANCHOR_SUBS.forEach(k=>{ document.getElementById('anchorSub-'+k).style.display=k===anchorSub?'':'none'; });
+  showSub('anchorSubnav','anchorSub-',anchorSub);
   if(anchorSub==='setup'){ renderAnchorGroups(); renderAnchorAssign(); }
   else if(anchorSub==='results') renderAnchorChecks();
   else if(anchorSub==='design') anchorDesignSync();
@@ -7244,14 +7348,10 @@ function buildReactAllTable(){
   document.getElementById('reactAllTable').innerHTML=h+'</tbody></table>';
 }
 function refreshReactionPanel(){
-  refreshResFrameSel();
   buildReactAllTable();
-  renderWhole();
   const hasMidas=RESULT_ROWS.length>0;
   document.getElementById('reactSrcTag').textContent=hasMidas?`${resSrcName()} design values`:'awaiting results';
   const rh=document.getElementById('reactSrcHead'); if(rh) rh.textContent=`${RES_SRC==='app'?'In-app analysis':'MIDAS'} results — design values`;
-  document.getElementById('reactEmpty').style.display=hasMidas?'none':'block';
-  document.getElementById('midasBlock').style.display=hasMidas?'block':'none';
   if(hasMidas){
     const loads=resLoads();
     const sel=document.getElementById('reactCaseSelect');
@@ -7365,7 +7465,7 @@ function onTabShown(tab){
   else if(tab==='gravity'){drawGravity();}
   else if(tab==='wind'){drawWind();}
   else if(tab==='threed'){draw3D();}
-  else if(tab==='results'){drawResultsPlot(); refreshReactionPanel();}
+  else if(tab==='results'){ renderResults(); }
   else if(tab==='members'){ mdRender(false); }
   else if(tab==='anchor'){ refreshAnchorage(false); }
   else if(tab==='output'){ buildReport(); }
@@ -7404,6 +7504,9 @@ document.getElementById('threedReact').addEventListener('change',()=>draw3D());
 })();
 document.getElementById('resFrameSel').addEventListener('change',e=>setResFrame(+e.target.value));
 document.querySelectorAll('#anchorSubnav button').forEach(b=>b.onclick=()=>anchorGoSub(b.dataset.sub));
+document.querySelectorAll('#resSubnav button').forEach(b=>b.onclick=()=>resGoSub(b.dataset.sub));
+document.querySelectorAll('#mdSubnav button').forEach(b=>b.onclick=()=>mdGoSub(b.dataset.sub));
+document.querySelectorAll('.resRun').forEach(b=>b.onclick=()=>runAnalysis(false));
 document.getElementById('anchorPe').onclick=()=>{ if(_bpadReady) _bpadWin.BPAD_EMBED.exportProfis(); };
 document.getElementById('anchorPrint').onclick=()=>{ if(_bpadReady) _bpadWin.BPAD_EMBED.print(); };
 document.getElementById('resFramePrev').onclick=()=>{ if(resFrame>0) setResFrame(resFrame-1); };
@@ -8456,6 +8559,8 @@ function mdOpts(){
   return state.md;
 }
 const MD={sig:null, res:null, sel:null, busy:false};
+let mdSub='strength';
+function mdGoSub(sub){ mdSub=sub; mdRender(false); }
 // the members of the model: one group per member line (column, rafter, eave / purlin line), split into
 // segments at the points that brace it (where another member frames in, or a support)
 function mdGroups(s, mesh, M){
@@ -8767,6 +8872,7 @@ function mdRenderInputs(){
 }
 function mdRender(force){
   const st=document.getElementById('mdStatus'); if(!st) return;
+  showSub('mdSubnav','mdSub-',mdSub);
   if(!document.getElementById('mdMethod')) mdRenderInputs();
   if(force) MD.sig=null;
   else if(MD.res && MD.sig===mdSig()){ mdRenderResults(MD.res); return; }
@@ -8876,8 +8982,8 @@ function mdSummaryHTML(R){
 }
 function mdRenderResults(R){
   const st=document.getElementById('mdStatus'), sum=document.getElementById('mdSummary'), dfl=document.getElementById('mdDefl');
-  if(R.error){ st.innerHTML=`<b style="color:var(--rust)">⚠ ${aesc(R.error)}</b>`; sum.innerHTML=dfl.innerHTML=''; document.getElementById('mdExplorer').style.display='none'; return; }
-  document.getElementById('mdExplorer').style.display='';
+  if(R.error){ st.innerHTML=`<b style="color:var(--rust)">⚠ ${aesc(R.error)}</b>`; sum.innerHTML=dfl.innerHTML=''; ['mdExplorer','mdWorked'].forEach(k=>{ document.getElementById(k).style.display='none'; }); return; }
+  ['mdExplorer','mdWorked'].forEach(k=>{ document.getElementById(k).style.display=''; });
   const dam=R.method==='dam', hssN=R.groups.filter(g=>g.hss).length, other=R.groups.filter(g=>!g.hss);
   const worst=R.groups.filter(g=>g.worst).reduce((m,g)=>!m||g.worst.r.gov>m.worst.r.gov?g:m,null);
   const ng=R.groups.filter(g=>g.worst&&g.worst.r.gov>1).length + R.defl.filter(x=>x.ratio>1).length + R.drift.filter(x=>x.ratio>1).length + R.errs.length;
@@ -8888,13 +8994,13 @@ function mdRenderResults(R){
   st.innerHTML=`<b style="color:${ng?'var(--rust)':'var(--moss)'}">${ng?'⚠ '+ng+' check'+(ng>1?'s':'')+' exceed 1.0':'✓ All checks ≤ 1.0'}</b> · ${hssN} HSS member${hssN!==1?'s':''} checked over ${R.nRuns} second-order analyses (${dam?'Direct Analysis Method':'Effective Length Method'}, ${aesc(R.grade.name)}) in ${f(R.ms/1000,1)} s.`
     + ` Largest Δ<sub>2nd</sub>/Δ<sub>1st</sub> = ${f(R.worstRatio,3)}${R.worstRun?` (${aesc(R.worstRun)})`:''}.`
     + (worst?` Governing: <b>${aesc(worst.label)}</b> ${mdStatus(worst.worst.r.gov)}.`:'')
-    + (other.length?`<br><span style="color:var(--muted)">Not checked for strength (W-shapes; this tab checks rectangular HSS only): ${aesc([...new Set(other.map(g=>g.secName))].join(', '))} — ${other.length} member${other.length>1?'s':''}. Their deflections are checked below.</span>`:'')
+    + (other.length?`<br><span style="color:var(--muted)">Not checked for strength (W-shapes; this tab checks rectangular HSS only): ${aesc([...new Set(other.map(g=>g.secName))].join(', '))} — ${other.length} member${other.length>1?'s':''}. Their deflections are on the Deflection subtab.</span>`:'')
     + warn;
   MD.view=MD.view||'member';
   sum.innerHTML=(hssN?`<div class="seg" id="mdView" style="margin-bottom:6px;max-width:320px"><button data-v="member" class="${MD.view==='member'?'on':''}">By member</button><button data-v="size" class="${MD.view==='size'?'on':''}">By section size</button></div>`+mdSummaryHTML(R)
-    +`<div class="hint">${MD.view==='size'?'One row per member type and section: the governing member of all the members of that size.':'One row per member: its governing point over every element end and combination.'} Click a row (or a member in the 3D view below) to see its diagrams and worked check.</div>`:'<p class="hint">No HSS members in the model.</p>');
+    +`<div class="hint">${MD.view==='size'?'One row per member type and section: the governing member of all the members of that size.':'One row per member: its governing point over every element end and combination.'} Click a row to open the member in the Member explorer: diagrams and worked check.</div>`:'<p class="hint">No HSS members in the model.</p>');
   const vw=document.getElementById('mdView'); if(vw) vw.onclick=e=>{ const b=e.target.closest('button[data-v]'); if(!b) return; MD.view=b.dataset.v; mdRenderResults(R); };
-  sum.querySelectorAll('.mdRow').forEach(tr=>tr.onclick=()=>{ mdSelect(R,tr.dataset.k); document.getElementById('mdExplorer').scrollIntoView({behavior:'smooth',block:'start'}); });
+  sum.querySelectorAll('.mdRow').forEach(tr=>tr.onclick=()=>{ if(MD.sel!==tr.dataset.k){ MD.run=null; MD.dset=null; } MD.sel=tr.dataset.k; mdGoSub('explorer'); });
   // deflection table
   const drow=x=>`<tr><td>${aesc(x.g)}</td><td>${aesc(x.sec)}</td><td>${aesc(x.span)}</td><td>${aesc(x.load)}</td><td>${uDisp(Math.abs(x.d))} ${uDispLbl()}</td><td>${uDisp(x.lim)} ${uDispLbl()} (${x.cant?'2L':'L'}/${x.den})</td><td>${mdStatus(x.ratio)}</td></tr>`;
   const dmax=mdDeflWorst(R);
@@ -8915,6 +9021,7 @@ function mdSelect(R, key, first){
   if(MD.sel!==key){ MD.run=null; MD.dset=null; }
   MD.sel=key;
   document.querySelectorAll('#mdSummary .mdRow').forEach(tr=>tr.classList.toggle('sel',tr.dataset.k===key));
+  if(mdSub!=='explorer') return;   // drawn when its subtab opens (Plotly needs it visible to size)
   const pick=document.getElementById('mdPickSel'); if(pick) pick.value=key;
   mdDraw3D('mdPick', R, key, {keepCam:!first, onPick:k=>mdSelect(MD.res,k)});
   // header: what the member is, how it is checked
@@ -8922,7 +9029,8 @@ function mdSelect(R, key, first){
     :`${f(g.L,2)} ft long`+(g.type!=='col'?`; spans ${g.segB.map(s=>f(s.L,2)+(s.cant?' (overhang)':'')).join(', ')} ft`:'');
   document.getElementById('mdHead').innerHTML=`<div style="font-size:14px;font-weight:700">${aesc(g.label)} <span style="font-weight:400;color:var(--muted)">· ${MD_TYPE_NM[g.type]} · ${aesc(g.secName)} · ${lenTxt}</span></div>`
     +`<div class="hint" style="margin:4px 0">${MD_ROLE[g.type]||''}${g.hss?'':' <b>W-shape: not checked for strength here; the diagrams and deflections are shown.</b>'}</div>`
-    +(g.worst?`<div style="font-size:12px">Governing: ${mdStatus(g.worst.r.gov)} ${aesc(MD_CHECK[g.worst.r.govKey](g.worst.r))}, ${aesc(g.worst.run)}, ${f(g.worst.at,2)} ft.</div>`:'');
+    +(g.worst?`<div style="font-size:12px">Governing: ${mdStatus(g.worst.r.gov)} ${aesc(MD_CHECK[g.worst.r.govKey](g.worst.r))}, ${aesc(g.worst.run)}, ${f(g.worst.at,2)} ft. <a href="#" id="mdToWorked">Worked check ↓</a></div>`:'');
+  const tw=document.getElementById('mdToWorked'); if(tw) tw.onclick=e=>{ e.preventDefault(); document.getElementById('mdWorked').scrollIntoView({behavior:'smooth',block:'start'}); };
   // combination and deflection-load selectors
   const runs=R.full.filter(r=>r.ends), sets=mdServiceSets(R), GOV='__gov__';
   // governing service load of this member: the largest deflection ratio (beams: S or D + S; columns: the drift's wind case)
@@ -8954,7 +9062,7 @@ function mdSelect(R, key, first){
 // ============================================================================
 const PROJ_KEY='canopyProjects_v1';
 // keys that make up a saved project = everything in DEFAULTS plus the mode/config flags
-const STATE_KEYS=Object.keys(DEFAULTS).concat(['nCol','baySpacings','colBases','modelDim','nFrameBays','frameSpacings','frameColBases','resSrc','longSect','purlins','purlinSect','dxf','B_trib2D','beamConnect','baseFixity','flow','screen','snowMode','windMode','riskCat','exposure','beamSect','colSect','midasPaste','resUnits','anchor','relRafter','relEave','relPurlin']);
+const STATE_KEYS=Object.keys(DEFAULTS).concat(['nCol','baySpacings','colBases','modelDim','nFrameBays','frameSpacings','frameColBases','resSrc','longSect','purlins','purlinSect','dxf','B_trib2D','beamConnect','baseFixity','flow','screen','snowMode','windMode','riskCat','exposure','beamSect','colSect','midasPaste','resUnits','anchor','md','hiltiCopy','reportOff','relRafter','relEave','relPurlin']);
 function snapshotState(){const o={};STATE_KEYS.forEach(k=>o[k]=state[k]);return o;}
 function loadProjects(){try{return JSON.parse(localStorage.getItem(PROJ_KEY))||{};}catch(e){return {};}}
 function saveProjects(p){try{localStorage.setItem(PROJ_KEY,JSON.stringify(p));}catch(e){projStatus('Save failed: storage unavailable',true);}}
@@ -9000,7 +9108,8 @@ function refreshAllInputs(){
   applySnowCalc(); applyWindCalc(); applyScreenWindCalc(); applyColWindCalc(); applyFasciaWindCalc();
 }
 function applyProject(obj){
-  STATE_KEYS.forEach(k=>{if(k in obj)state[k]=obj[k];});
+  const st0=JSON.parse(STATE0);
+  STATE_KEYS.forEach(k=>{ state[k]=k in obj?obj[k]:st0[k]; });   // a key an older project does not have: its default, not the value of the project open before
   if(!('colBases' in obj)) state.colBases=[];   // older projects: every base at the datum
   if(!('modelDim' in obj)) state.modelDim='2d'; // older projects are 2D frames
   if(!('purlins' in obj)) state.purlins=[];     // older projects have no purlins
@@ -9009,6 +9118,7 @@ function applyProject(obj){
   if(!obj.anchor) state.anchor=anchorDefaults();
   ['relRafter','relEave','relPurlin'].forEach(k=>{ if(!(k in obj)) state[k]='continuous'; });   // older projects: no member releases
   _anchorEval={}; _anchorSig=''; _design.id=null;   // older 3D projects: seeded from the per-column bases
+  MD.sel=null; document.getElementById('mdInputs').innerHTML='';   // the Members setup is drawn again from the project's options
   refreshAllInputs(); updateCfgTag(); syncResUnitsUI(); recompute();
   // restore pasted MIDAS results (if any) and re-derive reactions/comparison
   const pasteEl=document.getElementById('resPaste');
