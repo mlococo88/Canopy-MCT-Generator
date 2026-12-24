@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Canopy · MIDAS MCT Generator</title>
+<title>Steel Canopy Designer</title>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:false}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
@@ -144,7 +144,8 @@
   .bay-table { display: flex; flex-direction: column; gap: 5px; margin: 4px 0 2px; }
   .bay-row { display: grid; grid-template-columns: 70px 1fr 26px; align-items: center; gap: 6px; }
   .bay-row label { font-size: 11px; color: var(--muted); }
-  .bay-row input { width: 100%; }
+  .bay-row input { width: 100%; font-family: var(--mono); font-size: 13px; text-align: right; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: 3px; background: #fffdf8; }
+  .bay-row input:focus { outline: 2px solid var(--steel); outline-offset: -1px; border-color: var(--steel); }
   .bay-row .u { font-size: 10px; color: var(--muted); }
   .field label { font-size: 12px; }
   .field input[type=number], .field input[type=text] { font-family: var(--mono); font-size: 13px; text-align: right; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: 3px; background: #fffdf8; width: 100%; }
@@ -188,13 +189,23 @@
   .snow-result { background: var(--steel-light); border: 1px solid #bcd4e0; border-radius: 4px; padding: 8px 10px; font-size: 11px; font-family: var(--mono); color: #1d4e6b; margin-top: 8px; line-height: 1.6; }
   .snow-result b { color: var(--steel); }
   footer { padding: 14px 24px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); text-align: center; }
+  #mdDetail { position:relative; }  /* contains KaTeX's hidden MathML, which otherwise widens the page on a phone */
   @media (max-width: 860px) {
     .twocol { grid-template-columns: 1fr; }
     .controls { max-height: none; border-right: none; border-bottom: 1px solid var(--line); }
     .canvas-col { max-height: none; }
   }
+  @media (max-width: 640px) {
+    header { padding: 10px 12px 0; } .rev { display: none; } .title-block .sub { letter-spacing: 0.04em; }
+    .tabnav { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; } .tabnav button { white-space: nowrap; padding: 9px 11px; }
+    .onecol, .canvas-col { padding: 14px 10px 40px; }
+    .panel-body { overflow-x: auto; }
+    .md-grid { grid-template-columns: minmax(0,1fr); gap: 3px; } .md-grid label { margin-top: 6px; } .md-grid select.inp { max-width: 100%; }
+  }
 .md-grid{display:grid;grid-template-columns:210px minmax(0,1fr);gap:6px 12px;align-items:center;max-width:720px;font-size:12px}
 .md-grid select.inp{max-width:360px}
+table.md-sum th,table.md-sum td,table.md-cs th,table.md-cs td,table.md-dfl th,table.md-dfl td{text-align:left}
+table.md-k th,table.md-k td{text-align:left} #mdCb{width:80px;justify-self:start}
 table.md-sum tr.sel td{background:#fdf3dd}
 table.md-sum tr.mdRow:hover td{background:#f4f1ea}
 .md-st{padding:5px 0;border-bottom:1px dotted #e2ded4;font-size:12px}
@@ -206,8 +217,8 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
 <header>
   <div class="header-top">
     <div class="title-block">
-      <h1>Canopy · MIDAS MCT Generator</h1>
-      <div class="sub">Mono-slope canopy · ASCE 7-16 wind · builds a MIDAS Civil .mct model</div>
+      <h1>Steel Canopy Designer</h1>
+      <div class="sub">Mono-slope canopy · ASCE 7-16 loads · AISC 360-16 members · base plates · MIDAS Civil .mct</div>
     </div>
     <div class="rev">config <b id="cfgTag">2-COL · FIXED</b><br>units: LBF · FT</div>
   </div>
@@ -292,7 +303,7 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0">
               <button class="btn" id="purlinAddBtn" type="button">+ Add purlin</button>
               <span class="ctl-label" style="margin-left:6px">Fill evenly</span>
-              <input type="number" min="1" max="40" step="1" id="purlinFillN" value="3" style="width:52px">
+              <input type="number" min="1" max="40" step="1" id="purlinFillN" value="3" class="inp" style="width:56px">
               <button class="btn" id="purlinFillBtn" type="button">Fill</button>
               <button class="btn" id="purlinClearBtn" type="button">Clear</button>
             </div>
@@ -388,6 +399,7 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
             <div id="snowFields"></div>
             <div class="field"><label>Ground snow p<sub>g</sub></label><input type="number" step="any" class="inp" data-k="pg"><span class="unit">psf</span></div>
             <div class="field-desc">Used only to check the entered snow load against the ASCE 7-16 §7.3.4 minimum. It does not change the applied load.</div>
+            <div class="field"><label>Ground snow p<sub>g</sub> (for the §7.3.4 check)</label><input type="number" step="any" min="0" id="pgManual"><span class="unit">psf</span></div>
             <div class="note-bar" id="snowMinWarn" style="font-size:11px;display:none"></div>
           </div>
           <div id="snowCalc" style="display:none">
@@ -436,13 +448,13 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
         <div id="gField"></div>
         <div class="subhead-lbl">Wind flow condition</div>
         <div class="seg moss" id="segFlow"><button data-v="clear" class="on">Clear</button><button data-v="obstr">Obstructed</button></div>
-        <div class="hint">Net roof pressure p = qₕ · G · C_N, with C_N from ASCE 7-16 Fig. 27.3-4 (monoslope free roof), interpolated at the roof angle.</div>
+        <div class="hint">Net roof pressure p = qₕ · G · C<sub>N</sub>, with C<sub>N</sub> from ASCE 7-16 Fig. 27.3-4 (monoslope free roof): interpolated at the roof angle from 7.5° to 45°, and the 0° values for a roof flatter than 7.5° (the figure's notes).</div>
       </div></details>
       <details class="group" open><summary>Wind — columns &amp; fascia</summary><div class="group-body" id="colWindFields2">
         <div class="subhead-lbl">Fascia</div>
         <div id="fasciaDepthField"></div>
         <div style="margin:6px 0 4px"><span class="ctl-label">Fascia wind pressure</span>
-          <div class="seg moss" id="segFasciaWind" style="width:230px"><button data-v="manual" class="on">Manual psf</button><button data-v="calc">Calculate (§29.4)</button></div>
+          <div class="seg moss" id="segFasciaWind" style="width:230px"><button data-v="manual" class="on">Manual psf</button><button data-v="calc">Calculate</button></div>
         </div>
         <div id="fasciaPressField"></div>
         <div id="fasciaCfMethodRow" style="margin:4px 0 4px;display:none">
@@ -451,7 +463,7 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
             <option value="flat">Fig. 29.4-1 — flat-sided member</option>
             <option value="sign">Fig. 29.3-1 — solid sign</option>
           </select>
-          <div class="field-desc">Which ASCE 7-16 table supplies C<sub>f</sub> for the fascia. Fig. 29.4-1 treats the fascia as a flat-sided member and reads C<sub>f</sub> from the aspect ratio (length/depth) at h/D = 1, 7, 25. Fig. 29.3-1 treats it as a solid sign and reads C<sub>f</sub> from the aspect ratio B/s and clearance ratio s/h, where B = fascia length, s = fascia depth, and h = height to the top of the fascia. The sign provision generally governs for a shallow fascia high above grade.</div>
+          <div class="field-desc">Which ASCE 7-16 table supplies C<sub>f</sub> for the fascia. Fig. 29.4-1 treats the fascia as a flat-sided member and reads C<sub>f</sub> from the aspect ratio (length/depth) at h/D = 1, 7, 25. Fig. 29.3-1 treats it as a solid sign and reads C<sub>f</sub> from the aspect ratio B/s and clearance ratio s/h, where B = fascia length, s = fascia depth, and h = height to the top of the fascia. The sign provision generally governs for a shallow fascia high above grade. At θ ≤ 5° neither applies: §27.3.2 makes the fascia an inverted parapet (1.5 qₕ windward, 1.0 qₕ leeward), used automatically.</div>
         </div>
         <div class="note-bar" id="fasciaWindResult" style="font-size:11px;display:none"></div>
         <div class="subhead-lbl" style="margin-top:10px">Columns</div>
@@ -580,7 +592,7 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
     <div class="panel" id="anaPanel">
       <div class="panel-head"><h2>Structural analysis</h2><span class="tag" id="anaTag">linear elastic · in-app</span></div>
       <div class="panel-body">
-        <div class="hint" style="margin-bottom:8px">First-order linear elastic analysis of the generated MCT model, run in the browser: 3D beam elements with shear deformation (AISC shear areas), the same supports, end releases, load cases, combinations and envelope written to MIDAS. A 2D frame is solved as a plane frame. Results appear in the diagrams, reactions, report, Excel and DXF below, and update automatically when the model changes. No second-order (P-Delta) effects and no member design checks.</div>
+        <div class="hint" style="margin-bottom:8px">First-order linear elastic analysis of the generated MCT model, run in the browser: 3D beam elements with shear deformation (AISC shear areas), the same supports, end releases, load cases, combinations and envelope written to MIDAS. A 2D frame is solved as a plane frame. Results appear in the diagrams, reactions, report, Excel and DXF below, and update automatically when the model changes. This analysis has no second-order (P-Δ) effects; the Members tab runs its own second-order analysis for the member checks.</div>
         <div class="toolbar" style="margin:0;flex-wrap:wrap;gap:10px">
           <button class="btn primary" id="anaRunBtn">▶ Run in-app analysis</button>
           <span style="display:flex;align-items:center;gap:6px"><span class="ctl-label">Results shown</span>
@@ -664,7 +676,7 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
         </span>
       </div>
       <div class="panel-body"><div id="resDiagramGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px"></div></div>
-      <div class="hint" style="padding:8px 14px 12px">Moment (green) and shear (orange) are overlaid on each member, drawn from the pasted MIDAS node values (straight segments between nodes; refine the mesh for smoother curves). One diagram per load combination. The corner table gives max / min moment, shear, and axial per member (Beam, each column).</div>
+      <div class="hint" style="padding:8px 14px 12px">Moment (green) and shear (orange) are overlaid on each member, from the results at the element ends, joined by straight lines (refine the mesh for smoother curves). One diagram per load case and combination, all to one scale. The table under each diagram gives the largest and smallest moment, shear and axial force of each member (Beam, each column).</div>
     </div>
     <div class="panel" id="resReactPanel">
       <div class="panel-head">
@@ -711,7 +723,7 @@ table.md-sum tr.mdRow:hover td{background:#f4f1ea}
     <div class="panel">
       <div class="panel-head"><h2>Member design</h2><span class="tag">rectangular HSS · AISC 360-16 LRFD · second-order analysis</span></div>
       <div class="panel-body">
-        <div class="hint" style="margin-bottom:8px">Every HSS member (columns, and the rafters, eave beams and purlins when they are HSS) is checked at both ends of every analysis element, for every LRFD combination: tension (D2), compression (E3, E7), flexure about both axes (F7), shear (G4), torsion (H3), and combined forces (H1.1, H3.2). The forces come from a second-order elastic (P-Δ) analysis of the same model the in-app analysis solves (AISC 360-16 C2.1(2)); each member's 3 or more elements carry the P-δ effect. Deflections and column drift are checked under unfactored loads.</div>
+        <div class="hint" style="margin-bottom:8px">Every HSS member (columns, and the rafters, eave beams and purlins when they are HSS) is checked at both ends and the quarter points of every analysis element, and where the moment peaks between them, for every LRFD combination: tension (D2), compression (E3, E7), flexure about both axes (F7), shear (G4), torsion (H3), and combined forces (H1.1, H3.2). The forces come from a second-order elastic (P-Δ) analysis of the same model the in-app analysis solves (AISC 360-16 C2.1(2)); the elements of each member also carry the P-δ effect. Deflections and column drift are checked under unfactored loads.</div>
         <div id="mdInputs"></div>
       </div>
     </div>
@@ -957,7 +969,7 @@ if __name__ == '__main__':
         open(sys.argv[2], 'w').write(build(open(sys.argv[1]).read()))
 </script>
 
-<footer>Generates a MIDAS Civil .mct import file. Review the model in MIDAS and verify before use. No data leaves the browser.</footer>
+<footer>All calculations run in this browser. Projects stay in this browser unless you save them to the cloud. Results must be reviewed by a licensed engineer before use.</footer>
 
 <script>
 /* ===== Tab navigation ===== */
@@ -1332,7 +1344,7 @@ const SIGN_CF = [
   // s/h = 0.3
   [1.95,1.90,1.85,1.80,1.80,1.80,1.80,1.80,1.80,1.85,1.85,1.85],
   // s/h = 0.2
-  [1.95,1.90,1.85,1.80,1.80,1.80,1.80,1.80,1.85,1.90,1.90,1.90],
+  [1.95,1.90,1.85,1.80,1.80,1.80,1.80,1.80,1.85,1.90,1.90,1.95],
   // s/h <= 0.16
   [1.95,1.90,1.85,1.85,1.80,1.80,1.85,1.85,1.85,1.90,1.90,1.95]
 ];
@@ -1382,7 +1394,7 @@ function memberCfFlat(hOverD){
 // column wind pressure per ASCE 7-16 §29.4 (Fig. 29.4-1, flat-sided, normal to face)
 function calcColWind(s){
   const Kz=kzLookup(s.meanH,s.exposure);
-  const qh=0.00256*Kz*s.Kzt*s.Kd*s.Ke*s.V*s.V;
+  const qh=+s.q_h||0;                      // the velocity pressure of the roof: entered, or calculated from V
   const G=s.G;
   const D=sectProps(s.colSect).d/12;       // projected column width (ft)
   const h=Math.max(...frameColHeights(s).flat());   // tallest column height (ft) — governs h/D
@@ -1391,16 +1403,30 @@ function calcColWind(s){
   const p=qh*G*cf;                          // psf on projected area
   return {qh,Kz,Kzt:s.Kzt,Kd:s.Kd,Ke:s.Ke,V:s.V,exposure:s.exposure,meanH:s.meanH,G,D,h,hD,cf,clamped,p};
 }
+// Pressures (psf, both acting along the wind) on the windward and the leeward fascia. Calculated: §27.3.2 gives
+// both when theta <= 5 deg; steeper roofs (and an entered pressure) load the windward fascia only.
+const PARAPET_THMAX=5;
+function fasciaPressures(s, lenOverride){
+  if(s.fasciaWindMode!=='calc') return {pW:+s.p_lat||0, pL:0, r:null};
+  const r=calcFasciaWind(s, lenOverride); return {pW:r.p, pL:r.pLee||0, r};
+}
 // fascia wind pressure per ASCE 7-16 §29.4 (Fig. 29.4-1, flat-sided, normal to face);
 // aspect ratio = fascia length (tributary B) / fascia depth.
 // lenOverride: fascia length to use instead of the default. In 3D the side fascia runs
 // the full canopy length; the end (front/back) fascia passes the plan span L.
 function calcFasciaWind(s, lenOverride){
   const Kz=kzLookup(s.meanH,s.exposure);
-  const qh=0.00256*Kz*s.Kzt*s.Kd*s.Ke*s.V*s.V;
+  const qh=+s.q_h||0;                      // the velocity pressure of the roof: entered, or calculated from V
   const G=s.G;
   const depth=s.d_roof;                     // fascia depth (ft) = sign height "s"
   const len=(lenOverride!=null)?lenOverride:(is3D(s)?length3D(s):s.B_trib);   // fascia length (ft) = sign width "B"
+  const thetaDeg=Math.atan(s.slope)*180/Math.PI;
+  // ---- ASCE 7-16 §27.3.2: theta <= 5 deg with fascia panels ----
+  // The fascia is an inverted parapet: §27.3.4 with q_p = q_h, GC_pn = +1.5 windward and -1.0 leeward
+  // (no separate G). Both push the canopy along the wind, one on each edge.
+  if(thetaDeg<=PARAPET_THMAX+1e-9)
+    return {method:'parapet',qh,Kz,Kzt:s.Kzt,Kd:s.Kd,Ke:s.Ke,V:s.V,exposure:s.exposure,meanH:s.meanH,G,depth,len,
+            thetaDeg,gcW:1.5,gcL:-1.0,p:1.5*qh,pLee:1.0*qh,clamped:false};
   const method=(s.fasciaCfMethod==='sign')?'sign':'flat';
   if(method==='sign'){
     // ---- ASCE 7-16 Fig. 29.3-1: treat the fascia as a solid sign ----
@@ -1434,7 +1460,7 @@ function roofTipTopElev(s){
 // s.scrPctOpen = percent open (0..100); epsilon (solidity) = 1 - pctOpen/100.
 function calcScreenWind(s){
   const Kz=kzLookup(s.meanH,s.exposure);
-  const qh=0.00256*Kz*s.Kzt*s.Kd*s.Ke*s.V*s.V;
+  const qh=+s.q_h||0;                      // the velocity pressure of the roof: entered, or calculated from V
   const G=s.G;
   // geometry: width B = tributary (2D) or full canopy length (3D); height s = screen band; h = top elevation above grade
   const B=is3D(s)?length3D(s):s.B_trib;
@@ -1481,7 +1507,7 @@ const GEOM_FIELDS = [
 ];
 const MAT_FIELDS = [
   ['E_ksi','Elastic modulus','ksi','Young\u2019s modulus of the member material (29,000 ksi for steel). Sets axial and bending stiffness; written to the MIDAS USER material.'],
-  ['density_pcf','Density','pcf','Unit weight of the member material (490 pcf for steel). Used for member self-weight, which MIDAS adds automatically to the dead-load case.'],
+  ['density_pcf','Density','pcf','Unit weight of the member material (490 pcf for steel). Used for member self-weight, which is added to the dead load case automatically.'],
   ['poisson','Poisson','—','Poisson\u2019s ratio (0.3 for steel). Sets the shear modulus G = E / 2(1+ν) used for shear deformation.']
 ];
 const MESH_FIELDS = [
@@ -1489,7 +1515,7 @@ const MESH_FIELDS = [
   ['mesh_minN','Min elements / member','elem','Minimum number of finite elements per physical member (each overhang, each beam bay, each column). Short members that already fall under the max length are still subdivided to at least this many elements, for smoother force diagrams. Whole number.']
 ];
 const DEAD_FIELDS = [
-  ['DL','Dead load','psf','Superimposed dead load on the roof (roofing, purlins, MEP, etc.) as a surface pressure. Member self-weight is added separately by MIDAS, so do not include it here. Applied as a vertical line load = DL × tributary width.']
+  ['DL','Dead load','psf','Superimposed dead load on the roof as a surface pressure on the plan area: roofing, lights, services, and any purlins or members that are not in this model. The self-weight of every modelled member (columns, rafters, and in 3D the eave beams and purlins) is added separately, so do not include it here.']
 ];
 const SNOW_FIELDS = [
   ['SL','Snow load','psf','Design roof snow load as a surface pressure, applied vertically as SL × tributary width. Enter directly, or switch to Calculate to derive it from ASCE 7-16 Chapter 7.']
@@ -1516,7 +1542,7 @@ const FASCIA_DEPTH_FIELDS = [
   ['d_roof','Fascia depth','ft','Vertical depth of the fascia/edge band at the roof tip that catches wind. Multiplied by the fascia pressure and tributary width to get the horizontal point load at the beam end.']
 ];
 const FASCIA_PRESS_FIELDS = [
-  ['p_lat','Fascia wind press.','psf','Design wind pressure on the fascia face. In Calculate mode it is derived from qₕ·G·C_f with C_f from ASCE 7-16 Fig. 29.4-1 (flat-sided, normal to face) by the fascia aspect ratio (length/depth).']
+  ['p_lat','Fascia wind press.','psf','Design wind pressure on the fascia face. In Calculate mode: θ ≤ 5°, an inverted parapet (§27.3.2: 1.5 qₕ windward, 1.0 qₕ leeward); steeper, qₕ·G·C_f with C_f from the source selected below. An entered pressure acts on the windward fascia only.']
 ];
 const COLPRESS_FIELDS = [
   ['p_col','Column wind press.','psf','Design wind pressure on the projected column face, applied as a horizontal line load = pressure × column width over the height. In Calculate mode it is derived from qₕ·G·C_f with C_f from ASCE 7-16 Fig. 29.4-1 (flat-sided, normal to face) by the column aspect ratio h/D.']
@@ -1677,6 +1703,8 @@ function applySnowCalc(){
   // ---- manual mode: do not overwrite the entered value, but still check it
   // against the §7.3.4 minimum and say so. Silently accepting a value below the
   // code minimum would be the tool failing to flag its own range of applicability.
+  { const pm=document.getElementById('pgManual'); if(pm){ if(document.activeElement!==pm) pm.value=state.pg;
+      if(!pm._b){ pm._b=true; pm.addEventListener('input',()=>{ state.pg=+pm.value||0; const o=document.querySelector('#snowCalcFields input[data-k=pg]'); if(o) o.value=state.pg; applySnowCalc(); recompute(); }); } } }
   if(state.snowMode!=='calc'){
     if(res){ res.innerHTML=''; }
     if(warn){
@@ -1746,7 +1774,9 @@ function applyFasciaWindCalc(){
   state.p_lat=+r.p.toFixed(2);
   const pf=document.querySelector('#fasciaPressField input[data-k=p_lat]'); if(pf)pf.value=state.p_lat;
   if(el){ el.style.display='block';
-    const detail = (r.method==='sign')
+    const detail = (r.method==='parapet')
+      ? `computed (§27.3.2: θ = ${f(r.thetaDeg,1)}° ≤ 5°, the fascia is an inverted parapet, §27.3.4): windward 1.5q<sub>h</sub>; the leeward fascia also gets 1.0q<sub>h</sub> = <b>${f(r.pLee,1)} psf</b>. The C<sub>f</sub> source above applies only above 5°`
+      : (r.method==='sign')
       ? `computed (§29.3, Fig. 29.3-1 solid sign): B/s=${f(r.bs,2)}, s/h=${f(r.sh,3)} → C<sub>f</sub>=${f(r.cf,2)}`
       : `computed (§29.4, Fig. 29.4-1 flat-sided): length/depth=${f(r.hD,1)} → C<sub>f</sub>=${f(r.cf,2)}`;
     const warn = r.clamped
@@ -1955,8 +1985,9 @@ function ru(){ const u=state.resUnits||{}; return {F:RU_F[u.F]||RU_F.lbf, M:RU_M
 function uForceVal(lbf){ return lbf*ru().F.k; }
 function uMomVal(ftlbf){ return ftlbf*ru().M.k; }
 function uDispVal(ft){ return ft*ru().D.k; }
-function uForce(lbf){ return f(uForceVal(lbf), ru().F.d); }
-function uMom(ftlbf){ return f(uMomVal(ftlbf), ru().M.d); }
+function sep3(t){ const [a,b]=String(t).split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b!=null?'.'+b:''); }   // 109115 -> 109,115
+function uForce(lbf){ return sep3(f(uForceVal(lbf), ru().F.d)); }
+function uMom(ftlbf){ return sep3(f(uMomVal(ftlbf), ru().M.d)); }
 function uDisp(ft){ return f(uDispVal(ft), ru().D.d); }
 function uForceLbl(){ return ru().F.l; }
 function uMomLbl(){ return ru().M.l; }
@@ -2004,8 +2035,12 @@ const CN_TABLE = {
 };
 const CN_ANGLES = Object.keys(CN_TABLE).map(Number).sort((a,b)=>a-b);
 
+// Fig. 27.3-4 notes: linear interpolation is permitted between 7.5 and 45 deg; for theta < 7.5 deg the
+// coefficients of theta = 0 are used. CN_THMIN is that limit; cnTheta(theta) is the angle the table is read at.
+const CN_THMIN=7.5;
+const cnTheta=th=>(th<CN_THMIN-1e-9)?0:Math.min(45,th);
 function cnLookup(thetaDeg, kase, gamma, flow){
-  let th=Math.max(CN_ANGLES[0],Math.min(CN_ANGLES[CN_ANGLES.length-1],thetaDeg));
+  let th=cnTheta(thetaDeg);
   let a0=CN_ANGLES[0],a1=CN_ANGLES[0];
   for(let i=0;i<CN_ANGLES.length-1;i++){ if(th>=CN_ANGLES[i] && th<=CN_ANGLES[i+1]){a0=CN_ANGLES[i];a1=CN_ANGLES[i+1];break;} if(th>=CN_ANGLES[CN_ANGLES.length-1]){a0=a1=CN_ANGLES[CN_ANGLES.length-1];} }
   const v0=CN_TABLE[a0][kase][gamma][flow], v1=CN_TABLE[a1][kase][gamma][flow];
@@ -2018,9 +2053,10 @@ function cnLookup(thetaDeg, kase, gamma, flow){
 // x<L/2 or upper x>=L/2) is windward.
 // ASCE 7-16 Fig 27.3-4 monoslope free-roof convention (angle gamma about the low eave):
 //   gamma=0   -> wind directed toward the LOW side (enters at the high/right eave).
-//                Windward half = UPPER (x>=L/2). At shallow angles C_N is negative (uplift).
+//                Windward half = UPPER (x>=L/2). From 7.5 deg up C_N is mostly uplift.
 //   gamma=180 -> wind directed toward the HIGH side, i.e. UP the slope (enters at the
-//                low/left eave). Windward half = LOWER (x<L/2). C_N positive (downward).
+//                low/left eave). Windward half = LOWER (x<L/2). From 7.5 deg up mostly downward.
+//   Below 7.5 deg the 0 deg row applies to both: Case A acts downward, Case B upward.
 function windCases(s){
   const thetaDeg=Math.atan(s.slope)*180/Math.PI;
   const qhG=s.q_h*s.G;
@@ -2036,6 +2072,10 @@ function windCases(s){
   });
   return cases;
 }
+
+// what a cross-wind case does to the roof, in words, from its own pressures (never assumed from gamma)
+function windNetWord(wc){ const a=wc.pLower, b=wc.pUpper; if(a>=0&&b>=0) return 'downward pressure'; if(a<=0&&b<=0) return 'uplift'; return 'uplift on one half, downward on the other'; }
+function windToWord(wc){ return wc.gamma===180?'toward the high side (up-slope)':'toward the low side'; }
 
 // ASCE 7-16 Fig. 27.3-7 — MWFRS net pressure coefficient C_N for open buildings with
 // free roofs, θ ≤ 45°, γ = 90° and 270° (wind blowing along the length, parallel to
@@ -2121,7 +2161,7 @@ function _computeModel(s){
   const F_wRn=(Math.abs(Wupper)*s.B_trib*((L/2)/cos))/1000;
   const sgnL=Math.sign(Wlower)||1,sgnU=Math.sign(Wupper)||1;
   const P1y=-F_wLn*cos*sgnL,P1x=F_wLn*sin*sgnL,P2y=-F_wRn*cos*sgnU,P2x=F_wRn*sin*sgnU;
-  const F_fascia=(s.d_roof*s.p_lat*s.B_trib)/1000;
+  const F_fascia=(s.d_roof*s.p_lat*s.B_trib)/1000, F_fasciaLee=(s.d_roof*fasciaPressures(s).pL*s.B_trib)/1000;
   const colDepthFt=sectProps(s.colSect).d/12;
   const F_colwind=(colDepthFt*colH[0]*s.p_col)/1000, z_colcent=colH[0]/2;
 
@@ -2137,7 +2177,7 @@ function _computeModel(s){
 
   const geom={theta,cos,sin,L,xCol,yCol,yStart,yEnd,yAt,colX,C1x,C1y,C2x,C2y,C3x,C3y,El_base:s.El_base,H_col:s.H_col,colBase,colH,colBaseF,colHF};
   const lcases=longWindCases(s);   // [] in 2D
-  const loads={F_dead,F_snow,F_wLn,F_wRn,P1x,P1y,P2x,P2y,F_fascia,F_colwind,z_colcent,Wlower,Wupper,wcases,lcases,
+  const loads={F_dead,F_snow,F_wLn,F_wRn,P1x,P1y,P2x,P2y,F_fascia,F_fasciaLee,F_colwind,z_colcent,Wlower,Wupper,wcases,lcases,
                screenH:scrH,F_screen,z_screen_cent,scr_bot:scrBot,scr_top:scrTop};
   const res={mode:nCols(s)===1?'single':(s.baseFixity==='fixed'?'fixed':'pinned'), nCol:nCols(s)};
   return {geom,loads,res};
@@ -2380,7 +2420,8 @@ function _buildMCT2D(s){
   const wDL = -(s.DL*B);
   const wSL = -(s.SL*B);
   const wColWind = s.p_col*(sectProps(s.colSect).d/12);   // column wind line load (lbf/ft), projected depth
-  const fasciaF  = s.d_roof*s.p_lat*B;     // fascia point load (lbf)
+  const fasciaF  = s.d_roof*s.p_lat*B;     // windward fascia point load (lbf)
+  const fasciaFL = s.d_roof*fasciaPressures(s).pL*B;   // leeward fascia (§27.3.2, theta <= 5 deg)
   // windscreen: uniform lateral line load over screen height, on LEFT column line.
   // applied to left-column elements whose midpoint z is within [scr_bot, scr_top].
   const m2=computeModel(s); const scrBot=m2.loads.scr_bot, scrTop=m2.loads.scr_top, scrH=m2.loads.screenH;
@@ -2450,10 +2491,12 @@ function _buildMCT2D(s){
     lines.push(`*USE-STLD, ${wc.name}`);
     lines.push('');
     // CONLOAD only if the fascia point load is non-negligible (MIDAS rejects 0)
-    if(Math.abs(fasciaVal) >= 5e-4){
+    const leeNode = toHigh ? mesh.keyNodes.Rtip : mesh.keyNodes.Ltip;
+    if(Math.abs(fasciaVal) >= 5e-4 || fasciaFL >= 5e-4){
       lines.push('*CONLOAD    ; Nodal Loads');
       lines.push('; NODE_LIST, FX, FY, FZ, MX, MY, MZ, GROUP');
-      lines.push(`   ${fasciaNode}, ${num(fasciaVal,3)}, 0, 0, 0, 0, 0, ,`);
+      if(Math.abs(fasciaVal) >= 5e-4) lines.push(`   ${fasciaNode}, ${num(fasciaVal,3)}, 0, 0, 0, 0, 0, ,`);
+      if(fasciaFL >= 5e-4) lines.push(`   ${leeNode}, ${num(dragSign*fasciaFL,3)}, 0, 0, 0, 0, 0, ,`);
       lines.push('');
     }
     // build beam-load rows first; only emit the header if any survive the zero-skip
@@ -2836,7 +2879,8 @@ function buildMCT3D(s){
       drag:cols.filter(e=>!scrSet.has(e.id)).map(e=>e.id)};
   });
   const wColWind=s.p_col*(sectProps(s.colSect).d/12);       // lbf/ft, same projected width both directions
-  const pEnd=(s.fasciaWindMode==='calc') ? calcFasciaWind(s, L).p : s.p_lat;   // end (front/back) fascia, psf
+  const endF=fasciaPressures(s, L), pEnd=endF.pW, pEndL=endF.pL;   // end (front/back) fascia, psf: windward, leeward
+  const pLee=fasciaPressures(s).pL;                                  // side fascia, leeward edge, psf
   const emit=(name,conRows,beamRows,extra)=>{
     lines.push(`*USE-STLD, ${name}`);
     lines.push('');
@@ -2875,6 +2919,8 @@ function buildMCT3D(s){
         const nd=toHigh?fe.fr.keyNodes.Ltip:fe.fr.keyNodes.Rtip;
         con.push(`   ${nd}, ${num(fv,3)}, 0, 0, 0, 0, 0, ,`);
       }
+      const fl=dragSign*s.d_roof*pLee*fe.B;
+      if(Math.abs(fl)>=5e-4) con.push(`   ${toHigh?fe.fr.keyNodes.Rtip:fe.fr.keyNodes.Ltip}, ${num(fl,3)}, 0, 0, 0, 0, 0, ,`);
       beamLoadBlock(rows, fe.lower, 'LZ', -wc.pLower*fe.B);
       beamLoadBlock(rows, fe.upper, 'LZ', -wc.pUpper*fe.B);
       beamLoadBlock(rows, fe.drag, 'GX', dragSign*wColWind);
@@ -2895,8 +2941,9 @@ function buildMCT3D(s){
       beamLoadBlock(rows, fe.cols, 'GY', lc.ySign*wColWind);
     });
     mesh.longLines.forEach((ln,i)=>{
-      const fy=lc.ySign*s.d_roof*pEnd*lineTrib[i];
+      const fy=lc.ySign*s.d_roof*pEnd*lineTrib[i], fyL=lc.ySign*s.d_roof*pEndL*lineTrib[i];
       if(Math.abs(fy)>=5e-4) con.push(`   ${lc.gamma===90?ln.front:ln.back}, 0, ${num(fy,3)}, 0, 0, 0, 0, ,`);
+      if(Math.abs(fyL)>=5e-4) con.push(`   ${lc.gamma===90?ln.back:ln.front}, 0, ${num(fyL,3)}, 0, 0, 0, 0, ,`);
     });
     emit(lc.name,con,rows);
   });
@@ -2932,6 +2979,8 @@ function buildMCT3D(s){
       // fascia along the windward eave beam, as a line load along the full length
       const eave=mesh.longLines[toHigh?0:mesh.longLines.length-1];
       beamLoadBlock(rows, lineEls[eave.li].map(e=>e.id), 'GX', dragSign*s.d_roof*s.p_lat);
+      const lee=mesh.longLines[toHigh?mesh.longLines.length-1:0];
+      beamLoadBlock(rows, lineEls[lee.li].map(e=>e.id), 'GX', dragSign*s.d_roof*pLee);
       F.forEach(fe=>{
         beamLoadBlock(rows, fe.drag, 'GX', dragSign*wColWind);
         if(fe.screen.length) beamLoadBlock(rows, fe.screen, 'GX', dragSign*s.p_screen*fe.B);
@@ -2950,8 +2999,9 @@ function buildMCT3D(s){
       });
       F.forEach(fe=>beamLoadBlock(rows, fe.cols, 'GY', lc.ySign*wColWind));
       mesh.longLines.forEach((ln,i)=>{
-        const fy=lc.ySign*s.d_roof*pEnd*lx[i];
+        const fy=lc.ySign*s.d_roof*pEnd*lx[i], fyL=lc.ySign*s.d_roof*pEndL*lx[i];
         if(Math.abs(fy)>=5e-4) con.push(`   ${lc.gamma===90?ln.front:ln.back}, 0, ${num(fy,3)}, 0, 0, 0, 0, ,`);
+        if(Math.abs(fyL)>=5e-4) con.push(`   ${lc.gamma===90?ln.back:ln.front}, 0, ${num(fyL,3)}, 0, 0, 0, 0, ,`);
       });
       emit(lc.name,con,rows);
     });
@@ -2970,7 +3020,7 @@ function buildMCT3D(s){
   for(let i=0;i<cbsTerms.length;i+=4) lines.push('        '+cbsTerms.slice(i,i+4).join(', '));
   lines.push('');
   lines.push('*ENDDATA');
-  return {text:lines.join('\n'), mesh, wcases:allW, pEnd, lineTrib:mesh.longLines.map(l=>l.trib)};
+  return {text:lines.join('\n'), mesh, wcases:allW, pEnd, pEndL, pLee, lineTrib:mesh.longLines.map(l=>l.trib)};
 }
 
 // ASCE 7-16 §2.3.1 LRFD strength combinations for this canopy (L, Lr = 0).
@@ -3093,7 +3143,7 @@ function envelopeLoads(){
 function midasGoverning(fj){
   const full=buildMCT(state).mesh;
   const nC=full.is3D?(fj==null?full.frames.length*nCols(state):nCols(state)):full.keyNodes.cols.length;
-  const gov=Array.from({length:nC},()=>({N:{v:0,load:'—'},V:{v:0,load:'—'},M:{v:0,load:'—'},VL:{v:0,load:'—'},ML:{v:0,load:'—'}}));
+  const gov=Array.from({length:nC},()=>({N:{v:0,load:'—'},V:{v:0,load:'—'},M:{v:0,load:'—'},VL:{v:0,load:'—'},ML:{v:0,load:'—'},C:{v:0,load:'—'},U:{v:0,load:'—'}}));   // C: largest compression, U: largest net uplift (0 = none)
   // ONLY the envelope combination(s). If the paste has no envelope row, fall back
   // to all loads so the panel still shows something, but flag it via gov.noEnvelope.
   let loads=envelopeLoads();
@@ -3106,6 +3156,8 @@ function midasGoverning(fj){
       if(!c.reaction)return;
       const R=c.reaction;
       if(Math.abs(R.N)>Math.abs(gov[ci].N.v)) gov[ci].N={v:R.N,load:ld};
+      if(R.N>gov[ci].C.v) gov[ci].C={v:R.N,load:ld};
+      if(R.N<gov[ci].U.v) gov[ci].U={v:R.N,load:ld};
       if(Math.abs(R.V)>Math.abs(gov[ci].V.v)) gov[ci].V={v:R.V,load:ld};
       if(Math.abs(R.M)>Math.abs(gov[ci].M.v)) gov[ci].M={v:R.M,load:ld};
       if(R.VL!=null && Math.abs(R.VL)>Math.abs(gov[ci].VL.v)) gov[ci].VL={v:R.VL,load:ld};
@@ -3117,9 +3169,10 @@ function midasGoverning(fj){
   if(!noEnvelope){
     const others=[...new Set(RESULT_ROWS.map(r=>r.load).filter(l=>l&&!/envelope/i.test(l)))], cache={};
     const cfOf=ld=>cache[ld]||(cache[ld]=midasColumnForces(ld, fj));
-    gov.forEach((g,ci)=>['N','V','M','VL','ML'].forEach(k=>{
+    gov.forEach((g,ci)=>['N','V','M','VL','ML','C','U'].forEach(k=>{
       if(!/envelope/i.test(g[k].load)) return;
-      const hit=others.find(ld=>{ const c=cfOf(ld)[ci]; return c&&c.reaction&&c.reaction[k]!=null&&Math.abs(c.reaction[k]-g[k].v)<=1e-6*Math.max(1,Math.abs(g[k].v)); });
+      const q=(k==='C'||k==='U')?'N':k;
+      const hit=others.find(ld=>{ const c=cfOf(ld)[ci]; return c&&c.reaction&&c.reaction[q]!=null&&Math.abs(c.reaction[q]-g[k].v)<=1e-6*Math.max(1,Math.abs(g[k].v)); });
       if(hit) g[k].load=hit; }));
   }
   gov.noEnvelope=noEnvelope;
@@ -3390,7 +3443,7 @@ function xlMakeSheet(wb, meta){
 
 async function buildCalcWorkbook(s, A, meta, H){
   const wb=new window.ExcelJS.Workbook();
-  wb.creator=meta.by||'Canopy MCT Generator';
+  wb.creator=meta.by||'Steel Canopy Designer';
   const ws=xlMakeSheet(wb,meta);
   let r=1;
   const breakCands=[];
@@ -3553,7 +3606,7 @@ async function buildCalcWorkbook(s, A, meta, H){
   // stepped bases: columns differ in length, so self weight uses their actual total length
   const stepped=g.colBase.some(z=>Math.abs(z-s.El_base)>1e-9);
   const Lcols=g.colH.reduce((a,b)=>a+b,0);
-  const Wsw=s.density_pcf*(AbFt*Lbeam+(stepped?Lcols:nC*s.H_col)*AcFt);
+  const Wsw=s.density_pcf*(AbFt*Lbeam+Lcols*AcFt);   // every column at its own length
   const zColL=s.El_base+s.H_col, zTipL=zColL-s.slope*s.L_OH,
         zColN=zColL+s.slope*bayTot, zTipR=zTipL+s.slope*Lp, Htall=s.H_col+s.slope*bayTot;
   const FT='0.000\\ "ft"', PSF='0.00\\ "psf"', PLF='0.0\\ "lbf/ft"', LBF='0\\ "lbf"',
@@ -3561,17 +3614,18 @@ async function buildCalcWorkbook(s, A, meta, H){
 
   // ---------- sheet ----------
   title('Mono-slope Canopy \u2014 Structural Design',
-        'MIDAS CIVIL MCT MODEL GENERATION PER ASCE 7-16');
+        'LOADS PER ASCE 7-16, MEMBERS PER AISC 360-16, MIDAS CIVIL MCT MODEL');
   frontMatter(meta.refs, meta.notes);
 
   const gov=H.governing?H.governing():null;
   if(gov&&gov.length){
     sect('Design Summary \u2014 Governing Base Reactions');
-    const rows=[['Column',`Max |N| (${uForceLbl()})`,`Max |V| (${uForceLbl()})`,`Max |M| (${uMomLbl()})`,'Driving case']];
-    gov.forEach((c,i)=>rows.push([c.label||('Col '+(i+1)),xlRF(c.N.v),xlRF(c.V.v),xlRM(c.M.v),c.N.load]));
+    const lng3=is3D(s);
+    const rows=[['Column',`N, compression (${uForceLbl()})`,`N, net uplift (${uForceLbl()})`,`Max |V| (${uForceLbl()})`,`Max |M| (${uMomLbl()})`].concat(lng3?[`Max |V long| (${uForceLbl()})`,`Max |M long| (${uMomLbl()})`]:[])];
+    gov.forEach((c,i)=>rows.push([c.label||('Col '+(i+1)),xlRF(c.C.v),c.U.v<0?xlRF(c.U.v):'none',xlRF(c.V.v),xlRM(c.M.v)].concat(lng3?[xlRF(c.VL.v),xlRM(c.ML.v)]:[])));
     tbl(rows,{numFmt:xlRFmt(),bold:true,leftFirst:true});
     note((RES_SRC==='app'?'Reactions are from the in-app linear elastic analysis and are not recomputed by this workbook. ':'Reactions are imported from the MIDAS analysis and are not recomputed by this workbook. ')
-        +'Maxima are taken independently and need not act concurrently.');
+        +'Maxima are taken independently over the strength combinations and need not act concurrently. Net uplift is the largest upward pull on the foundation (negative).');
     r++;
   }
 
@@ -3598,8 +3652,8 @@ async function buildCalcWorkbook(s, A, meta, H){
     row('Base datum elevation','El_base',s.El_base,FT,'in');
     g.colBase.forEach((z,i)=>row(`Column ${i+1} base elevation`,`z_base,${i+1}`,z,FT,'in'));
     g.colH.forEach((h,i)=>row(`Column ${i+1} length, base to beam`,`H_${i+1}`,h,FT,'out'));
-    row('Total column length','\u03a3H_i',Lcols,FT,'out',null,{name:'L_cols'});
   }
+  row('Total column length, one frame','\u03a3H_i',Lcols,FT,'out',null,{name:'L_cols'});
   brk();
 
   if(is3D(s)){
@@ -3643,7 +3697,7 @@ async function buildCalcWorkbook(s, A, meta, H){
     row('Thermal factor','C_t',s.Ct,'0.00','in','Table 7.3-2',{name:'Ct_snow'});
     row('Importance factor','I_s',sn.Is,'0.00','in','Table 1.5-2',{name:'Is_snow'});
     row('Flat-roof snow','p_f',sn.pf,PSF,'out','Eq. 7.3-1',{name:'pf_snow',formula:'0.7*Ce_snow*Ct_snow*Is_snow*pg_psf'});
-    row('Slope factor','C_s',sn.Cs,'0.000','out','Fig. 7.4-1',{name:'Cs_snow',formula:'IF(theta_deg<=30,1,IF(theta_deg>=70,0,(70-theta_deg)/40))'});
+    row('Slope factor','C_s',sn.Cs,'0.000','out','Fig. 7.4-1',{name:'Cs_snow',formula:'IF(theta_deg<=IF(Ct_snow>=1.2,45,IF(Ct_snow>=1.1,37.5,30)),1,IF(theta_deg>=70,0,(70-theta_deg)/(70-IF(Ct_snow>=1.2,45,IF(Ct_snow>=1.1,37.5,30)))))'});
     row('Sloped-roof snow','p_s',sn.ps,PSF,'out','Eq. 7.4-1',{name:'ps_snow',formula:'Cs_snow*pf_snow'});
     row('Minimum roof snow','p_m',sn.pm,PSF,'out','\u00a77.3.4',{name:'pm_snow',formula:'IF(pg_psf<=20,Is_snow*pg_psf,20*Is_snow)'});
     row('Governing balanced snow','S',sn.sGov,PSF,'out',null,{bold:true,name:'SL_psf',formula:'IF(AND(theta_deg<15,pm_snow>ps_snow),pm_snow,ps_snow)'});
@@ -3653,10 +3707,15 @@ async function buildCalcWorkbook(s, A, meta, H){
   }
   row('Snow line load','w_S',wS,PLF,'out',null,{name:'w_S',formula:'SL_psf*B_trib'});
   sub('Member self weight');
-  row('Self weight, added by MIDAS','W_sw',Wsw,LBF,'out',null,{name:'W_sw',formula:stepped?'gamma_st*(A_beam_in2/144*L_beam+A_col_in2/144*L_cols)':'gamma_st*(A_beam_in2/144*L_beam+n_col*A_col_in2/144*H_col)'});
+  row('Self weight of one frame (beam and columns), added to DL','W_sw',Wsw,LBF,'out',null,{name:'W_sw',formula:'gamma_st*(A_beam_in2/144*L_beam+A_col_in2/144*L_cols)'});
   brk();
 
   sect('Wind \u2014 Velocity Pressure','ASCE 7-16 \u00a726.10');
+  if(s.windMode!=='calc'){
+    row('Velocity pressure (entered)','q_h',s.q_h,PSF,'in',null,{bold:true,name:'q_h'});
+    row('Gust-effect factor','G',s.G,'0.00','in','\u00a726.11',{name:'G_gust'});
+    note('q_h was entered directly; it is used for the roof, fascia, column and windscreen pressures.');
+  } else {
   row('Basic wind speed','V',s.V,'0\\ "mph"','in','Fig. 26.5-1B',{name:'V_wind'});
   row('Mean roof height','h',s.meanH,'0.00\\ "ft"','in');
   row('Exposure category','\u2014',s.exposure,'@','in','\u00a726.7');
@@ -3673,6 +3732,7 @@ async function buildCalcWorkbook(s, A, meta, H){
   const qh=0.00256*Kz*s.Kzt*s.Kd*s.Ke*s.V*s.V;
   row('Exposure coefficient','K_z',Kz,'0.0000','out','Table 26.10-1',{name:'Kz'});
   row('Velocity pressure','q_h',qh,PSF,'out','Eq. 26.10-1',{bold:true,name:'q_h',formula:'0.00256*Kz*Kzt*Kd*Ke*V_wind^2'});
+  }
   brk();
 
   sect('Wind \u2014 Roof Net Pressure Coefficients','ASCE 7-16 \u00a727.3');
@@ -3686,7 +3746,7 @@ async function buildCalcWorkbook(s, A, meta, H){
     ['\u03b8 (deg)','Case A  C_NW','Case A  C_NL','Case B  C_NW','Case B  C_NL'], cnRows(0),'Fig. 27.3-4');
   refTable('Figure 27.3-4 \u2014 monoslope free roof, \u03b3 = 180\u00b0',
     ['\u03b8 (deg)','Case A  C_NW','Case A  C_NL','Case B  C_NW','Case B  C_NL'], cnRows(180),'Fig. 27.3-4');
-  note('C_N is interpolated linearly on the roof angle between the bracketing tabulated rows.');
+  note(thDeg<CN_THMIN?`The roof is flatter than 7.5\u00b0 (${f(thDeg,2)}\u00b0): the \u03b8 = 0\u00b0 row is used, without interpolation (notes of Fig. 27.3-4).`:'C_N is interpolated linearly on the roof angle between the bracketing tabulated rows (permitted from 7.5\u00b0 to 45\u00b0).');
   const wc0=(ld.wcases||[])[0];
   sub('Net pressures by case');
   const pr=[['Case','C_NW','C_NL','p_W (psf)','p_L (psf)','Windward half']];
@@ -3699,9 +3759,15 @@ async function buildCalcWorkbook(s, A, meta, H){
   row('Fascia depth','d_f',s.d_roof,'0.00\\ "ft"','in',null,{name:'d_fascia'});
   refTable('Figure 29.4-1 \u2014 force coefficient C_f, flat-sided member',
     ['h/D','C_f'],[[1,1.30],[7,1.40],[25,2.00]],'Fig. 29.4-1');
-  row('Fascia pressure','p_lat',s.p_lat,PSF,'in',null,{name:'p_lat'});
+  const xlF=fasciaPressures(s);
+  row(xlF.pL>1e-6?'Windward fascia pressure, 1.5 q_h':'Fascia pressure','p_lat',s.p_lat,PSF,'in',xlF.pL>1e-6?'\u00a727.3.2, 27.3.4':null,{name:'p_lat'});
   const Ffas=s.d_roof*s.p_lat*s.B_trib;
   row('Fascia point load at roof tip','F_fascia',Ffas,LBF,'out',null,{bold:true,name:'F_fascia',formula:'d_fascia*p_lat*B_trib'});
+  if(xlF.pL>1e-6){
+    row('Leeward fascia pressure, 1.0 q_h','p_lat,lee',xlF.pL,PSF,'out','\u00a727.3.2, 27.3.4',{name:'p_lee'});
+    row('Leeward fascia point load at the other tip','F_fascia,lee',s.d_roof*xlF.pL*s.B_trib,LBF,'out',null,{bold:true,formula:'d_fascia*p_lee*B_trib'});
+    note('Roof angle 5\u00b0 or less with fascia panels: the fascia is an inverted parapet with q_p = q_h, GC_pn = +1.5 windward and -1.0 leeward (ASCE 7-16 \u00a727.3.2 and \u00a727.3.4).');
+  }
   sub('Column drag');
   row('Column pressure','p_col',s.p_col,PSF,'in','Fig. 29.4-1',{name:'p_col'});
   const wCol=s.p_col*dCol/12;
@@ -3729,9 +3795,10 @@ async function buildCalcWorkbook(s, A, meta, H){
       sub(lc.name+(lc.gamma===90?' (enters at front edge)':' (enters at back edge)'));
       lc.frames.forEach((fr,j)=>row(`Frame ${j+1}: C_N = ${f(fr.cn,3)}, roof pressure`,`p_${j+1}`,fr.p,PSF,'out'));
     });
-    const pE=(s.fasciaWindMode==='calc')?calcFasciaWind(s,g.L).p:s.p_lat;
+    const pEn=fasciaPressures(s,g.L), pE=pEn.pW;
     row('End fascia pressure','p_lat,end',pE,PSF,'out');
     row('End fascia force (windward edge)','F_end',s.d_roof*pE*g.L,LBF,'out');
+    if(pEn.pL>1e-6) row('End fascia force (leeward edge)','F_end,lee',s.d_roof*pEn.pL*g.L,LBF,'out');
     brk();
   }
   sect('Load Combinations','ASCE 7-16 \u00a72.3.1');
@@ -3752,9 +3819,10 @@ async function buildCalcWorkbook(s, A, meta, H){
     let rows;
     if(cr.colNames.length>3){
       // many supports (3D): one row per load case and support keeps the table narrow
-      rows=[['Load case','Support',`N (${uForceLbl()})`,`V (${uForceLbl()})`,`M (${uMomLbl()})`]];
+      const l3=is3D(s);
+      rows=[['Load case','Support',`N (${uForceLbl()})`,`V (${uForceLbl()})`,`M (${uMomLbl()})`].concat(l3?[`V long (${uForceLbl()})`,`M long (${uMomLbl()})`]:[])];
       caseList.forEach(lc=>{ if(!cr.byCase[lc]) return;
-        cr.colNames.forEach((cn,ci)=>{ const v=cr.byCase[lc][ci]||[0,0,0]; rows.push([lc,cn,xlRF(v[0]),xlRF(v[1]),xlRM(v[2])]); }); });
+        cr.colNames.forEach((cn,ci)=>{ const v=cr.byCase[lc][ci]||[0,0,0]; rows.push([lc,cn,xlRF(v[0]),xlRF(v[1]),xlRM(v[2])].concat(l3?[xlRF(v[3]),xlRM(v[4])]:[])); }); });
     } else {
       const hdr=['Load case'];
       cr.colNames.forEach(cn=>hdr.push(`${cn} N (${uForceLbl()})`,`${cn} V (${uForceLbl()})`,`${cn} M (${uMomLbl()})`));
@@ -3768,6 +3836,23 @@ async function buildCalcWorkbook(s, A, meta, H){
     }
     tbl(rows,{numFmt:xlRFmt(),leftFirst:true});
     note(RES_SRC==='app'?'Values come from the in-app linear elastic analysis and are not recomputed here.':'Values come directly from the MIDAS analysis and are not recomputed here.');
+  }
+
+  const MDR=H.members?H.members():null;
+  if(MDR&&!MDR.error&&MDR.groups.some(x=>x.hss&&x.worst)){
+    brk();
+    sect('Member Design','AISC 360-16 LRFD');
+    note(`Rectangular HSS members, ${MDR.grade.name}, ${MDR.method==='dam'?'Direct Analysis Method (Chapter C)':'Effective Length Method (Appendix 7)'}, second-order analysis of the in-app model over ${MDR.nRuns} runs; largest second-order / first-order sway ratio ${f(MDR.worstRatio,3)}. Ratios are not recomputed by this workbook; the worked checks are in the report.`);
+    if(MDR.errs.length) note(`NOT CHECKED: the second-order analysis failed for ${MDR.errs.length} run(s): the structure buckles under those combinations.`);
+    const m1=[['Member','Section','Ratio','Status','Governing check','Combination']];
+    MDR.groups.filter(x=>x.hss&&x.worst).forEach(x=>m1.push([x.label,x.secName,+x.worst.r.gov.toFixed(3),x.worst.r.gov<=1?'OK':'NG',MD_CHECK[x.worst.r.govKey](x.worst.r),x.worst.run]));
+    tbl(m1,{numFmt:'0.000',leftFirst:true});
+    const oth=MDR.groups.filter(x=>!x.hss); if(oth.length) note(`Not checked for strength (W-shapes): ${[...new Set(oth.map(x=>x.secName))].join(', ')}, ${oth.length} member(s).`);
+    sub('Deflection and drift (unfactored, first-order)');
+    const m2=[['Member','Section','Span / height','Load',`Value (${uDispLbl()})`,`Limit (${uDispLbl()})`,'Ratio']];
+    mdDeflWorst(MDR).forEach(x=>m2.push([x.g,x.sec,x.span,x.load,+uDispVal(Math.abs(x.d)).toFixed(3),+uDispVal(x.lim).toFixed(3),+x.ratio.toFixed(3)]));
+    MDR.drift.forEach(x=>m2.push([x.g,x.sec,`H = ${f(x.H,2)} ft`,`${MDR.o.defl.wFac} ${x.w}`,+uDispVal(x.d).toFixed(3),+uDispVal(x.lim).toFixed(3),+x.ratio.toFixed(3)]));
+    tbl(m2,{numFmt:'0.000',leftFirst:true});
   }
 
   const AG=H.anchorage?H.anchorage():null;
@@ -3859,7 +3944,7 @@ async function buildCalcWorkbook(s, A, meta, H){
     t.alignment={horizontal:'center'}; t.border=BOX;
     ms.getRow(1).height=20; mr=3;
     const nt=ms.getCell('A'+mr);
-    nt.value='Generated by the Canopy MCT Generator. This is the exact text imported into MIDAS Civil; '
+    nt.value='Generated by the Steel Canopy Designer. This is the exact text imported into MIDAS Civil; '
       +'it defines the nodes, elements, sections, supports, load cases, and load combinations used for the analysis.';
     nt.font={name:'Arial',size:9,italic:true,color:{argb:'FF404040'}};
     nt.alignment={wrapText:true,vertical:'top'};
@@ -3891,7 +3976,7 @@ function xlCaseReactions(){
   loads.forEach(ld=>{
     const cf=midasColumnForces(ld);
     if(!out.colNames.length) out.colNames=cf.map(c=>c.label);
-    const vals=cf.map(c=>c&&c.reaction?[c.reaction.N,c.reaction.V,c.reaction.M]:[0,0,0]);
+    const vals=cf.map(c=>c&&c.reaction?[c.reaction.N,c.reaction.V,c.reaction.M,c.reaction.VL||0,c.reaction.ML||0]:[0,0,0,0,0]);
     if(/^(DL|Snow|Wind )/i.test(ld)) out.byCase[ld]=vals; else out.byCombo[ld]=vals;
   });
   out.have=!!Object.keys(out.byCase).length;
@@ -3906,10 +3991,10 @@ const XL_DEFAULT_REFS=[
  'MIDAS Civil \u2014 MCT Command Reference'];
 const XL_DEFAULT_NOTES=[
  'Wind uses the open-building monoslope free-roof procedure (ASCE 7-16 \u00a727.3, Fig. 27.3-4); the canopy is open on both faces.',
- 'Dead and snow are applied over the horizontal projection; member self weight is added automatically by MIDAS.',
+ 'Dead and snow are applied over the horizontal projection; member self weight is added to the dead load case from the section areas.',
  'Only balanced snow is applied. Unbalanced, drift, partial, and sliding snow are not generated.',
- 'Base reactions are imported from the MIDAS analysis and are not recomputed in this workbook.',
- 'Member design, code checks, connection design, and foundation design are not performed.'];
+ 'Base reactions come from the in-app linear elastic analysis or from pasted MIDAS results, as stated with each table, and are not recomputed in this workbook.',
+ 'Rectangular HSS members are checked to AISC 360-16 and base plates / anchor rods to AISC Design Guide 1 and ACI 318-19 where shown. W-shape members, connections, welds and foundations are not designed.'];
 
 async function exportCalcXlsx(btn){
   const label=btn?btn.textContent:'';
@@ -3933,7 +4018,7 @@ async function exportCalcXlsx(btn){
       mct:(function(){ try{ return buildMCT(state).text; }catch(e){ return ''; } })()
     };
     if(anchorInUse() && RESULT_ROWS.length){ setLbl('Checking anchorage\u2026'); try{ await anchorEvaluateAll(); }catch(e){ console.warn('anchorage',e); } }
-    const H={nCols:nCols,sectProps:sectProps,caseReactions:xlCaseReactions,anchorage:()=>anchorInUse()&&RESULT_ROWS.length?anchorState().groups:null,
+    const H={nCols:nCols,sectProps:sectProps,caseReactions:xlCaseReactions,members:()=>{ try{ return window.SharedAiscHss?mdEnsure():null; }catch(e){ console.warn('member design',e); return null; } },anchorage:()=>anchorInUse()&&RESULT_ROWS.length?anchorState().groups:null,
       governing:()=>{ try{ return (typeof RESULT_ROWS!=='undefined'&&RESULT_ROWS.length)?midasGoverning():null; }catch(e){ return null; } }};
     const wb=await buildCalcWorkbook(state,A,meta,H);
     let buf=await wb.xlsx.writeBuffer();
@@ -4054,7 +4139,7 @@ async function buildReportModel(){
   for(const wc of allW){ try{ drawWindInto('plotScratch', wc); }catch(e){}
     windFigs.push(rpFig(await rpSnap('plotScratch'), wc.long
       ? `${wc.name}: wind along the length, entering at the ${wc.gamma===90?'front':'back'} edge. Stepped Fig. 27.3-7 zone pressure${loadViaPurlins(s)?' (carried by the purlins and eave beams)':'; dashed: the strip-averaged pressure each frame receives'}.`
-      : `${wc.name}: ${wc.gamma===180?'wind up-slope toward the high side':'wind toward the low side'}. C_NW = ${f(wc.cnw,2)}, C_NL = ${f(wc.cnl,2)}; p_lower = ${f(wc.pLower,1)} psf, p_upper = ${f(wc.pUpper,1)} psf.`)); }
+      : `${wc.name}: wind ${windToWord(wc)}, ${windNetWord(wc)}. C_NW = ${f(wc.cnw,2)}, C_NL = ${f(wc.cnl,2)}; p_lower = ${f(wc.pLower,1)} psf, p_upper = ${f(wc.pUpper,1)} psf.`)); }
   try{ drawWind(); }catch(e){}
 
   const hasRes=RESULT_ROWS.length>0, src=RES_SRC==='app'?'in-app linear elastic analysis':'MIDAS analysis (pasted results)';
@@ -4068,10 +4153,10 @@ async function buildReportModel(){
   if(hasRes){
     if(stale) sumItems.push(rpNote('The analysis results are out of date: an input changed after they were made. Re-run the analysis (Results tab) before relying on them.',true));
     const gov=midasGoverning(), lng=is3d;
-    govRows=gov.map((gg,i)=>[gg.label||('Col '+(i+1)),{t:uForce(gg.N.v),n:true},gg.N.load,{t:uForce(gg.V.v),n:true},gg.V.load,{t:uMom(gg.M.v),n:true},gg.M.load]
+    govRows=gov.map((gg,i)=>[gg.label||('Col '+(i+1)),{t:uForce(gg.C.v),n:true},gg.C.load,gg.U.v<0?{t:uForce(gg.U.v),n:true,cls:'hi'}:{t:'none',n:true},gg.U.v<0?gg.U.load:'',{t:uForce(gg.V.v),n:true},gg.V.load,{t:uMom(gg.M.v),n:true},gg.M.load]
       .concat(lng?[{t:uForce(gg.VL.v),n:true},{t:uMom(gg.ML.v),n:true}]:[]));
-    sumItems.push({type:'table', caption:`Governing column base reactions (${src}); envelope of the strength combinations; each value is the one of largest magnitude, with its sign, maximised independently. See [[R-gov]].`,
-      head:['Support',`N (${uForceLbl()})`,'combination',`V (${uForceLbl()})`,'combination',`M (${uMomLbl()})`,'combination'].concat(lng?[`V_long (${uForceLbl()})`,`M_long (${uMomLbl()})`]:[]),
+    sumItems.push({type:'table', caption:`Governing column base reactions (${src}); envelope of the strength combinations; the largest compression and the largest net uplift, and V and M of largest magnitude with their signs, each maximised independently. See [[R-gov]].`,
+      head:['Support',`N, compression (${uForceLbl()})`,'combination',`N, net uplift (${uForceLbl()})`,'combination',`V (${uForceLbl()})`,'combination',`M (${uMomLbl()})`,'combination'].concat(lng?[`V_long (${uForceLbl()})`,`M_long (${uMomLbl()})`]:[]),
       rows:govRows, wide:true});
   } else sumItems.push(rpNote('No analysis results yet: run the analysis on the [[tab:results|Results tab]] (or paste MIDAS results) to add the base reactions and the anchorage checks.',true));
   if(hasRes && anchorInUse()){ const A2=anchorState();
@@ -4191,9 +4276,9 @@ async function buildReportModel(){
     }
     const peaks=rpMemberPeaks(mesh, envL.length?envL:loads);
     sections.push({title:'Analysis results', subs:[
-      {title:'Governing base reactions', key:'R-gov', items:F([rpNote(`From the ${src}, read at each column base element. Sign convention: N + = compression; V and M in the frame plane${lng?'; V_long and M_long along the canopy length (column weak axis), from the wind along the length':''}. Each value is the one of largest magnitude over the envelope, with its sign; the components need not act together.`),
+      {title:'Governing base reactions', key:'R-gov', items:F([rpNote(`From the ${src}, read at each column base element. Sign convention: N + = compression; V and M in the frame plane${lng?'; V_long and M_long along the canopy length (column weak axis), from the wind along the length':''}. The vertical reaction is given twice: the largest compression and the largest net uplift (negative; none when no combination lifts the column). V and M are the values of largest magnitude over the envelope, with their signs; the components need not act together.`),
         stale?rpNote('The results are out of date: re-run the analysis.',true):null,
-        {type:'table', head:['Support',`N (${uForceLbl()})`,'combination',`V (${uForceLbl()})`,'combination',`M (${uMomLbl()})`,'combination'].concat(lng?[`V_long (${uForceLbl()})`,`M_long (${uMomLbl()})`]:[]), rows:govRows, wide:true}, figFBD])},
+        {type:'table', head:['Support',`N, compression (${uForceLbl()})`,'combination',`N, net uplift (${uForceLbl()})`,'combination',`V (${uForceLbl()})`,'combination',`M (${uMomLbl()})`,'combination'].concat(lng?[`V_long (${uForceLbl()})`,`M_long (${uMomLbl()})`]:[]), rows:govRows, wide:true}, figFBD])},
       {title:'Reactions by load case and combination', items:[{type:'table', lazy:true, title:`Reactions at every column base, ${loads.length} cases and combinations`, head:['Load / combination','Support',`N (${uForceLbl()})`,`V (${uForceLbl()})`,`M (${uMomLbl()})`].concat(lng?[`V_long (${uForceLbl()})`,`M_long (${uMomLbl()})`]:[]), rows:caseRows, wide:true}]},
       {title:'Member forces by member', items:[{type:'table', caption:`Largest member forces of each member group, ${envL.length?'envelope of the strength combinations':'all loads'}, with the governing load: strong-axis moment M_y, weak-axis moment M_z${is3d?' (eave beams and purlins bend about it under wind across the frames)':''}, shear V_z and axial N.`,
           head:['Member',`|M_y| (${uMomLbl()})`,'load',`|M_z| (${uMomLbl()})`,`|V_z| (${uForceLbl()})`,`|N| (${uForceLbl()})`,'load (N)'],
@@ -4228,7 +4313,7 @@ async function buildReportModel(){
         R.errs.length?rpNote(`NOT CHECKED: the second-order analysis failed for ${R.errs.length} run${R.errs.length>1?'s':''} (${R.errs.slice(0,3).join('; ')}${R.errs.length>3?' …':''}). The axial loads reach a buckling load of the structure; the members are not adequate for those combinations.`,true):null,
         R.notConv.length?rpNote(`The second-order iteration did not converge for ${R.notConv.join(', ')}; their results are approximate.`,true):null,
         rpNote('P-δ inside the members: every element has its geometric stiffness (consistent with a cubic deflected shape), so the second-order analysis includes the member curvature; the results changed by less than 0.1 % between 2 and 18 elements per column in a check. The forces are checked at both ends of every element, at its quarter points, and at any peak of the moment between its nodes (the element\'s uniform-load solution); no separate B_1 amplification.'),
-        rpNote(`Unbraced lengths: columns from the base to the roof beam; rafters between the columns in the frame plane and between the eave beams and purlins out of it; eave beams and purlins between the frames. L_b of a rafter: ${o.rafterLb==='sign'?'by the flange in compression (top flange braced by the purlins and eaves; bottom flange (hogging: over the columns, along the overhangs, under uplift) braced at the columns only)':o.rafterLb==='columns'?'between the columns':'between the purlins and eaves'}${o.roofBraced===false?'; no roof bracing: rafters braced at the columns only':'; the purlins and eave beams are taken as braces of the rafters (a roof diaphragm or bracing must anchor them, AISC 360-16 Appendix 6)'}. Each member is checked at every point with its governing unbraced length (its longest segment; an overhang counts as ${dam?'its length (K = 1)':'2.1 × its length'}). C_b = ${o.Cb} for beams, 1.0 for columns and where an overhang sets L_b. Square HSS: no lateral-torsional buckling (F7.4 User Note).`),
+        rpNote(`Unbraced lengths: columns from the base to the roof beam; rafters between the columns in the frame plane and between the eave beams and purlins out of it; eave beams and purlins between the frames. $L_b$ of a rafter: ${o.rafterLb==='sign'?'by the flange in compression (top flange braced by the purlins and eaves; bottom flange (hogging: over the columns, along the overhangs, under uplift) braced at the columns only)':o.rafterLb==='columns'?'between the columns':'between the purlins and eaves'}${o.roofBraced===false?'; no roof bracing: rafters braced at the columns only':'; the purlins and eave beams are taken as braces of the rafters (a roof diaphragm or bracing must anchor them, AISC 360-16 Appendix 6)'}. Each member is checked at every point with its governing unbraced length (its longest segment; an overhang counts as ${dam?'its length (K = 1)':'2.1 × its length'}). $C_b$ = ${o.Cb} for beams, 1.0 for columns and where an overhang sets L_b. Square HSS: no lateral-torsional buckling (F7.4 User Note).`),
         rpNote('Tension: A_e = A_g (welded end connections, no holes, U = 1.0). Flat widths b = B − 3t, h = H − 3t (B4.1b(d)). Torsion with biaxial bending (H3-6): both flexure ratios and the larger shear ratio. Connections are not checked.'),
         other.length?rpNote(`Not checked for strength (W-shapes): ${[...new Set(other.map(g=>g.secName))].join(', ')}, ${other.length} member${other.length>1?'s':''}. Their deflections are checked in [[M-defl]].`,true):null,
         {type:'table', caption:'Governing ratio of every HSS member.', head:['Member','Section','Ratio','Governing check','Combination','Location','P / M_x / M_y / V / T'],
@@ -4239,9 +4324,9 @@ async function buildReportModel(){
         {type:'steps', scope:'md-'+t, steps:mdSteps(g)},
         (()=>{ const S=mdCheckSummary(R,g,g.worst,g.by); return {type:'table', caption:`Summary of the check: ${g.label} (${g.secName}), ${g.worst.run}. Member: strength ${f(S.strength,2)}, overall ${f(S.all,2)} ${S.all<=1?'OK':'NG'}.`,
           head:['Limit state','AISC 360-16','Where (combination, location)','Demand','Capacity','D/C ratio'], rows:S.rows.map(x=>[x.lim+(x.k===S.gov?' (governs strength)':''),x.ref,x.where||'',(x.dem[0]?`$${x.dem[0]}$ = `:'')+x.dem[1],(x.cap[0]?`$${x.cap[0]}$ = `:'')+x.cap[1],rc(x.ratio)])}; })()].filter(Boolean)}); });
-      const dmax=Object.values(R.defl.reduce((m,x)=>{ const k=x.g+'|'+x.load; if(!m[k]||x.ratio>m[k].ratio) m[k]=x; return m; },{}));
+      const dmax=mdDeflWorst(R);
       subs.push({title:'Deflection and drift', key:'M-defl', items:[
-        rpNote(`Unfactored load cases, nominal stiffness, first-order analysis. Spans: the deflection relative to the line between the span's supports, limit L/${o.defl.S} under S and L/${o.defl.DS} under D + S. Overhangs: the tip relative to the support, limit 2L/${o.defl.S} and 2L/${o.defl.DS} (L = overhang). Checked at the nodes and along each element (its bending between the nodes). Columns: drift of the top relative to the base under ${o.defl.wFac}W (the wind at a 10-year return period, ASCE 7-16 Commentary C.2.2), limit H/${o.defl.drift}.`),
+        rpNote(`Unfactored load cases, nominal stiffness, first-order analysis. Spans: the deflection relative to the line between the span's supports, limit L/${o.defl.S} under S and under ${o.defl.wFac}W (the worst wind case), and L/${o.defl.DS} under D + S. Overhangs: the tip relative to the support, limit 2L/${o.defl.S} and 2L/${o.defl.DS} (L = overhang). Checked at the nodes and along each element (its bending between the nodes). Columns: drift of the top relative to the base under ${o.defl.wFac}W (the wind at a 10-year return period, ASCE 7-16 Commentary CC.2.2; IBC Table 1604.3 footnote f permits 0.42W), limit H/${o.defl.drift}.`),
         {type:'table', caption:'Largest deflection ratio of each member and load.', head:['Member','Section','Span','Load',`Deflection (${uDispLbl()})`,`Limit (${uDispLbl()})`,'Ratio'],
           rows:dmax.map(x=>[x.g,x.sec,x.span,x.load,{t:uDisp(Math.abs(x.d)),n:true},{t:uDisp(x.lim)+` (${x.cant?'2L':'L'}/${x.den})`,n:true},rc(x.ratio)]), wide:true},
         {type:'table', caption:'Column drift.', head:['Column','Section','Height','Load',`Drift (${uDispLbl()})`,`Limit (${uDispLbl()})`,'Ratio'],
@@ -4279,7 +4364,7 @@ async function buildReportModel(){
       rpNote('Seismic loads (ASCE 7-16 Ch. 12); rain, ponding, ice and thermal loads.'),
       rpNote('Member design of W-shape members (only rectangular HSS members are checked), connections, and base plate welds.'),
       rpNote(anchorInUse()?'Foundation design: the base plates and anchor rods are checked (anchorage only); the pedestal and footing are not designed.':'Foundation and anchorage design: the base reactions are reported for the foundation engineer.'),
-      rpNote('C_N is interpolated within Fig. 27.3-4 and limited to its 0° to 45° range; the snow slope factor C_s uses the all-other-surfaces curve.')]},
+      rpNote('C_N is interpolated within Fig. 27.3-4 from 7.5° to 45°, and the 0° coefficients are used below 7.5° (notes of the figure); the snow slope factor C_s uses the all-other-surfaces curve.')]},
     {title:'Engineer of record', items:[rpNote('Verify the inputs (sections, material, mean roof height, exposure and risk category, pressures), that all load types for the project and jurisdiction are considered, and the MIDAS local axes against the reaction extraction (Axial → N, Shear-z → V, Moment-y → M).')]}]});
 
   const refs=((s.projRefs&&s.projRefs.trim())?s.projRefs.split('\n').filter(x=>x.trim()):XL_DEFAULT_REFS).map(r=>{ const m=r.split(/\s+[—–-]\s+/); return m.length>1?[m[0],m.slice(1).join(' — ')]:[r,'']; });
@@ -4681,8 +4766,11 @@ function draw3D(){
         const fLen=modelScale*0.22;
         arrow3D(ftx-dragSign*fLen,0,fty, dragSign,0,0, fLen, COL.rust, `fascia ${f(A.loads.F_fascia,2)} k`).forEach(t=>traces.push(t));
         if(showLabels) label3D(ftx-dragSign*fLen*1.2, 0, fty+0.8, `fascia ${f(A.loads.F_fascia,2)} kip`, COL.rust, 11);
+        if(A.loads.F_fasciaLee>1e-6){ const lx=atRight?0:g.L, ly=atRight?g.yStart:g.yEnd;
+          arrow3D(lx,0,ly, dragSign,0,0, fLen, COL.rust, `leeward fascia ${f(A.loads.F_fasciaLee,2)} k`).forEach(t=>traces.push(t));
+          if(showLabels) label3D(lx+dragSign*fLen*1.3, 0, ly+0.8, `leeward fascia ${f(A.loads.F_fasciaLee,2)} kip`, COL.rust, 11); }
 
-        loadNote=`${wc.name}: roof ${wc.gamma===180?'downward pressure':'suction (uplift)'} p_lower=${f(wc.pLower,1)} / p_upper=${f(wc.pUpper,1)} psf (arrow length ∝ magnitude); column drag ${f(wColLine,1)} lbf/ft distributed; fascia ${f(A.loads.F_fascia,2)} kip point load.`;
+        loadNote=`${wc.name} (${windToWord(wc)}): roof ${windNetWord(wc)}, p_lower=${f(wc.pLower,1)} / p_upper=${f(wc.pUpper,1)} psf (arrow length ∝ magnitude); column drag ${f(wColLine,1)} lbf/ft distributed; fascia ${f(A.loads.F_fascia,2)} kip point load${A.loads.F_fasciaLee>1e-6?` on the windward edge and ${f(A.loads.F_fasciaLee,2)} kip on the leeward edge (§27.3.2)`:''}.`;
       }
     }
   }
@@ -4729,7 +4817,7 @@ function draw3D(){
   const xR=xMax-xMin, yR=yMax-yMin, zR=zMax-zMin, maxR=Math.max(xR,yR,zR);
   const sceneObj={
     aspectmode:'manual',
-    aspectratio:{x:xR/maxR, y:yR/maxR, z:zR/maxR},
+    aspectratio:{x:1.25*xR/maxR, y:1.25*yR/maxR, z:1.25*zR/maxR},
     xaxis:{title:'plan X (ft)', range:[xMin,xMax], autorange:false, backgroundcolor:'#fcfbf8', gridcolor:'#e2ddd0', showspikes:false},
     yaxis:{title:'bay Y (ft)', range:[yMin,yMax], autorange:false, backgroundcolor:'#fcfbf8', gridcolor:'#e2ddd0', showspikes:false},
     zaxis:{title:'elev Z (ft)', range:[zMin,zMax], autorange:false, backgroundcolor:'#fcfbf8', gridcolor:'#e2ddd0', showspikes:false},
@@ -4823,7 +4911,8 @@ function draw3DFull(){
       const lbl=(k===0)?`front OH ${f(b-a,1)}'`:(k===yStations.length-2)?`back OH ${f(b-a,1)}'`:`bay ${f(b-a,1)}'`;
       dimLine3D({x:xD,y:a,z:zD},{x:xD,y:b,z:zD},tickY,lbl,dc).forEach(t=>traces.push(t));
     }
-    dimLine3D({x:xD-1.4,y:0,z:zD},{x:xD-1.4,y:L3,z:zD},tickY,`length ${f(L3,1)}'`,dc).forEach(t=>traces.push(t));
+    const xT=g.L+2.2;   // overall length on the other side of the canopy, clear of the bay chain
+    dimLine3D({x:xT,y:0,z:zD},{x:xT,y:L3,z:zD},tickY,`length ${f(L3,1)}'`,dc).forEach(t=>traces.push(t));
     dimLine3D({x:0,y:-2.2,z:zD},{x:g.L,y:-2.2,z:zD},tickY,`L = ${f(g.L,1)}'`,dc).forEach(t=>traces.push(t));
   }
   // ---- loads ----
@@ -4856,9 +4945,10 @@ function draw3DFull(){
         if(showLabels) label3D((x0+x1)/2,L3/2,g.yAt((x0+x1)/2)+modelScale*0.22,`${f(Math.abs(p),1)} psf ${up?'↑suction':'↓press'}`,'#8a5e10',11);
       });
       colDrag({x:sg,y:0,z:0});
-      const fx=toHigh?0:g.L, fz=toHigh?g.yStart:g.yEnd, fl=modelScale*0.14;
+      const fx=toHigh?0:g.L, fz=toHigh?g.yStart:g.yEnd, fl=modelScale*0.14, pLee3=fasciaPressures(s).pL;
+      if(pLee3>1e-6){ const lx=toHigh?g.L:0, lz=toHigh?g.yEnd:g.yStart; ys.forEach((y,j)=>arrow3D(lx,y,lz,sg,0,0,fl,COL.rust,`leeward fascia F${j+1} ${f(s.d_roof*pLee3*tribs[j]/1000,2)} k`).forEach(t=>traces.push(t))); }
       ys.forEach((y,j)=>arrow3D(fx-sg*fl,y,fz,sg,0,0,fl,COL.rust,`fascia F${j+1} ${f(s.d_roof*s.p_lat*tribs[j]/1000,2)} k`).forEach(t=>traces.push(t)));
-      loadNote=`${wc.name}: roof p_lower=${f(wc.pLower,1)} / p_upper=${f(wc.pUpper,1)} psf on every frame (× its tributary width); column drag ${f(wColLine,1)} lbf/ft on all columns; fascia point load at each frame's windward tip.`;
+      loadNote=`${wc.name}: roof p_lower=${f(wc.pLower,1)} / p_upper=${f(wc.pUpper,1)} psf on every frame (× its tributary width); column drag ${f(wColLine,1)} lbf/ft on all columns; fascia ${f(s.p_lat,1)} psf on the windward edge${pLee3>1e-6?` and ${f(pLee3,1)} psf on the leeward edge (§27.3.2)`:''}, ${loadViaPurlins(s)?'as a line load along the eave beam':"as a point load at each frame's tip"}.`;
     } else if(lc){
       // the stepped Fig. 27.3-7 pressure along the length, zone by zone from the windward edge
       const segs=longZoneSegs(lc,L3), ref=Math.max(...segs.map(z=>Math.abs(z.p)),1);
@@ -4874,9 +4964,10 @@ function draw3DFull(){
       colDrag({x:0,y:lc.ySign,z:0});
       const yw=(lc.gamma===90)?0:L3, fl=modelScale*0.14;
       lineXs.forEach(x=>arrow3D(x,yw-lc.ySign*fl,g.yAt(x),0,lc.ySign,0,fl,COL.rust,'end fascia').forEach(t=>traces.push(t)));
+      if(fasciaPressures(s,g.L).pL>1e-6) lineXs.forEach(x=>arrow3D(x,L3-yw,g.yAt(x),0,lc.ySign,0,fl,COL.rust,'leeward end fascia').forEach(t=>traces.push(t)));
       loadNote=`${lc.name}: wind along the length, entering at the ${lc.gamma===90?'front':'back'} edge. Roof pressure by Fig. 27.3-7 zone from the windward edge: ${longZoneSegs(lc,L3).map(z=>`${z.label} ${f(z.p,1)} psf`).join(', ')} (h = ${f(lc.h,1)} ft). `
         +(loadViaPurlins(s)?'The purlins and eave beams carry this stepped pressure element by element. ':`Each frame gets the pressure averaged over its roof strip: ${lc.frames.map((fr,j)=>`F${j+1} ${f(fr.p,1)}`).join(', ')} psf. `)
-        +'Column drag along Y; end fascia at the windward edge.';
+        +`Column drag along Y; end fascia at the windward edge${fasciaPressures(s,g.L).pL>1e-6?' and the leeward edge (§27.3.2)':''}.`;
     }
   }
   // ---- reactions (governing envelope, every frame) ----
@@ -4888,8 +4979,8 @@ function draw3DFull(){
   const xMin=-5, xMax=g.L+4, yMin=-4, yMax=L3+4;
   const zMin=Math.min(s.El_base,...g.colBaseF.flat())-2.0, zMax=Math.max(g.yStart,g.yEnd)+bd/2+5.5;
   const xR=xMax-xMin, yR=yMax-yMin, zR=zMax-zMin, maxR=Math.max(xR,yR,zR);
-  const cams={iso:{eye:{x:0.95,y:-1.05,z:0.55}}, front:{eye:{x:0,y:-1.6,z:0.2}}, top:{eye:{x:0,y:0,z:1.6}}, end:{eye:{x:1.6,y:0,z:0.2}}};
-  const sceneObj={aspectmode:'manual',aspectratio:{x:xR/maxR,y:yR/maxR,z:zR/maxR},
+  const cams={iso:{eye:{x:0.95,y:-1.05,z:0.5},center:{x:0,y:0.02,z:-0.17}}, front:{eye:{x:0,y:-1.6,z:0.2}}, top:{eye:{x:0,y:0,z:1.6}}, end:{eye:{x:1.6,y:0,z:0.2}}};
+  const sceneObj={aspectmode:'manual',aspectratio:{x:1.35*xR/maxR,y:1.35*yR/maxR,z:1.35*zR/maxR},
     xaxis:{title:'X across frame (ft)',range:[xMin,xMax],autorange:false,backgroundcolor:'#fcfbf8',gridcolor:'#e2ddd0',showspikes:false},
     yaxis:{title:'Y along length (ft)',range:[yMin,yMax],autorange:false,backgroundcolor:'#fcfbf8',gridcolor:'#e2ddd0',showspikes:false},
     zaxis:{title:'elev Z (ft)',range:[zMin,zMax],autorange:false,backgroundcolor:'#fcfbf8',gridcolor:'#e2ddd0',showspikes:false},
@@ -5000,13 +5091,15 @@ function drawGeom(){
   const traces=structureTraces(g,s);
   { const rt=releaseTrace(releaseMarks(s).filter(m=>m.frame===0 && (m.kind==='rafter'||m.kind==='column'))); if(rt) traces.push(rt); }
   // dimension annotation for overhangs
-  const layout=BASE_LAYOUT({
-    shapes:[gradeShape(g,s,-3,xhi+3)],
-    annotations:[
-      {x:g.xCol/2,y:g.yAt(g.xCol/2)+1.2,text:`L OH = ${s.L_OH}'`,showarrow:false,font:{size:10,color:COL.muted}},
-      {x:g.L,y:g.yEnd+1.0,text:`R OH`,showarrow:false,font:{size:10,color:COL.muted}}
-    ]
-  });
+  const zLow=Math.min(...g.colBase), zd=zLow-2.0, zd2=zLow-3.6, dimS=[], dimA=[];
+  const dimH=(x0,x1,z,t)=>{ if(x1-x0<1e-6) return; const ln=(a,b,c,d)=>dimS.push({type:'line',x0:a,y0:b,x1:c,y1:d,line:{color:COL.muted,width:1}});
+    ln(x0,z,x1,z); [x0,x1].forEach(x=>ln(x-0.22,z-0.22,x+0.22,z+0.22)); dimA.push({x:(x0+x1)/2,y:z,yshift:8,text:t,showarrow:false,font:{size:10,color:COL.muted}}); };
+  const dimV=(x,z0,z1,t,side)=>{ const ln=(a,b,c,d)=>dimS.push({type:'line',x0:a,y0:b,x1:c,y1:d,line:{color:COL.muted,width:1}});
+    ln(x,z0,x,z1); [z0,z1].forEach(z=>ln(x-0.22,z-0.22,x+0.22,z+0.22)); dimA.push({x,y:(z0+z1)/2,xshift:side*9,text:t,textangle:-90,showarrow:false,font:{size:10,color:COL.muted}}); };
+  { const st=[0,...g.colX,g.L]; st.slice(1).forEach((x,i)=>dimH(st[i],x,zd,(i===0?'L OH ':i===st.length-2?'R OH ':'')+f(x-st[i],2)+"'")); dimH(0,g.L,zd2,`plan span ${f(g.L,2)}'`);
+    g.colX.forEach((cx,i)=>dimV(cx+(i===g.colX.length-1?1.1:-1.1),g.colBase[i],g.yAt(cx),`${f(g.yAt(cx)-g.colBase[i],2)}'`,i===g.colX.length-1?1:-1));
+    dimA.push({x:0,y:g.yStart,yshift:14,text:`EL ${f(g.yStart,2)}'`,showarrow:false,font:{size:10,color:COL.muted}},{x:g.L,y:g.yEnd,yshift:14,text:`EL ${f(g.yEnd,2)}'`,showarrow:false,font:{size:10,color:COL.muted}}); }
+  const layout=BASE_LAYOUT({ shapes:[gradeShape(g,s,-3,xhi+3),...dimS], annotations:dimA });
   Plotly.react('plotGeom',traces,layout,PLOT_CFG);
   document.getElementById('geomTag').textContent=`θ = ${(g.theta*180/Math.PI).toFixed(1)}° · L = ${g.L} ft`;
   const note=document.getElementById('geomNote');
@@ -5297,12 +5390,10 @@ function renderGravDerived(s,g,ld){
   const bp=sectProps(s.beamSect), cp=sectProps(s.colSect);
   const Abeam=bp.A/144, Acol=cp.A/144;
   const stepped=g.colBase.some(z=>Math.abs(z-s.El_base)>1e-9);
-  const Lcols=stepped?g.colH.reduce((a,b)=>a+b,0):nCols(s)*s.H_col;
+  const Lcols=g.colH.reduce((a,b)=>a+b,0);          // every column at its own length (the high columns are longer)
   const Wsw=(Abeam*Lbeam + Acol*Lcols)*s.density_pcf/1000;
-  items.push({label:'Member self weight (added automatically by MIDAS)', note:`${bp.desig} = ${f(consistentPlf(bp.desig,s.density_pcf),2)} plf, ${cp.desig} = ${f(consistentPlf(cp.desig,s.density_pcf),2)} plf (\\u03b3A basis)`,
-    tex: stepped
-      ? `W_{sw} = \\gamma\\,(A_{beam}L_{beam} + A_{col}\\textstyle\\sum H_i) = ${s.density_pcf}\\,(${f(Abeam,4)}\\cdot${f(Lbeam,2)} + ${f(Acol,4)}\\cdot${f(Lcols,2)}) = ${f(Wsw,2)}\\ \\text{kip}`
-      : `W_{sw} = \\gamma\\,(A_{beam}L_{beam} + ${nCols(s)}\\,A_{col}H) = ${s.density_pcf}\\,(${f(Abeam,4)}\\cdot${f(Lbeam,2)} + ${nCols(s)}\\cdot${f(Acol,4)}\\cdot${f(s.H_col,2)}) = ${f(Wsw,2)}\\ \\text{kip}`});
+  items.push({label:'Member self weight (added to the dead load case)', note:`${bp.desig} = ${f(consistentPlf(bp.desig,s.density_pcf),2)} plf, ${cp.desig} = ${f(consistentPlf(cp.desig,s.density_pcf),2)} plf (unit weight × area)${is3D(s)?'; one frame, the eave beams and purlins are below':''}`,
+    tex:`W_{sw} = \\gamma\\,(A_{beam}L_{beam} + A_{col}\\textstyle\\sum H_i) = ${s.density_pcf}\\,(${f(Abeam,4)}\\cdot${f(Lbeam,2)} + ${f(Acol,4)}\\cdot${f(Lcols,2)}) = ${f(Wsw,2)}\\ \\text{kip}`});
   if(is3D(s)){
     const tribs=frameTribs(s);
     if(loadViaPurlins(s)){
@@ -5373,7 +5464,7 @@ function drawWindInto(plotId, wc){
       }
     }
     annotations.push({x:(x0+x1)/2+nx*(stand+0.7),y:g.yAt((x0+x1)/2)+nz*(stand+0.7),
-      text:`${Math.abs(press).toFixed(0)} psf ${uplift?'(suction)':'(press)'}`,
+      text:`${f(Math.abs(press),1)} psf ${uplift?'(uplift)':'(down)'}`,
       showarrow:false,font:{size:9,color:'#8a5e10'},xanchor:'center'});
   }
   zone(0,g.L/2,wc.pLower,'Windward/Leeward');
@@ -5432,7 +5523,11 @@ function drawWindInto(plotId, wc){
   annotations.push({x:ftx,y:fty,ax:ftx-fsgn*fasLen,ay:fty,xref:'x',yref:'y',axref:'x',ayref:'y',
     showarrow:true,arrowhead:3,arrowwidth:2.4,arrowsize:1.1,arrowcolor:'#3f7d99',
     text:`fascia ${f(ld.F_fascia,2)} k`,font:{size:9,color:'#2c5666'},
-    xanchor:atRight?'left':'right',ay:fty-1.2});
+    xanchor:atRight?'left':'right'});
+  // leeward fascia (§27.3.2, theta <= 5 deg): the far edge is pushed the same way
+  if(ld.F_fasciaLee>1e-6){ const lx=atRight?0:g.L, ly=atRight?g.yStart:g.yEnd;
+    annotations.push({x:lx+fsgn*fasLen,y:ly-1.2,ax:lx,ay:ly,xref:'x',yref:'y',axref:'x',ayref:'y',showarrow:true,arrowhead:3,arrowwidth:2.4,arrowsize:1.1,arrowcolor:'#3f7d99',text:''});
+    annotations.push({x:lx+fsgn*(fasLen+0.3),y:ly-1.2,text:`leeward fascia ${f(ld.F_fasciaLee,2)} k`,showarrow:false,font:{size:9,color:'#2c5666'},xanchor:atRight?'right':'left'}); }
   // windscreen — drawn at the same standoff as the column drag it replaces, so it
   // visibly occupies the band where the bare-column drag was suppressed (no overlap).
   if(ld.screenH>0){
@@ -5446,8 +5541,8 @@ function drawWindInto(plotId, wc){
       const z=ld.scr_bot+(ld.scr_top-ld.scr_bot)*i/ns;
       shapes.push({type:'line',x0:xBack,x1:x,y0:z,y1:z,line:{color:'#3f7d99',width:1}});
     }
-    annotations.push({x:xBack,y:ld.scr_bot+0.8,text:`screen ${f(ld.F_screen,2)} k`,
-      showarrow:false,font:{size:8,color:'#2c5666'},textangle:-90,xanchor:'center'});
+    annotations.push({x:xBack-dragSign*0.5,y:(ld.scr_bot+ld.scr_top)/2,text:`screen ${f(ld.F_screen,2)} k`,
+      showarrow:false,font:{size:9,color:'#2c5666'},textangle:-90,xanchor:'center'});
   }
   // ---- WIND DIRECTION ARROW (big, above the roof) ----
   // gamma=180: wind blows UP the slope, toward the high (right) side -> arrow points +X (right).
@@ -5460,8 +5555,8 @@ function drawWindInto(plotId, wc){
   const ax1 = windToRight ? (arrowMid+arrowHalf) : (arrowMid-arrowHalf);  // head
   annotations.push({x:ax1,y:arrowZ, ax:ax0,ay:arrowZ, xref:'x',yref:'y',axref:'x',ayref:'y',
     showarrow:true, arrowhead:3, arrowwidth:3.5, arrowsize:1.3, arrowcolor:'#2c5666', text:''});
-  annotations.push({x:arrowMid, y:arrowZ+0.9,
-    text:`WIND ${wc.gamma}° — toward ${windToRight?'high (right)':'low (left)'} side ${windToRight?'(up-slope, downward pressure)':'(suction)'}`,
+  annotations.push({x:arrowMid, y:arrowZ, yshift:18,
+    text:`WIND ${wc.gamma}°, Case ${wc.kase}: ${windToRight?'toward the high (right) side, up-slope':'toward the low (left) side'}. Roof: ${windNetWord(wc)}`,
     showarrow:false, font:{size:10,color:'#2c5666'}, xanchor:'center'});
 
   Plotly.react(plotId,traces,BASE_LAYOUT({shapes,annotations}),PLOT_CFG);
@@ -5492,13 +5587,17 @@ function longWindItems(s,g,ld){
       tex: lc.frames.map((fr,j)=>`\\bar C_{N,${j+1}}=${f(fr.cn,3)}\\,(${f(fr.p,1)})`).join(',\\ ')+`\\ \\text{psf}`});
   });
   const pEnd=(s.fasciaWindMode==='calc')?calcFasciaWind(s,g.L):null;
-  if(pEnd) items.push({label:'End fascia pressure (front/back edge)', note:`fascia length = plan span \\(L=${f(g.L,2)}\\) ft; ${pEnd.method==='sign'?'Fig. 29.3-1 solid sign':'Fig. 29.4-1 flat-sided member'}`,
+  if(pEnd&&pEnd.method==='parapet') items.push({label:'End fascia pressure (front / back edge)', note:'inverted parapet, §27.3.2 and §27.3.4, as the side fascia',
+    tex:`p_{lat,end} = 1.5\\,q_h = ${f(pEnd.p,1)}\\ \\text{psf (windward)},\\qquad 1.0\\,q_h = ${f(pEnd.pLee,1)}\\ \\text{psf (leeward)}`});
+  else if(pEnd) items.push({label:'End fascia pressure (front/back edge)', note:`fascia length = plan span \\(L=${f(g.L,2)}\\) ft; ${pEnd.method==='sign'?'Fig. 29.3-1 solid sign':'Fig. 29.4-1 flat-sided member'}`,
     tex:`p_{lat,end} = q_h\\,G\\,C_f = ${f(pEnd.qh,1)}\\cdot${f(s.G,2)}\\cdot${f(pEnd.cf,2)} = ${f(pEnd.p,1)}\\ \\text{psf}`});
   const pe=pEnd?pEnd.p:s.p_lat;
+  if(pEnd&&pEnd.pLee) items.push({label:'Leeward end fascia', note:'applied along Y at the leeward edge, shared the same way',
+    tex:`F_{fascia,end,lee} = ${f(s.d_roof,2)}\\cdot${f(pEnd.pLee,1)}\\cdot${f(g.L,2)} = ${f(s.d_roof*pEnd.pLee*g.L,0)}\\ \\text{lbf}`});
   items.push({label:'Windward end fascia', note:'shared among the eave and purlin ends by their tributary width across the frame, applied along Y at the windward edge',
     tex:`F_{fascia,end} = d_f\\,p_{lat,end}\\,L = ${f(s.d_roof,2)}\\cdot${f(pe,1)}\\cdot${f(g.L,2)} = ${f(s.d_roof*pe*g.L,0)}\\ \\text{lbf}`});
   items.push({label:'Column drag along the length', note:'same line load on every column, along Y; the windscreen is edge-on to this wind and carries no load',
-    tex:`w_{col} = ${f(wCol,2)}\\ \\text{lbf/ft on all } ${frameYs(s).length*nCols(s)}\\ \\text{columns}`});
+    tex:`w_{col} = ${f(wCol,2)}\\ \\text{lbf/ft on each of the }${frameYs(s).length*nCols(s)}\\ \\text{columns}`});
   return items;
 }
 
@@ -5553,12 +5652,14 @@ function drawLongWindInto(plotId, lc){
   ys.forEach(y=>{ for(let i=0;i<=5;i++){ const z=zBase+(zRoof-zBase)*i/5;
     shapes.push({type:'line',x0:y-sg*dl,x1:y,y0:z,y1:z,line:{color:COL.colwind,width:1}}); } });
   const yWin=(lc.gamma===90)?0:L3;
-  const pEnd=(s.fasciaWindMode==='calc')?calcFasciaWind(s,g.L).p:s.p_lat;
+  const endF=fasciaPressures(s,g.L), pEnd=endF.pW;
+  if(endF.pL>1e-6){ const yL=(lc.gamma===90)?L3:0; annotations.push({x:yL+sg*3.2,y:zRoof,ax:yL,ay:zRoof,xref:'x',yref:'y',axref:'x',ayref:'y',showarrow:true,arrowhead:3,arrowwidth:2.4,arrowcolor:'#3f7d99',text:''});
+    annotations.push({x:yL+sg*3.4,y:zRoof-1.1,text:`leeward ${f(s.d_roof*endF.pL*g.L/1000,2)} k`,showarrow:false,font:{size:9,color:'#2c5666'},xanchor:sg>0?'left':'right'}); }
   annotations.push({x:yWin,y:zRoof,ax:yWin-sg*3.2,ay:zRoof,xref:'x',yref:'y',axref:'x',ayref:'y',showarrow:true,arrowhead:3,arrowwidth:2.4,arrowcolor:'#3f7d99',
     text:`end fascia ${f(s.d_roof*pEnd*g.L/1000,2)} k`,font:{size:9,color:'#2c5666'},xanchor:sg>0?'right':'left'});
   const az=zRoof+6.2, am=L3/2, ah=L3*0.22;
   annotations.push({x:am+sg*ah,y:az,ax:am-sg*ah,ay:az,xref:'x',yref:'y',axref:'x',ayref:'y',showarrow:true,arrowhead:3,arrowwidth:3.5,arrowsize:1.3,arrowcolor:'#2c5666',text:''});
-  annotations.push({x:am,y:az+0.9,text:`WIND ${lc.gamma}° — along the length, entering at the ${lc.gamma===90?'front':'back'} edge (h = ${f(lc.h,1)} ft)`,
+  annotations.push({x:am,y:az,yshift:18,text:`WIND ${lc.gamma}°, Case ${lc.kase}: along the length, entering at the ${lc.gamma===90?'front':'back'} edge (h = ${f(lc.h,1)} ft)`,
     showarrow:false,font:{size:10,color:'#2c5666'}});
   const layout=BASE_LAYOUT({shapes,annotations});
   layout.xaxis=Object.assign({},layout.xaxis||{},{title:{text:'Y along length (ft)',font:{size:10}},range:[-10,L3+10]});
@@ -5586,25 +5687,35 @@ function renderWindDerived(s,g,ld){
   items.push({label:'Roof angle (sets the \\(C_N\\) coefficients)',
     tex:`\\theta = \\tan^{-1}(${s.slope}) = ${f(thetaDeg,2)}^{\\circ}\\qquad(\\text{${s.flow==='clear'?'clear':'obstructed'} wind flow, ASCE Fig. 27.3-4})`});
   items.push({h:'Net pressure coefficients and roof pressures'});
-  items.push({label:'Roof net pressure per zone', note:'\\(\\gamma=180^{\\circ}\\): wind up the slope toward the high side (windward = lower half), giving downward pressure. \\(\\gamma=0^{\\circ}\\): wind toward the low side (windward = upper half), giving suction',
+  if(thetaDeg<CN_THMIN) items.push({label:`Roof flatter than ${CN_THMIN}°: coefficients of θ = 0°`, note:'ASCE 7-16 Fig. 27.3-4 notes: linear interpolation is permitted between 7.5° and 45°; for θ less than 7.5° the load coefficients for 0° are used. Case A then acts downward and Case B upward, for both wind directions',
+    tex:`\\theta = ${f(thetaDeg,2)}^{\\circ} < 7.5^{\\circ}\\ \\Rightarrow\\ C_N(0^{\\circ})`});
+  items.push({label:'Roof net pressure per zone', note:'\\(\\gamma=180^{\\circ}\\): wind up the slope toward the high side (windward = lower half). \\(\\gamma=0^{\\circ}\\): wind toward the low side (windward = upper half). \\(+C_N\\) acts down on the roof, \\(-C_N\\) up',
     tex:`p = q_h\\,G\\,C_N`});
   ld.wcases.forEach(wc=>{
-    const dir = (wc.gamma===180)?'toward high side (up-slope, downward)':'toward low side (suction)';
+    const dir = `${windToWord(wc)}: ${windNetWord(wc)}`;
     items.push({label:`${wc.name}`, note:dir,
       tex:`C_{NW}=${f(wc.cnw,3)},\\ C_{NL}=${f(wc.cnl,3)}\\ \\Rightarrow\\ p_W=${f(wc.pW,2)},\\ p_L=${f(wc.pL,2)}\\ \\text{psf}`});
   });
   items.push({h:'Lateral wind — fascia (point load)'});
-  if(s.fasciaWindMode==='calc'){
-    const r=calcFasciaWind(s);
+  const fr0=s.fasciaWindMode==='calc'?calcFasciaWind(s):null;
+  if(fr0&&fr0.method==='parapet'){
+    items.push({label:'Fascia as an inverted parapet (ASCE 7-16 §27.3.2, §27.3.4)', note:`\\(\\theta = ${f(fr0.thetaDeg,2)}^{\\circ} \\le 5^{\\circ}\\) with fascia panels: \\(q_p = q_h\\), \\(GC_{pn} = +1.5\\) on the windward fascia and \\(-1.0\\) on the leeward fascia; both push the canopy along the wind`,
+      tex:`p_{lat} = q_h\\,(1.5) = ${f(fr0.qh,2)}\\cdot1.5 = ${f(fr0.p,1)}\\ \\text{psf (windward)},\\qquad p_{lat,lee} = q_h\\,(1.0) = ${f(fr0.pLee,1)}\\ \\text{psf (leeward)}`});
+  } else if(fr0){
+    const r=fr0;
     items.push({label:(r.method==='sign'
         ?'Fascia pressure (ASCE 7-16 §29.3, Fig. 29.3-1, solid sign)'
         :'Fascia pressure (ASCE 7-16 §29.4, Fig. 29.4-1, flat-sided, normal to face)'),
       note:(r.method==='sign'
         ?`aspect ratio \\(B/s = ${f(r.len,1)}/${f(r.depth,2)} = ${f(r.bs,2)}\\); clearance ratio \\(s/h = ${f(r.depth,2)}/${f(r.hTop,2)} = ${f(r.sh,3)}\\); \\(C_f\\) from Fig. 29.3-1`+(r.clamped?'; a ratio outside the table, clamped':'')
-        :`aspect ratio = fascia length (tributary \\(B\\)) / depth = \\(${f(r.len,1)}/${f(r.depth,2)} = ${f(r.hD,1)}\\); \\(C_f\\) interpolated at h/D = 1, 7, 25 \\(\\to\\) 1.3, 1.4, 2.0`+(r.clamped?'; aspect ratio outside 1–25, clamped':'')),
+        :`aspect ratio = fascia length (${is3D(s)?'full canopy length':'tributary \\(B\\)'}) / depth = \\(${f(r.len,1)}/${f(r.depth,2)} = ${f(r.hD,1)}\\); \\(C_f\\) interpolated at h/D = 1, 7, 25 \\(\\to\\) 1.3, 1.4, 2.0`+(r.clamped?'; aspect ratio outside 1–25, clamped':'')),
       tex:`p_{lat} = q_h\\,G\\,C_f = ${f(r.qh,1)}\\cdot${f(s.G,2)}\\cdot${f(r.cf,2)} = ${f(r.p,1)}\\ \\text{psf}\\quad(C_f=${f(r.cf,2)})`});
   }
-  items.push({label:'Fascia point load at the roof tip', note:'depth × pressure × tributary width',
+  if(!fr0 && thetaDeg<=PARAPET_THMAX) items.push({label:'Check of the entered fascia pressure', note:'ASCE 7-16 §27.3.2: a free roof with θ ≤ 5° and fascia panels takes the fascia as an inverted parapet, 1.5 q_h windward plus 1.0 q_h leeward (§27.3.4). The entered pressure is applied to the windward fascia only; switch to Calculate to apply both',
+    tex:`2.5\\,q_h = ${f(2.5*s.q_h,1)}\\ \\text{psf on the two fascias}\\quad\\text{vs}\\quad p_{lat} = ${f(s.p_lat,1)}\\ \\text{psf entered}`});
+  if(ld.F_fasciaLee>1e-6) items.push({label:'Leeward fascia point load at the other roof tip', note:'same depth and tributary width',
+    tex:`F_{fascia,lee} = d_f\\,p_{lat,lee}\\,B = ${f(s.d_roof,2)}\\cdot${f(fr0.pLee,1)}\\cdot${f(B,1)} = ${f(ld.F_fasciaLee*1000,0)}\\ \\text{lbf} = ${f(ld.F_fasciaLee,3)}\\ \\text{kip}`});
+  items.push({label:(ld.F_fasciaLee>1e-6?'Windward fascia':'Fascia')+' point load at the roof tip', note:'depth × pressure × tributary width',
     tex:`F_{fascia} = d_f\\,p_{lat}\\,B = ${f(s.d_roof,2)}\\cdot${f(s.p_lat,1)}\\cdot${f(B,1)} = ${f(ld.F_fascia*1000,0)}\\ \\text{lbf} = ${f(ld.F_fascia,3)}\\ \\text{kip}`});
   items.push({h:'Lateral wind — column drag (linear load)'});
   if(s.colWindMode==='calc'){
@@ -5622,7 +5733,7 @@ function renderWindDerived(s,g,ld){
       const r=calcScreenWind(s);
       items.push({label:'Windscreen treated as a sign (ASCE 7-16 §29.3)', note:'the perforated screen is evaluated as a sign: \\(C_f\\) from Fig. 29.3-1, reduced for openings per §29.3.1',
         tex:`p_{scr} = q_h\\,G\\,C_{f,\\text{eff}}`});
-      items.push({label:'Sign geometry', note:'\\(B\\) = tributary width, \\(s\\) = screen band height, \\(h\\) = height of screen top above grade. \\(B/s\\) is the aspect ratio and \\(s/h\\) the clearance ratio used in Fig. 29.3-1',
+      items.push({label:'Sign geometry', note:(is3D(s)?'\\(B\\) = full canopy length':'\\(B\\) = tributary width')+', \\(s\\) = screen band height, \\(h\\) = height of screen top above grade. \\(B/s\\) is the aspect ratio and \\(s/h\\) the clearance ratio used in Fig. 29.3-1',
         tex:`\\frac{B}{s}=\\frac{${f(r.B,1)}}{${f(r.sH,2)}}=${f(r.bs,2)},\\qquad \\frac{s}{h}=\\frac{${f(r.sH,2)}}{${f(r.hTop,2)}}=${f(r.sh,2)}`});
       if(!r.isOpenSign){
         items.push({label:'Force coefficient (Fig. 29.3-1, solid sign)', note:'interpolated at the ratios above'+((r.bsClamped||r.shClamped)?'; a ratio was outside the tabulated range and was clamped to the nearest value':''),
@@ -5633,12 +5744,12 @@ function renderWindDerived(s,g,ld){
           tex:`A_{net} = \\varepsilon\\,A_{gross} = ${f(r.eps,3)}\\,A_{gross}`});
         items.push({label:'Force coefficient (Fig. 29.4-2, flat-sided members)', note:`stepped by \\(\\varepsilon\\): \\(\\varepsilon<0.1\\to2.0\\), \\(0.1\\le\\varepsilon<0.3\\to1.8\\), \\(0.3\\le\\varepsilon\\le0.7\\to1.6\\)`,
           tex:`C_{f,\\text{open}} = ${f(r.cfOpen,2)} \\quad (\\varepsilon = ${f(r.eps,2)})`});
-        items.push({label:'Design pressure (net-area force basis)', note:`gust-effect factor \\(G=${f(s.G,2)}\\) (§26.9). The equivalent uniform pressure on the gross band delivers the net-area force \\(q_h G C_{f,\\text{open}} A_{net}\\)`,
+        items.push({label:'Design pressure (net-area force basis)', note:`gust-effect factor \\(G=${f(s.G,2)}\\) (§26.11). The equivalent uniform pressure on the gross band delivers the net-area force \\(q_h G C_{f,\\text{open}} A_{net}\\)`,
           tex:`p_{scr} = q_h\\,G\\,C_{f,\\text{open}}\\,\\varepsilon = ${f(r.qh,1)}\\cdot${f(s.G,2)}\\cdot${f(r.cfOpen,2)}\\cdot${f(r.eps,3)} = ${f(r.p,1)}\\ \\text{psf}`});
       } else {
         items.push({label:'Reduction for openings (§29.3.1)', note:`\\(${f(r.pctOpen,0)}\\%\\) open \\(\\le 30\\%\\) \\(\\Rightarrow\\) \\(\\varepsilon = ${f(r.eps,3)} \\ge 0.70\\): solid (closed) sign. \\(C_f\\) is reduced for the openings and applied over the GROSS area.`,
           tex:`C_{f,\\text{eff}} = C_{f,\\text{solid}}\\,[\\,1-(1-\\varepsilon)^{1.5}\\,] = ${f(r.cfSolid,2)}\\,(${f(r.redux,3)}) = ${f(r.cfEff,2)}`});
-        items.push({label:'Design pressure', note:`gust-effect factor \\(G=${f(s.G,2)}\\) (§26.9), on the gross screen area`,
+        items.push({label:'Design pressure', note:`gust-effect factor \\(G=${f(s.G,2)}\\) (§26.11), on the gross screen area`,
           tex:`p_{scr} = q_h\\,G\\,C_{f,\\text{eff}} = ${f(r.qh,1)}\\cdot${f(s.G,2)}\\cdot${f(r.cfEff,2)} = ${f(r.p,1)}\\ \\text{psf}`});
       }
     } else {
@@ -5664,12 +5775,14 @@ function drawKeyDiagram(){
     if(!t.line) return Object.assign({},t,{opacity:0.4});
     return Object.assign({},t,{line:Object.assign({},t.line,{width:2,color:'#b9c6cf'}),opacity:0.7});
   });
-  // node markers + numbers
-  const nx=mesh.nodes.map(n=>n.x), nz=mesh.nodes.map(n=>n.z);
+  // node markers + numbers (the shown frame's nodes only: in 3D every frame projects onto the same points)
+  const used=new Set(); mesh.elements.forEach(e=>{ used.add(e.n1); used.add(e.n2); });
+  const kn=mesh.nodes.filter(n=>used.has(n.id));
+  const nx=kn.map(n=>n.x), nz=kn.map(n=>n.z);
   traces.push({x:nx,y:nz,mode:'markers',marker:{size:5,color:COL.ink},
-    text:mesh.nodes.map(n=>`node ${n.id}`),hoverinfo:'text'});
+    text:kn.map(n=>`node ${n.id}`),hoverinfo:'text'});
   const anns=[];
-  mesh.nodes.forEach(n=>anns.push({x:n.x,y:n.z,text:`${n.id}`,showarrow:false,
+  kn.forEach(n=>anns.push({x:n.x,y:n.z,text:`${n.id}`,showarrow:false,
     font:{size:8,color:COL.ink},yshift:8,xshift:-2}));
   // element numbers (boxed) at element midpoints
   mesh.elements.forEach(e=>{
@@ -5708,9 +5821,9 @@ function memberStats(load){
 function statsTableHTML(load){
   const rows=memberStats(load);
   if(!rows.length) return '';
-  const cell=(o)=>`${uForce(o.max)}/${uForce(o.min)}`;
-  const mcell=(o)=>`${uMom(o.max)}/${uMom(o.min)}`;
-  let h=`<table style="border-collapse:collapse;font-size:8.5px;line-height:1.25;background:rgba(255,255,255,0.86);border:1px solid #d4cfc4">
+  const cell=(o)=>`${uForce(o.max)} / ${uForce(o.min)}`;
+  const mcell=(o)=>`${uMom(o.max)} / ${uMom(o.min)}`;
+  let h=`<table style="border-collapse:collapse;width:100%;font-size:10px;line-height:1.3;border:1px solid #d4cfc4">
     <thead><tr style="color:#6a665d">
       <th style="padding:1px 4px;text-align:left">mem</th>
       <th style="padding:1px 4px;text-align:right;color:${COL.moss}">M max/min</th>
@@ -5725,22 +5838,18 @@ function statsTableHTML(load){
       <td style="padding:1px 4px;text-align:right;font-family:var(--mono)">${cell(r.N)}</td>
     </tr>`;
   });
-  h+=`</tbody></table><div style="font-size:7.5px;color:#6a665d;margin-top:1px">${uMomLbl()} / ${uForceLbl()}</div>`;
+  h+=`</tbody></table><div style="font-size:9px;color:#6a665d;margin-top:1px">${uMomLbl()} / ${uForceLbl()}</div>`;
   return h;
 }
-// Strictly pasted MIDAS node values, straight segments node-to-node (no analytic infill).
+// Values at the element ends, joined by straight lines (no analytic infill). Only the shown frame's own rafter and
+// columns; both sides of a joint are kept, so the diagrams step where a column, purlin or point load comes in.
 function comboPoints(load, field){
-  const mesh=resultsMesh();
-  const nodePos={}; mesh.nodes.forEach(n=>nodePos[n.id]={x:n.x,z:n.z});
-  const beamElIds=new Set(mesh.elements.filter(e=>e.member==='beam').map(e=>e.id));
-  const beamPts=[],colPts=[];
-  RESULT_ROWS.filter(r=>r.load===load && r.node!=null && nodePos[r.node]).forEach(r=>{
-    const p={pos:nodePos[r.node],val:r[field],node:r.node};
-    if(beamElIds.has(r.elem)) beamPts.push(p); else colPts.push(p);
-  });
-  const dedupe=arr=>{const m={};arr.forEach(p=>{const k=p.node;if(!m[k]||Math.abs(p.val)>Math.abs(m[k].val))m[k]=p;});return Object.values(m);};
-  return {beam:dedupe(beamPts).sort((a,b)=>a.pos.x-b.pos.x),
-          cols:dedupe(colPts).sort((a,b)=>a.pos.z-b.pos.z), mesh};
+  const mesh=resultsMesh(), byId=new Map(mesh.elements.map(e=>[e.id,e])), nodePos={}; mesh.nodes.forEach(n=>nodePos[n.id]={x:n.x,z:n.z});
+  const ends=new Map();                       // element|node -> value (largest magnitude if a load has several rows, as a max/min envelope)
+  RESULT_ROWS.forEach(r=>{ if(r.load!==load || r.node==null || !nodePos[r.node] || !byId.has(r.elem)) return;
+    const k=r.elem+'|'+r.node, o=ends.get(k); if(!o||Math.abs(r[field])>Math.abs(o.val)) ends.set(k,{pos:nodePos[r.node],val:r[field],node:r.node,e:byId.get(r.elem)}); });
+  const pts=[...ends.values()], along=(list,ax,mid)=>list.sort((p,q)=>(p.e[mid]-q.e[mid])||(p.pos[ax]-q.pos[ax]));
+  return {beam:along(pts.filter(p=>p.e.member==='beam'),'x','xm'), cols:along(pts.filter(p=>/^col\d/.test(p.e.member)),'z','zm'), mesh};
 }
 function diagramTracesFor(load, field, color, fillc, kRef){
   // returns {traces, peak} drawing one field (moment or shear) offset from the members
@@ -5758,7 +5867,7 @@ function diagramTracesFor(load, field, color, fillc, kRef){
       hoverinfo:'skip'});
   }
   g.colX.forEach(cx=>{
-    const seg=cols.filter(p=>Math.abs(p.pos.x-cx)<0.5).sort((a,b)=>a.pos.z-b.pos.z);
+    const seg=cols.filter(p=>Math.abs(p.pos.x-cx)<0.5);
     if(!seg.length)return;
     const dx=seg.map(p=>cx+p.val*k), dz=seg.map(p=>p.pos.z);
     const fx=[cx,...dx,cx], fz=[seg[0].pos.z,...dz,seg[seg.length-1].pos.z];
@@ -5790,7 +5899,7 @@ function drawResultsPlot(){
     cell.style.position='relative';
     cell.innerHTML=`<div style="font-size:11.5px;font-weight:600;margin:0 0 2px 4px">${ld}</div>`
       +`<div id="${id}" style="height:280px"></div>`
-      +`<div style="position:absolute;top:22px;left:6px;z-index:5;pointer-events:none">${statsTableHTML(ld)}</div>`;
+      +`<div style="padding:0 4px;overflow-x:auto">${statsTableHTML(ld)}</div>`;
     grid.appendChild(cell);
     const base=structureTraces(g,s).map(t=>{
       if(!t.line) return Object.assign({},t,{opacity:0.4});
@@ -5838,6 +5947,7 @@ function midasData(){
       const lng=full.is3D;
       return {ci:all?g.ci:ci,fj:full.is3D?(all?g.fj:fj):null,label:g.label,x:c.x,reaction:Object.assign({N:g.N.v,V:g.V.v,M:g.M.v},lng?{VL:g.VL.v,ML:g.ML.v}:{}),
         member:Object.assign({N:-g.N.v,V:-g.V.v,M:-g.M.v},lng?{VL:-g.VL.v,ML:-g.ML.v}:{}),
+        up:g.U, comp:g.C,
         gov:Object.assign({N:g.N.load,V:g.V.load,M:g.M.load},lng?{VL:g.VL.load,ML:g.ML.load}:{})};
     });
   }
@@ -5855,7 +5965,8 @@ function buildReactTableInto(divId,data,isGov){
   data.forEach(d=>{
     const lbl=d.label||`Col ${d.ci+1}`;
     if(!d.reaction){h+=`<tr><td>${lbl}</td><td colspan="${lng?8:6}" style="color:var(--rust)">no base-element row found for this case</td></tr>`;return;}
-    const govNote=(isGov&&d.gov)?`<br><span class="sm">N:${d.gov.N} · V:${d.gov.V} · M:${d.gov.M}${lng?` · V<sub>long</sub>:${d.gov.VL} · M<sub>long</sub>:${d.gov.ML}`:''}</span>`:'';
+    const upTxt=(isGov&&d.up)?(d.up.v<0?`<br><span class="sm" style="color:var(--rust);font-weight:600">Net uplift ${uForce(d.up.v)} ${fl}: ${d.up.load}</span>`:'<br><span class="sm">No net uplift in any strength combination</span>'):'';
+    const govNote=(isGov&&d.gov)?`<br><span class="sm">N:${d.gov.N} · V:${d.gov.V} · M:${d.gov.M}${lng?` · V<sub>long</sub>:${d.gov.VL} · M<sub>long</sub>:${d.gov.ML}`:''}</span>${upTxt}`:'';
     h+=`<tr><td>${lbl} (x=${f(d.x,1)}′)${govNote}</td>`+
        `<td>${uForce(d.member.N)}</td><td>${uForce(d.member.V)}</td><td>${uMom(d.member.M)}</td>`+
        `<td style="color:#1d4e6b">${uForce(d.reaction.N)}</td><td style="color:#1d4e6b">${uForce(d.reaction.V)}</td><td style="color:#1d4e6b">${uMom(d.reaction.M)}</td>`+
@@ -5884,7 +5995,7 @@ function drawFBDInto(plotId,data){
   const byRow=[]; const frames=[...new Set(ok.map(d=>d.fj))];
   if(frames.length>1 && frames[0]!=null) frames.forEach(fj=>byRow.push(ok.filter(d=>d.fj===fj)));
   else for(let i=0;i<ok.length;i+=4) byRow.push(ok.slice(i,i+4));
-  const W=360, H=lng?346:312, cols=Math.max(...byRow.map(r=>r.length));
+  const W=360, H=(lng?346:312)+(ok.some(d=>d.up)?16:0), cols=Math.max(...byRow.map(r=>r.length));
   // base elevation and length of each column; bases step down by elevation within a row
   // (the drawing scale caps the largest step at 48 px; the column top stays level)
   const gm=computeModel(state).geom, zOf=d=>gm.colBaseF[d.fj!=null?d.fj:0][d.ci], hOf=d=>gm.colHF[d.fj!=null?d.fj:0][d.ci];
@@ -5952,10 +6063,11 @@ function drawFBDInto(plotId,data){
       svg+=T(cx+40,my+6,`N ${uForce(Mf.N)}`,{s:11,c:RED,a:'start'})+T(cx+40,my+22,`M ${uMom(Mf.M)}`,{s:11,c:RED,a:'start'})+T(cx-20,my+36,`V ${uForce(Mf.V)}`,{s:11,c:RED,a:'end'});
     }
     // out-of-plane (3D) and governing combinations
-    let ly=oy+Hc-(lng?56:34);
+    let ly=oy+Hc-(lng?56:34)-(d.up?16:0);
     if(lng){ svg+=T(cx,ly,`V long = ${uForce(R.VL||0)} ${fu} · M long = ${uMom(R.ML||0)} ${mu}`,{s:12,c:BLUE}); ly+=16;
       svg+=T(cx,ly,'out of plane: along the canopy length',{s:10,c:MUTED}); ly+=18; }
     if(d.gov) svg+=T(cx,ly,`N: ${d.gov.N} · V: ${d.gov.V} · M: ${d.gov.M}`,{s:10.5,c:MUTED});
+    if(d.up) svg+=T(cx,ly+16,d.up.v<0?`Net uplift: ${uForce(d.up.v)} ${fu} (${d.up.load})`:'No net uplift',{s:11.5,w:d.up.v<0?700:400,c:d.up.v<0?RED:MUTED});
     svg+=`</g>`;
   }));
   svg+='</svg>';
@@ -6109,7 +6221,7 @@ function drawWhole(mesh){
   const gd=document.getElementById('plotWhole'), cam=(gd._fullLayout&&gd._fullLayout.scene&&gd._wsDiag===diag)?gd._fullLayout.scene.camera:null;
   Plotly.purge(gd); gd._wsDiag=diag;
   Plotly.newPlot(gd,traces,{paper_bgcolor:'rgba(0,0,0,0)',margin:{l:0,r:0,t:0,b:0},showlegend:false,annotations:ann,hoverlabel:{font:{size:wsTxtSize()}},
-    scene:Object.assign(diag?{aspectmode:'data'}:{aspectmode:'manual',aspectratio:{x:xr/mr,y:yr/mr,z:zr/mr}},{camera:cam||{eye:diag?{x:1.45,y:-1.6,z:0.85}:{x:0.95,y:-1.05,z:0.55}},
+    scene:Object.assign(diag?{aspectmode:'data'}:{aspectmode:'manual',aspectratio:{x:1.35*xr/mr,y:1.35*yr/mr,z:1.35*zr/mr}},{camera:cam||{eye:diag?{x:1.45,y:-1.6,z:0.85}:{x:0.95,y:-1.05,z:0.5},center:{x:0,y:0.02,z:diag?0:-0.14}},
       xaxis:{title:'X (ft)'},yaxis:{title:'Y (ft)'},zaxis:{title:'Z (ft)'}})},PLOT_CFG);
 }
 // MIDAS-style force diagrams on every member: ordinates offset along the member's local z
@@ -6667,8 +6779,8 @@ function buildReactAllTable(){
   wrap.style.display='block';
   const fl=uForceLbl(), ml=uMomLbl();
   const cell=(o,fn)=>`${fn(o.v)}<br><span class="sm">${o.load}</span>`;
-  let h=`<table class="rpt"><thead><tr><th>Support</th><th>N (${fl})</th><th>V (${fl})</th><th>M (${ml})</th><th>V<sub>long</sub> (${fl})</th><th>M<sub>long</sub> (${ml})</th></tr></thead><tbody>`;
-  midasGoverningAll().forEach(g=>{ h+=`<tr><td>${g.label}</td><td>${cell(g.N,uForce)}</td><td>${cell(g.V,uForce)}</td><td>${cell(g.M,uMom)}</td><td>${cell(g.VL,uForce)}</td><td>${cell(g.ML,uMom)}</td></tr>`; });
+  let h=`<table class="rpt"><thead><tr><th>Support</th><th>N, compression (${fl})</th><th>N, net uplift (${fl})</th><th>V (${fl})</th><th>M (${ml})</th><th>V<sub>long</sub> (${fl})</th><th>M<sub>long</sub> (${ml})</th></tr></thead><tbody>`;
+  midasGoverningAll().forEach(g=>{ h+=`<tr><td>${g.label}</td><td>${cell(g.C,uForce)}</td><td${g.U.v<0?' style="color:var(--rust);font-weight:600"':''}>${g.U.v<0?cell(g.U,uForce):'none'}</td><td>${cell(g.V,uForce)}</td><td>${cell(g.M,uMom)}</td><td>${cell(g.VL,uForce)}</td><td>${cell(g.ML,uMom)}</td></tr>`; });
   document.getElementById('reactAllTable').innerHTML=h+'</tbody></table>';
 }
 function refreshReactionPanel(){
@@ -6738,9 +6850,19 @@ function validateInputs(){
   // ASCE 7-16 Fig. 27.3-4 is stated for 0.25 <= h/L <= 1.0, with L the horizontal roof width across the frame
   { const h=roofMeanHeight(s), Lw=totalLength(s);
     if(Lw>0 && (h/Lw<0.25 || h/Lw>1.0)) msgs.push(`h/L = ${f(h,1)}/${f(Lw,1)} = ${(h/Lw).toFixed(2)} (L = horizontal roof width across the frame) is outside 0.25–1.0, the range stated for ASCE 7-16 Fig. 27.3-4. Confirm the free-roof C_N values apply to this canopy.`); }
+  // limits of the load provisions used
+  { const th=Math.atan(s.slope)*180/Math.PI, nz=[];
+    if(+s.p_lat>0 && +s.p_lat<16) nz.push(`fascia ${f(s.p_lat,1)} psf`);
+    if(+s.p_col>0 && +s.p_col<16) nz.push(`columns ${f(s.p_col,1)} psf`);
+    if(s.screen!=='none' && +s.p_screen>0 && +s.p_screen<16) nz.push(`windscreen ${f(s.p_screen,1)} psf`);
+    if(nz.length) msgs.push(`Wind pressure below 16 psf (${nz.join(', ')}): ASCE 7-16 §27.1.5 and §29.7 set a minimum design wind load of 16 psf on the projected area.`);
+    if(+s.SL<20) msgs.push(`The roof snow load (${f(+s.SL,1)} psf) is below 20 psf. Roof live load is not in this tool's combinations; the ordinary roof live load of ASCE 7-16 Table 4.3-1 is 20 psf before reduction (§4.8) and may govern over snow.`);
+    if(s.fasciaWindMode!=='calc' && th<=PARAPET_THMAX && +s.d_roof>0 && +s.p_lat<2.5*(+s.q_h||0)-0.05) msgs.push(`Entered fascia pressure ${f(s.p_lat,1)} psf: for a free roof at θ ≤ 5° with fascia panels, ASCE 7-16 §27.3.2 treats the fascia as an inverted parapet, 1.5q_h windward + 1.0q_h leeward = ${f(2.5*s.q_h,1)} psf in total. Set the fascia wind to Calculate to apply it.`);
+    if(roofMeanHeight(s)>60) msgs.push(`Mean roof height ${f(roofMeanHeight(s),1)} ft is above 60 ft, beyond the K_z table of this tool.`);
+  }
   const el=document.getElementById('globalWarn');
   if(el){
-    if(msgs.length){ el.style.display='block'; el.innerHTML='<b>⚠ Check inputs:</b> '+msgs.join(' '); }
+    if(msgs.length){ el.style.display='block'; el.innerHTML='<b>⚠ Check inputs</b>'+(msgs.length>1?`<ul style="margin:4px 0 0 18px">${msgs.map(m=>`<li>${m}</li>`).join('')}</ul>`:': '+msgs[0]); }
     else el.style.display='none';
   }
   return msgs.length===0;
@@ -6749,6 +6871,8 @@ function recompute(){
   sync3DTrib();
   updateCfgTag();
   validateInputs();
+  applySnowCalc();   // slope and risk category change C_s, I_s and the §7.3.4 minimum (entered loads are only checked)
+  ['snowRisk','windRisk'].forEach(id=>{ const el=document.getElementById(id); if(el&&el.value!==state.riskCat) el.value=state.riskCat; });
   if(state.windMode==='calc') applyWindCalc();   // keep qh + meanH drift check current
   if(state.screenWindMode==='calc') applyScreenWindCalc();
   if(state.colWindMode==='calc') applyColWindCalc();
@@ -6760,11 +6884,10 @@ function recompute(){
   if(document.getElementById('anaStatus')) renderAnaPanel();
   renderMCTPreview(text);
   // mesh stats
-  const beamN=mesh.elements.filter(e=>e.member==='beam').length;
-  const colN=mesh.elements.filter(e=>e.member!=='beam').length;
+  const secN=k=>mesh.elements.filter(e=>+e.sec===k).length, m3=is3D(state);
   const statHtml=`<span class="stat">nodes <b style="color:var(--rust)">${mesh.nodes.length}</b></span>`+
     `<span class="stat">elements <b style="color:var(--steel)">${mesh.elements.length}</b></span>`+
-    `<span class="stat">beam <b>${beamN}</b></span><span class="stat">columns <b>${colN}</b></span>`;
+    `<span class="stat">rafter${m3?'s':''} <b>${secN(2)}</b></span><span class="stat">columns <b>${secN(1)}</b></span>`+(m3?`<span class="stat">eave beams <b>${secN(3)}</b></span>${secN(4)?`<span class="stat">purlins <b>${secN(4)}</b></span>`:''}`:'');
   const ms=document.getElementById('meshStats'); if(ms)ms.innerHTML=statHtml;
   const mctS=document.getElementById('mctStats'); if(mctS)mctS.innerHTML=statHtml+`<span class="stat">load cases <b>${2+computeModel(state).loads.wcases.length+(computeModel(state).loads.lcases||[]).length}</b></span><span class="stat">combos <b>${lrfdCombos(computeModel(state).loads.wcases.concat(computeModel(state).loads.lcases||[])).length} + env</b></span>`;
   document.getElementById('meshTag').textContent=`${mesh.nodes.length} nodes · ${mesh.elements.length} elements`;
@@ -6966,7 +7089,7 @@ const dxfMarkOf = (j, i) => `${j + 1}${dxfLetter(i)}`;
 /* ---------- 1: cover, sheet index, general notes ---------- */
 function dxfCover(D, C) { const h = D.h, l = D.layer('ANNO-TEXT', 7), tb = D.layer('TABL', 7), s = C.s, mt = dxfMeta();
   const notes = [
-    'DESIGN PER ASCE 7-16 (LOADS) AND AISC 360 (STEEL). THE STRUCTURE WAS ANALYZED IN MIDAS CIVIL FROM THE MODEL GENERATED BY THIS TOOL; SEE THE DESIGN LOADS SHEET.',
+    'DESIGN PER ASCE 7-16 (LOADS) AND AISC 360 (STEEL). ' + (RES_SRC === 'app' ? 'THE STRUCTURE WAS ANALYZED WITH THE LINEAR ELASTIC ANALYSIS OF THIS TOOL' : 'THE STRUCTURE WAS ANALYZED IN MIDAS CIVIL FROM THE MODEL GENERATED BY THIS TOOL') + '; SEE THE DESIGN LOADS SHEET.',
     `STRUCTURAL STEEL: SECTIONS PER AISC 15TH ED. SHAPES DATABASE. E = ${s.E_ksi} KSI, DENSITY ${s.density_pcf} PCF. SPECIFY ASTM GRADES ON THE CONTRACT DRAWINGS.`,
     C.three ? `COLUMN BASES ARE FIXED. THE COLUMNS ACT AS CANTILEVERS FOR WIND ALONG THE LENGTH; NO BRACING IS PROVIDED. COLUMN-TO-BEAM CONNECTIONS ARE ${s.beamConnect === 'pinned' && nCols(s) > 1 ? 'PINNED' : 'MOMENT (FIXED)'}.${releaseSummary3D(s).length ? ' ' + releaseSummary3D(s).join('; ').toUpperCase() + '.' : ''}`
       : `COLUMN BASES ARE ${s.baseFixity.toUpperCase()}. COLUMN-TO-BEAM CONNECTIONS ARE ${s.beamConnect === 'pinned' ? 'PINNED' : 'MOMENT (FIXED)'}.`,
@@ -6982,7 +7105,7 @@ function dxfCover(D, C) { const h = D.h, l = D.layer('ANNO-TEXT', 7), tb = D.lay
         : `SINGLE FRAME, ${C.nC} COLUMN${C.nC > 1 ? 'S' : ''}, ${dxfFI(C.g.L * 12)} ROOF, SLOPE ${s.slope} (${f(C.g.theta * 180 / Math.PI, 1)} DEG.), ${s.baseFixity.toUpperCase()} COLUMN BASES`); },
     () => dxfTable(D, tb, 0, 0, ['SHEET', 'TITLE'], C.list.map((x, i) => [String(dxfSheetNo(i + 1) || i + 1), x]), 'SHEET INDEX'),
     () => { if (C.paper === 'B' && revs.length) return;   // B sheets: the revisions are in the title block
-      dxfTable(D, tb, 0, 0, ['REV.', 'DATE', 'DESCRIPTION', 'BY'], revs.length ? revs.map(r => [r[0] || '', r[1] || '', dxfStr(r.slice(2).join(' ')).toUpperCase(), dxfStr(mt.by)]) : [['0', mt.date, 'ISSUED FROM CANOPY MCT GENERATOR', dxfStr(mt.by)], ['', '', '', ''], ['', '', '', '']], 'REVISIONS'); },
+      dxfTable(D, tb, 0, 0, ['REV.', 'DATE', 'DESCRIPTION', 'BY'], revs.length ? revs.map(r => [r[0] || '', r[1] || '', dxfStr(r.slice(2).join(' ')).toUpperCase(), dxfStr(mt.by)]) : [['0', mt.date, 'ISSUED FROM STEEL CANOPY DESIGNER', dxfStr(mt.by)], ['', '', '', ''], ['', '', '', '']], 'REVISIONS'); },
     () => dxfNotes(D, l, 0, 0, 'GENERAL NOTES', notes, C.paper === 'B' ? 60 : 80)]);
 }
 /* ---------- 2: roof framing plan (3D). Drawing x = Y along the length, drawing y = X across the frame ---------- */
@@ -6997,9 +7120,10 @@ function dxfPlan(D, C) { const h = D.h, g = C.g, X = v => v * 12, L = g.L, L3 = 
   C.ys.forEach((y, j) => { D.line(ly.gr, X(y), -ext, X(y), X(L) + ext, cl); dxfBubble(D, ly.gr, X(y), X(L) + ext + 1.3 * h, String(j + 1)); dxfBubble(D, ly.gr, X(y), -ext - 1.3 * h, String(j + 1)); });
   g.colX.forEach((cx, i) => { D.line(ly.gr, -ext, X(cx), X(L3) + ext, X(cx), cl); dxfBubble(D, ly.gr, -ext - 1.3 * h, X(cx), dxfLetter(i)); dxfBubble(D, ly.gr, X(L3) + ext + 1.3 * h, X(cx), dxfLetter(i)); });
   // dimensions
-  D.chainH(ly.d, [0, ...C.ys, L3].map(X), -ext - 6 * h, 0); D.dimH(ly.d, 0, X(L3), -ext - 10 * h, 0, 'OVERALL <>');
-  D.chainV(ly.d, [0, ...g.colX, L].map(X), -ext - 6 * h, 0); D.dimV(ly.d, 0, X(L), -ext - 10 * h, 0, 'OVERALL <>');
-  if (C.purl.length) D.chainV(ly.d, C.lay.map(l => X(l.x)), X(L3) + ext + 7 * h, X(L3));
+  const out = -ext - 2.9 * h, outR = X(L3) + ext + 2.9 * h;   // extension lines start outside the grid bubbles; lines with no bubble run back to the roof
+  D.chainH(ly.d, [0, ...C.ys, L3].map(X), -ext - 6 * h, out); D.dimH(ly.d, 0, X(L3), -ext - 10 * h, out, 'OVERALL <>'); [0, X(L3)].forEach(x => D.line(ly.d, x, -lb / 2 - 0.6 * h, x, out));
+  D.chainV(ly.d, [0, ...g.colX, L].map(X), -ext - 6 * h, out); D.dimV(ly.d, 0, X(L), -ext - 10 * h, out, 'OVERALL <>'); [0, X(L)].forEach(y => D.line(ly.d, -0.6 * h, y, out, y));
+  if (C.purl.length) { D.chainV(ly.d, C.lay.map(l => X(l.x)), X(L3) + ext + 7 * h, outR); C.lay.forEach(l => { if (!g.colX.some(cx => Math.abs(X(cx) - X(l.x)) < 3 * h)) D.line(ly.d, X(L3) + 0.6 * h, X(l.x), outR, X(l.x)); }); }
   // labels
   const y1 = C.ys[0], xm = C.ys.length > 1 ? (C.ys[0] + C.ys[1]) / 2 : C.ys[0] + 1;
   C.lay.forEach((ln, i) => { const nm = ln.kind === 'purlin' ? `PURLIN ${C.s.purlinSect}` : `${ln.kind.toUpperCase()} BEAM ${s.longSect}`;
@@ -7058,15 +7182,16 @@ function dxfFrameOne(D, C, fj) { const h = D.h, g = C.g, X = v => v * 12, s = C.
   if (C.lay.length > 2) { const zt = Math.max(zA(0), zA(L)) + bd + 4 * h; D.chainH(ly.d, C.lay.map(l => X(l.x)), zt, Math.max(zA(0), zA(L)) + bd / 2); }
   // dimensions along the bottom, slope symbol, tip elevations, labels
   D.chainH(ly.d, [0, ...g.colX, L].map(X), zMin - 6 * h, zMin); D.dimH(ly.d, 0, X(L), zMin - 10 * h, zMin, 'OVERALL <>');
-  D.text(ly.t, -nx - 0.4 * h, zA(0) - nz - 1.4 * h, 0.9 * h, `CL BEAM ${dxfEl(g.yStart)}`, 2); D.text(ly.t, X(L) + 0.6 * h, zA(L) + 0.2 * h, 0.9 * h, `CL BEAM ${dxfEl(g.yEnd)}`);
+  D.text(ly.t, -nx - 0.4 * h, zA(0) - nz - 1.4 * h, 0.9 * h, `CL BEAM ${dxfEl(g.yStart)}`, 2); D.text(ly.t, X(L) + (C.lay.length ? C.lp.b / 2 : 0) + 0.6 * h, zA(L) + 0.2 * h, 0.9 * h, `CL BEAM ${dxfEl(g.yEnd)}`);
   if (s.slope > 1e-6) { const st = [0, ...g.colX, L]; let bi = 0; for (let i = 1; i < st.length - 1; i++) if (st[i + 1] - st[i] > st[bi + 1] - st[bi]) bi = i;
     const run = 12 * h, x0 = X((st[bi] + st[bi + 1]) / 2) - run / 2, z0 = Math.max(zA(0), zA(L)) + bd + (C.lay.length > 2 ? 7 : 3) * h, rise = run * s.slope;
     D.line(ly.t, x0, z0, x0 + run, z0); D.line(ly.t, x0 + run, z0, x0 + run, z0 + rise); D.line(ly.t, x0, z0, x0 + run, z0 + rise);
     D.text(ly.t, x0 + run / 2, z0 - 1.2 * h, 0.9 * h, '12', 1); D.text(ly.t, x0 + run + 0.4 * h, z0 + rise / 2 - 0.45 * h, 0.9 * h, dxfFrac(12 * s.slope, 16)); }
-  D.text(ly.t, X(L) * 0.3 - sn * (bd / 2 + 1.2 * h), zA(L * 0.3) + c * (bd / 2) + 0.6 * h, 0.9 * h, `ROOF BEAM ${s.beamSect}`, 1, th * 180 / Math.PI);
+  { const st = [0, ...g.colX, L]; let bi = 0; for (let i = 1; i < st.length - 1; i++) if (st[i + 1] - st[i] > st[bi + 1] - st[bi]) bi = i;   // under the beam, in its widest clear length
+    const xm = st[bi] + (st[bi + 1] - st[bi]) * 0.55; D.text(ly.t, X(xm) + sn * (bd / 2 + 1.7 * h), zA(xm) - c * (bd / 2 + 1.7 * h), 0.9 * h, `ROOF BEAM ${s.beamSect}`, 1, th * 180 / Math.PI); }
   { const xl = X(g.colX[C.nC - 1]) + cd / 2 + 1.6 * h, i = C.nC - 1; D.text(ly.t, xl, (colBase[i] * 12 + zA(g.colX[i])) / 2, 0.9 * h, `COLUMN ${s.colSect}${C.nC > 1 ? ' (TYP.)' : ''}`, 1, 90); }
   if (C.lay.length) { const pl = C.lay.find(l => l.kind === 'purlin'); if (pl) D.text(ly.t, X(pl.x), zA(pl.x) + (bd / 2) / c + C.pp.d + 0.6 * h, 0.9 * h, `PURLIN ${s.purlinSect}`, 1);
-    D.text(ly.t, X(0), zA(0) + (bd / 2) / c + 0.6 * h, 0.9 * h, `EAVE ${s.longSect}`, 0); }
+    D.text(ly.t, X(0) - C.lp.b / 2 - 0.6 * h, zA(0) + (bd / 2) / c - C.lp.d / 2 - 0.4 * h, 0.9 * h, `EAVE ${s.longSect}`, 2); }
   const top = Math.max(g.yStart, g.yEnd) * 12 + bd + 16 * h;
   D.text(ly.t, -6 * h, top + 2 * h, 1.6 * h, C.three ? `SECTION ${fj + 1} - FRAME ${fj + 1}` : 'FRAME ELEVATION');
   D.text(ly.t, -6 * h, top, 0.9 * h, `${C.three ? `AT Y = ${dxfFI(X(C.ys[fj]))} FROM THE FRONT EDGE, ` : ''}LOOKING ALONG +Y. W.P. = WORK POINT AT ROOF BEAM CENTERLINE. ${s.beamConnect === 'pinned' && C.nC > 1 ? 'CIRCLE AT A COLUMN TOP = PINNED COLUMN-TO-BEAM CONNECTION.' : 'COLUMN-TO-BEAM CONNECTIONS ARE MOMENT CONNECTIONS.'}`);
@@ -7099,7 +7224,7 @@ function dxfLong(D, C) { const h = D.h, g = C.g, X = v => v * 12, s = C.s, L3 = 
   const xm1 = X(C.ys.length > 1 ? (C.ys[0] + C.ys[1]) / 2 : C.ys[0] + 2), lowE = C.lay.find(l => l.kind === 'low eave'), pur = C.lay.find(l => l.kind === 'purlin');
   if (lowE) D.text(ly.t, xm1, zA(0) + (bd / 2) / c - C.lp.d - 1.4 * h, 0.9 * h, `LOW EAVE BEAM ${s.longSect}`, 1);
   if (pur) D.text(ly.t, xm1, zHi + 1.2 * h, 0.9 * h, `PURLINS ${s.purlinSect} AND HIGH EAVE BEAM ${s.longSect} BEYOND`, 1);
-  D.text(ly.t, X(C.ys[0]) + bb / 2 + 0.6 * h, (zLo + zHi) / 2, 0.8 * h, `FRAME BEAM ${s.beamSect} (END VIEW)`);
+  D.text(ly.t, X(C.ys[0]) + bb / 2 + 0.6 * h, Math.min(zLo, zA(0) + (bd / 2) / c - C.lp.d) - 3 * h, 0.8 * h, `FRAME BEAM ${s.beamSect} (END VIEW)`);
   D.text(ly.t, X(C.ys[C.ys.length - 1]) + cb / 2 + 1.6 * h, (zbA(C.ys.length - 1) + ztc) / 2, 0.9 * h, `COLUMN ${s.colSect} (TYP.)`, 1, 90);
   D.text(ly.t, X(L3) + 1 * h, zHi - 0.3 * h, 0.9 * h, `HIGH EAVE ${dxfEl(g.yEnd)} (CL)`); D.text(ly.t, X(L3) + 1 * h, zLo - 0.3 * h, 0.9 * h, `LOW EAVE ${dxfEl(g.yStart)} (CL)`);
   D.text(ly.t, -6 * h, zHi + 15 * h, 1.6 * h, 'LONGITUDINAL ELEVATION');
@@ -7120,8 +7245,9 @@ function dxfBase(D, C) { const h = D.h, g = C.g, X = v => v * 12, s = C.s, L3 = 
       else D.rect(ly.co, yOf(y) - cb / 2 - 3, X(cx) - cd / 2 - 3, yOf(y) + cb / 2 + 3, X(cx) + cd / 2 + 3, hid);
       const mk = dxfMarkAt(C, j, i, yOf(y), X(cx)); D.text(ly.t, mk[0] + 0.5 * h, mk[1] + 0.4 * h, 0.9 * h, dxfMarkOf(j, i)); }); });
   g.colX.forEach((cx, i) => { D.line(ly.gr, -ext, X(cx), X(len) + ext, X(cx), cl); dxfBubble(D, ly.gr, -ext - 1.3 * h, X(cx), dxfLetter(i)); });
-  if (C.three) { D.chainH(ly.d, [0, ...C.ys, len].map(X), -ext - 5 * h, 0); D.dimH(ly.d, 0, X(len), -ext - 9 * h, 0, 'OVERALL <>'); }
-  D.chainV(ly.d, [0, ...g.colX, g.L].map(X), -ext - 5 * h, 0); D.dimV(ly.d, 0, X(g.L), -ext - 9 * h, 0, 'OVERALL <>');
+  const out = -ext - 2.9 * h;   // extension lines start outside the grid bubbles; the roof edges have no bubble and get full lines
+  if (C.three) { D.chainH(ly.d, [0, ...C.ys, len].map(X), -ext - 5 * h, out); D.dimH(ly.d, 0, X(len), -ext - 9 * h, out, 'OVERALL <>'); [0, X(len)].forEach(x => D.line(ly.d, x, -0.6 * h, x, out)); }
+  D.chainV(ly.d, [0, ...g.colX, g.L].map(X), -ext - 5 * h, out); D.dimV(ly.d, 0, X(g.L), -ext - 9 * h, out, 'OVERALL <>'); [0, X(g.L)].forEach(y => D.line(ly.d, -0.6 * h, y, out, y));
   dxfNorth(D, ly.t, X(len) + ext + 8 * h, X(g.L) + ext);
   D.text(ly.t, -ext - 4 * h, X(g.L) + ext + 7 * h, 1.6 * h, 'COLUMN AND BASE LAYOUT');
   D.text(ly.t, -ext - 4 * h, X(g.L) + ext + 5 * h, 0.9 * h, `PLAN. MARK = FRAME GRID + COLUMN GRID. BASES ${C.three ? 'FIXED' : s.baseFixity.toUpperCase()}. DASHED = ROOF OUTLINE${anchorInUse() ? '.' : ' AND BASE PLATE ZONE (BASE PLATES NOT DESIGNED HERE).'}`);
@@ -7243,8 +7369,9 @@ function dxfGridPlan(D, C, ly, cl, hid, colFn) { const h = D.h, g = C.g, X = v =
   D.rect(ly.ro, 0, 0, X(len), X(g.L), hid);
   C.ys.forEach((y, j) => { D.line(ly.gr, yOf(y), -ext, yOf(y), X(g.L) + ext, cl); dxfBubble(D, ly.gr, yOf(y), X(g.L) + ext + 1.3 * h, String(j + 1)); g.colX.forEach((cx, i) => colFn(j, i, yOf(y), X(cx))); });
   g.colX.forEach((cx, i) => { D.line(ly.gr, -ext, X(cx), X(len) + ext, X(cx), cl); dxfBubble(D, ly.gr, -ext - 1.3 * h, X(cx), dxfLetter(i)); });
-  if (C.three) { D.chainH(ly.d, [0, ...C.ys, len].map(X), -ext - 5 * h, 0); D.dimH(ly.d, 0, X(len), -ext - 9 * h, 0, 'OVERALL <>'); }
-  D.chainV(ly.d, [0, ...g.colX, g.L].map(X), -ext - 5 * h, 0); D.dimV(ly.d, 0, X(g.L), -ext - 9 * h, 0, 'OVERALL <>');
+  const out = -ext - 2.9 * h;   // extension lines start outside the grid bubbles; the roof edges have no bubble and get full lines
+  if (C.three) { D.chainH(ly.d, [0, ...C.ys, len].map(X), -ext - 5 * h, out); D.dimH(ly.d, 0, X(len), -ext - 9 * h, out, 'OVERALL <>'); [0, X(len)].forEach(x => D.line(ly.d, x, -0.6 * h, x, out)); }
+  D.chainV(ly.d, [0, ...g.colX, g.L].map(X), -ext - 5 * h, out); D.dimV(ly.d, 0, X(g.L), -ext - 9 * h, out, 'OVERALL <>'); [0, X(g.L)].forEach(y => D.line(ly.d, -0.6 * h, y, out, y));
   return { ext: ext + 4 * h, top: X(g.L) + ext + 4 * h, len }; }
 /* ---------- anchor rod setting plan and schedule ---------- */
 function dxfSetting(D, C) { const h = D.h, g = C.g, cb = C.cp.b, cd = C.cp.d, cl = D.ltype('CENTER'), hid = D.ltype('HIDDEN');
@@ -7278,14 +7405,14 @@ function dxfReact(D, C) { const h = D.h, g = C.g, cb = C.cp.b, cd = C.cp.d, cl =
   const at = (j, i) => gov.find(gg => C.three ? (gg.fj === j && gg.ci === i) : (gg.ci === i || gov.indexOf(gg) === i));
   const P = dxfGridPlan(D, C, ly, cl, hid, (j, i, py, px) => { D.rect(ly.co, py - cb / 2, px - cd / 2, py + cb / 2, px + cd / 2);
     const gg = at(j, i); const lines = [dxfMarkOf(j, i)];
-    if (gg) { lines.push(`N ${uForce(gg.N.v)}`, `V ${uForce(gg.V.v)}`, `M ${uMom(gg.M.v)}`); if (C.three) lines.push(`VL ${uForce(gg.VL.v)}`, `ML ${uMom(gg.ML.v)}`); }
-    lines.forEach((t, k) => D.text(k ? ly.rx : ly.t, py + cb / 2 + 0.8 * h, px + cd / 2 + 0.6 * h - k * 1.25 * h, 0.85 * h, t)); });
+    if (gg) { lines.push(`N ${uForce(gg.C.v)}`, ...(gg.U.v < 0 ? [`N ${uForce(gg.U.v)} UPLIFT`] : []), `V ${uForce(gg.V.v)}`, `M ${uMom(gg.M.v)}`); if (C.three) lines.push(`VL ${uForce(gg.VL.v)}`, `ML ${uMom(gg.ML.v)}`); }
+    lines.forEach((t, k) => D.text(k ? ly.rx : ly.t, py + cb / 2 + 0.8 * h, px - 1.7 * h - k * 1.25 * h, 0.85 * h, t)); });
   dxfNorth(D, ly.t, (C.three ? C.L3 : P.len) * 12 + P.ext + 8 * h, C.g.L * 12 + P.ext);
   D.text(ly.t, -P.ext - 4 * h, P.top + 3 * h, 1.6 * h, 'FOUNDATION REACTIONS PLAN');
   D.text(ly.t, -P.ext - 4 * h, P.top + 1.2 * h, 0.9 * h, `GOVERNING ${RES_SRC === 'app' ? 'IN-APP LINEAR ANALYSIS' : 'MIDAS'} BASE REACTIONS (STRENGTH ENVELOPE, FACTORED) AT EACH COLUMN. FORCES IN ${FU}, MOMENTS IN ${MU}.`);
   dxfNotes(D, ly.t, 0, -P.ext - 10 * h, 'REACTION NOTES', [
-    'N = VERTICAL REACTION, + = COMPRESSION (DOWNWARD ON THE FOUNDATION). V, M = SHEAR AND MOMENT IN THE FRAME PLANE.' + (C.three ? ' VL, ML = SHEAR AND MOMENT ALONG THE CANOPY LENGTH.' : ''),
-    'EACH VALUE IS THE GOVERNING (LARGEST MAGNITUDE) VALUE OVER THE LRFD STRENGTH COMBINATIONS; THE VALUES ARE NOT CONCURRENT. SEE THE CALCULATIONS FOR CONCURRENT SETS AND SERVICE-LEVEL VALUES.',
+    'N = VERTICAL REACTION, + = COMPRESSION (DOWNWARD ON THE FOUNDATION), - = NET UPLIFT, GIVEN WHERE A COMBINATION LIFTS THE COLUMN. V, M = SHEAR AND MOMENT IN THE FRAME PLANE.' + (C.three ? ' VL, ML = SHEAR AND MOMENT ALONG THE CANOPY LENGTH.' : ''),
+    'EACH VALUE IS THE GOVERNING VALUE OVER THE LRFD STRENGTH COMBINATIONS (N: LARGEST COMPRESSION AND LARGEST UPLIFT; V, M: LARGEST MAGNITUDE); THE VALUES ARE NOT CONCURRENT. SEE THE CALCULATIONS FOR CONCURRENT SETS AND SERVICE-LEVEL VALUES.',
     'REACTIONS ARE AT THE UNDERSIDE OF THE BASE PLATE (COLUMN BASE ELEVATION).'], 100);
 }
 // arrow from (x1, y1) to (x2, y2) with an open head
@@ -7298,10 +7425,10 @@ function dxfNorth(D, l, x, y) { const o = dxfOpts(), a = parseFloat(o.north); if
 /* ---------- wind load diagrams: roof plans per wind case ---------- */
 function dxfWind(D, C) { const h = D.h, g = C.g, X = v => v * 12, s = C.s, A = C.A, len = C.three ? C.L3 : Math.max(s.B_trib, 4), hid = D.ltype('HIDDEN');
   const ly = { ro: D.layer('ROOF', 8), w: D.layer('WIND', 4), t: D.layer('ANNO-TEXT', 7), d: D.layer('DIMS', 7) };
-  const W = X(len), Hh = X(g.L), arrows = (pts) => pts.forEach(p => dxfArrowLine(D, ly.w, ...p));
+  const pLeeX = fasciaPressures(s).pL, W = X(len), Hh = X(g.L), arrows = (pts) => pts.forEach(p => dxfArrowLine(D, ly.w, ...p));
   const blocks = [() => { D.text(ly.t, 0, 0, 1.6 * h, 'WIND LOAD DIAGRAMS'); D.text(ly.t, 0, -1.8 * h, 0.9 * h, 'ROOF PLANS: X ACROSS THE FRAME (UP), Y ALONG THE CANOPY (RIGHT).');
     D.text(ly.t, 0, -3.2 * h, 0.9 * h, `QH = ${f(s.q_h, 2)} PSF, G = ${s.G}, ${s.flow === 'clear' ? 'CLEAR' : 'OBSTRUCTED'} FLOW.`);
-    D.text(ly.t, 0, -4.6 * h, 0.9 * h, '+ = NET PRESSURE TOWARD THE ROOF, - = SUCTION.'); }];
+    D.text(ly.t, 0, -4.6 * h, 0.9 * h, '+ = NET PRESSURE DOWN ON THE ROOF, - = UPLIFT.'); }];
   const part = C.part || 0, wcs = part === 2 ? [] : (A.loads.wcases || []), lcs = part === 1 ? [] : (A.loads.lcases || []);
   wcs.forEach(wc => blocks.push(() => { const up = wc.gamma === 180;
     D.rect(ly.ro, 0, 0, W, Hh); D.line(ly.ro, 0, Hh / 2, W, Hh / 2, hid);
@@ -7309,7 +7436,7 @@ function dxfWind(D, C) { const h = D.h, g = C.g, X = v => v * 12, s = C.s, A = C
     D.text(ly.w, W / 2, Hh * 0.25 - 0.5 * h, 1.1 * h, `LOWER HALF  ${f(wc.pLower, 1)} PSF`, 1); D.text(ly.w, W / 2, Hh * 0.75 - 0.5 * h, 1.1 * h, `UPPER HALF  ${f(wc.pUpper, 1)} PSF`, 1);
     arrows([0.2, 0.5, 0.8].map(fr => up ? [W * fr, -7 * h, W * fr, -1.5 * h] : [W * fr, Hh + 7 * h, W * fr, Hh + 1.5 * h]));
     D.text(ly.t, 0, Hh + 10.5 * h, 1.1 * h, `${wc.name.toUpperCase()} (GAMMA = ${wc.gamma}%%d)`);
-    D.text(ly.t, 0, Hh + 9 * h, 0.8 * h, `TOWARD THE ${up ? 'HIGH' : 'LOW'} SIDE. CNW ${f(wc.cnw, 3)}, CNL ${f(wc.cnl, 3)}.`); }));
+    D.text(ly.t, 0, Hh + 9 * h, 0.8 * h, `TOWARD THE ${up ? 'HIGH' : 'LOW'} SIDE, ${wc.pLower >= 0 && wc.pUpper >= 0 ? 'DOWNWARD' : wc.pLower <= 0 && wc.pUpper <= 0 ? 'UPLIFT' : 'MIXED'}. CNW ${f(wc.cnw, 3)}, CNL ${f(wc.cnl, 3)}.`); }));
   lcs.forEach(lc => blocks.push(() => { const fwd = lc.gamma === 90, yOf = d => fwd ? d : len - d;
     D.rect(ly.ro, 0, 0, W, Hh); D.dimV(ly.d, 0, Hh, fwd ? W + 3 * h : -3 * h, fwd ? W : 0, '<>');
     D.chainH(ly.d, [...new Set([0, ...lc.zones.map(z => Math.min(z.d0, len)), ...lc.zones.map(z => Math.min(z.d1, len))])].sort((a, b) => a - b).map(d => X(yOf(d))), -3 * h, 0);
@@ -7318,11 +7445,12 @@ function dxfWind(D, C) { const h = D.h, g = C.g, X = v => v * 12, s = C.s, A = C
       const xm = (ya + yb) / 2; D.text(ly.w, xm, Hh / 2 + 0.6 * h, 0.9 * h, `CN ${f(z.cn, 2)}`, 1); D.text(ly.w, xm, Hh / 2 - 1.0 * h, 0.9 * h, `${f(lc.qhG * z.cn, 1)} PSF`, 1); });
     arrows([0.25, 0.5, 0.75].map(fr => fwd ? [-7 * h, Hh * fr, -1.5 * h, Hh * fr] : [W + 7 * h, Hh * fr, W + 1.5 * h, Hh * fr]));
     // stepped net roof pressure along the length (Fig. 27.3-7 zones), drawn under the plan on its own
-    // baseline: suction hangs below it with arrows pointing away, pressure with arrows pointing at it
-    { const segs = longZoneSegs(lc, len), viaP = loadViaPurlins(s), y0 = -9 * h, amp = (C.paper === 'B' ? 5 : 8) * h;
-      const pMax = Math.max(...segs.map(z => Math.abs(z.p)), ...lc.frames.map(fr => Math.abs(fr.p)), 1e-6), lv = p => y0 - amp * Math.abs(p) / pMax;
+    // baseline (the roof, seen from the side), as on the Wind tab: every block stands on the roof, with arrows
+    // down onto it for pressure and up away from it for uplift
+    { const segs = longZoneSegs(lc, len), viaP = loadViaPurlins(s), amp = (C.paper === 'B' ? 5 : 8) * h, yTop = -9 * h, y0 = yTop - amp - 1.6 * h;
+      const pMax = Math.max(...segs.map(z => Math.abs(z.p)), ...lc.frames.map(fr => Math.abs(fr.p)), 1e-6), lv = p => y0 + amp * Math.abs(p) / pMax;
       D.line(ly.ro, 0, y0, W, y0);
-      D.text(ly.t, 0, y0 + 0.7 * h, 0.8 * h, viaP ? 'NET PRESSURE BY ZONE (ON PURLINS)' : 'NET PRESSURE BY ZONE');
+      D.text(ly.t, 0, yTop + 0.7 * h, 0.8 * h, (viaP ? 'NET PRESSURE BY ZONE (ON PURLINS)' : 'NET PRESSURE BY ZONE') + (segs[0].p < 0 ? ', UPLIFT' : ', DOWNWARD'));
       segs.forEach((z, k) => { const xa = X(z.y0), xb = X(z.y1), yl = lv(z.p), up = z.p < 0;
         D.line(ly.w, xa, yl, xb, yl);
         const nx = segs[k + 1]; if (nx) { const xs = X(fwd ? z.y1 : z.y0); D.line(ly.w, xs, yl, xs, lv(nx.p)); }
@@ -7330,9 +7458,9 @@ function dxfWind(D, C) { const h = D.h, g = C.g, X = v => v * 12, s = C.s, A = C
         if (k === segs.length - 1) { const xe = X(fwd ? z.y1 : z.y0); D.line(ly.w, xe, y0, xe, yl); }
         const n = Math.max(2, Math.round((xb - xa) / (4 * h)));
         for (let i = 1; i < n; i++) { const x = xa + (xb - xa) * i / n; if (Math.abs(yl - y0) > 1.2 * h) up ? dxfArrowLine(D, ly.w, x, y0, x, yl) : dxfArrowLine(D, ly.w, x, yl, x, y0); }
-        D.text(ly.w, (xa + xb) / 2, yl - 1.4 * h, 0.8 * h, `${f(z.p, 1)} PSF`, 1); });
+        D.text(ly.w, (xa + xb) / 2, yl + 0.5 * h, 0.8 * h, `${f(z.p, 1)} PSF`, 1); });
       // what each frame receives (without purlins: the strip average), at the frame lines
-      const yF = y0 - amp - 3.4 * h;
+      const yF = y0 - 1.8 * h;
       C.ys.forEach((y, j) => { const fr = lc.frames[j]; D.line(ly.ro, X(y), y0, X(y), y0 - 0.6 * h);
         if (!viaP && fr) { D.line(ly.w, X(fr.y0), lv(fr.p), X(fr.y1), lv(fr.p), hid); D.text(ly.t, X(y), yF, 0.75 * h, `F${j + 1}: ${f(Math.abs(fr.p), 1)}`, 1); }
         else D.text(ly.t, X(y), yF, 0.75 * h, `F${j + 1}`, 1); });
@@ -7340,7 +7468,7 @@ function dxfWind(D, C) { const h = D.h, g = C.g, X = v => v * 12, s = C.s, A = C
     D.text(ly.t, 0, Hh + 4.5 * h, 1.1 * h, `${lc.name.toUpperCase()} (GAMMA = ${lc.gamma}%%d)`);
     D.text(ly.t, 0, Hh + 3 * h, 0.8 * h, `ENTERING AT THE ${fwd ? 'FRONT' : 'BACK'} EDGE. ZONES AT H, 2H (H = ${f(lc.h, 1)} FT).`); }));
   if (part !== 2) blocks.push(() => dxfNotes(D, ly.t, 0, 0, 'WIND NOTES', [
-    `FASCIA: ${f(s.p_lat, 1)} PSF ON THE ${f(s.d_roof, 2)} FT FASCIA DEPTH. COLUMNS: ${f(s.p_col, 1)} PSF ON THE COLUMN FACE.${s.screen !== 'none' ? ` WINDSCREEN: ${f(s.p_screen, 1)} PSF.` : ''}`,
+    `FASCIA: ${f(s.p_lat, 1)} PSF${pLeeX > 1e-6 ? ` WINDWARD AND ${f(pLeeX, 1)} PSF LEEWARD` : ''} ON THE ${f(s.d_roof, 2)} FT FASCIA DEPTH. COLUMNS: ${f(s.p_col, 1)} PSF ON THE COLUMN FACE.${s.screen !== 'none' ? ` WINDSCREEN: ${f(s.p_screen, 1)} PSF.` : ''}`,
     'ROOF NET PRESSURES ACT NORMAL TO THE ROOF. ALONG-LENGTH ZONE PRESSURES UNDER EACH PLAN; FRAME VALUES ON THE DESIGN LOADS SHEET.',
     'ACROSS THE FRAMES: ASCE 7-16 FIG. 27.3-4. ALONG THE LENGTH: FIG. 27.3-7.'], C.paper === 'B' ? 55 : 110));
   dxfFlow(D, C, blocks);
@@ -7361,10 +7489,10 @@ function dxfIso(D, C) { const h = D.h, mesh = buildMCT(state).mesh; if (!mesh.is
   // member callouts with leaders
   const s = C.s, f0 = mesh.frames[0], fl = mesh.frames[mesh.frames.length - 1], lowE = C.lay.find(l => l.kind === 'low eave'), pur = C.lay.find(l => l.kind === 'purlin');
   const call = (pt, dx, dy, txt) => { const q = [pt[0] + dx * h, pt[1] + dy * h]; D.line(ly.t, pt[0], pt[1], q[0], q[1]); D.text(ly.t, q[0] + (dx >= 0 ? 0.4 : -0.4) * h, q[1] - 0.4 * h, 0.9 * h, txt, dx >= 0 ? 0 : 2); };
-  { const n0 = mesh.nodes[f0.keyNodes.cols[0].base - 1]; call(P(n0.x, n0.y, (n0.z + g.yAt(n0.x)) / 2), -6, -3, `COLUMN ${s.colSect} (TYP.)`); }
+  { const n0 = mesh.nodes[f0.keyNodes.cols[0].base - 1]; call(P(n0.x, n0.y, (n0.z + g.yAt(n0.x)) / 2), 6, -3, `COLUMN ${s.colSect} (TYP.)`); }
   call(P(g.L * 0.75, fl.y, g.yAt(g.L * 0.75)), 6, 4, `FRAME BEAM ${s.beamSect} (TYP.)`);
-  if (lowE) call(P(0, (C.ys[0] + (C.ys[1] ?? C.ys[0] + 4)) / 2, g.yAt(0)), -6, -4, `LOW EAVE BEAM ${s.longSect}`);
-  if (pur) call(P(pur.x, C.L3 * 0.6, g.yAt(pur.x)), 6, 5, `PURLIN ${s.purlinSect} (TYP.)`);
+  if (lowE) call(P(0, C.ys[0] + ((C.ys[1] ?? C.ys[0] + 4) - C.ys[0]) * 0.25, g.yAt(0)), 6, -5, `LOW EAVE BEAM ${s.longSect}`);
+  if (pur) call(P(pur.x, C.L3 * 0.5, g.yAt(pur.x)), -5, 3, `PURLIN ${s.purlinSect} (TYP.)`);
   const bb = D.bbox(0); D.text(ly.t, bb[0], bb[3] + 3 * h, 1.6 * h, 'ISOMETRIC VIEW');
   D.text(ly.t, bb[0], bb[3] + 1.3 * h, 0.9 * h, `ISOMETRIC PROJECTION OF THE ANALYSIS MODEL (MEMBER CENTERLINES), TRUE LENGTH ALONG X, Y AND Z. FOR INFORMATION ONLY.${rlm.length ? ' CIRCLE = MOMENT RELEASE (PINNED END).' : ''}`);
 }
@@ -7388,7 +7516,7 @@ function dxfLoads(D, C) { const h = D.h, s = C.s, g = C.g, l = D.layer('ANNO-TEX
     ['DEAD LOAD D (SUPERIMPOSED)', `${f(s.DL, 1)} PSF + SELF WEIGHT`], ['ROOF SNOW S', `${f(s.SL, 1)} PSF${s.snowMode === 'calc' ? ` (PG ${s.pg} PSF, CE ${s.Ce}, CT ${s.Ct}, IS ${calcSnow(s).Is})` : ''}`],
     ['WIND VELOCITY PRESSURE QH', `${f(s.q_h, 2)} PSF${s.windMode === 'calc' ? ` (V ${s.V} MPH, EXP. ${s.exposure}, KZT ${s.Kzt}, KD ${s.Kd}, KE ${s.Ke})` : ''}`],
     ['GUST FACTOR G / FLOW', `${s.G} / ${s.flow === 'clear' ? 'CLEAR' : 'OBSTRUCTED'}`], ['ROOF WIND', 'ASCE 7-16 FIG. 27.3-4 MONOSLOPE FREE ROOF' + (C.three ? '; FIG. 27.3-7 ALONG THE LENGTH' : '')],
-    ['FASCIA / COLUMN WIND', `${f(s.p_lat, 1)} PSF ON ${f(s.d_roof, 2)} FT FASCIA / ${f(s.p_col, 1)} PSF ON COLUMN FACE`],
+    ['FASCIA / COLUMN WIND', `${f(s.p_lat, 1)}${fasciaPressures(s).pL > 1e-6 ? ` WINDWARD, ${f(fasciaPressures(s).pL, 1)} LEEWARD` : ''} PSF ON ${f(s.d_roof, 2)} FT FASCIA / ${f(s.p_col, 1)} PSF ON COLUMN FACE`],
     ['WINDSCREEN', s.screen === 'none' ? 'NONE' : `${s.screen.toUpperCase()}, ${f(s.p_screen, 1)} PSF`],
     ['ROOF LOAD PATH', C.three ? (loadViaPurlins(s) ? 'PURLINS AND EAVE BEAMS TO FRAMES' : 'FRAMES BY TRIBUTARY WIDTH') : `FRAME, TRIBUTARY WIDTH ${f(s.B_trib, 2)} FT`]];
   const nF = C.ys.length, rows = [], add = (m, sec, qty, len) => { const plf = consistentPlf(sec, s.density_pcf); rows.push([m, sec, String(qty), f(len, 1), f(plf, 2), f(plf * len, 0)]); };
@@ -7399,7 +7527,7 @@ function dxfLoads(D, C) { const h = D.h, s = C.s, g = C.g, l = D.layer('ANNO-TEX
   const b1 = [
     () => D.text(l, 0, 0, 1.6 * h, part === 2 ? 'MEMBER SCHEDULE AND LOAD COMBINATIONS' : 'DESIGN LOADS'),
     () => dxfTable(D, tb, 0, 0, ['ITEM', 'VALUE'], crit, 'DESIGN CRITERIA'),
-    () => dxfTable(D, tb, 0, 0, ['CASE', 'CNW', 'CNL', 'P LOWER HALF (PSF)', 'P UPPER HALF (PSF)'], A.loads.wcases.map(w => [w.name.toUpperCase(), f(w.cnw, 3), f(w.cnl, 3), f(w.pLower, 1), f(w.pUpper, 1)]), 'WIND ACROSS THE FRAMES (+ = TOWARD THE ROOF)'),
+    () => dxfTable(D, tb, 0, 0, ['CASE', 'CNW', 'CNL', 'P LOWER HALF (PSF)', 'P UPPER HALF (PSF)'], A.loads.wcases.map(w => [w.name.toUpperCase(), f(w.cnw, 3), f(w.cnl, 3), f(w.pLower, 1), f(w.pUpper, 1)]), 'WIND ACROSS THE FRAMES (+ = DOWN ON THE ROOF, - = UPLIFT)'),
     () => { if (C.three && (A.loads.lcases || []).length) { const lc = A.loads.lcases; dxfTable(D, tb, 0, 0, ['CASE', ...C.ys.map((_, j) => `F${j + 1} CN / P (PSF)`)], lc.map(c => [c.name.toUpperCase(), ...c.frames.map(fr => `${f(fr.cn, 2)} / ${f(fr.p, 1)}`)]), `WIND ALONG THE LENGTH, STRIP-AVERAGED (H = ${f(lc[0].h, 1)} FT)`); } }];
   // eave beams and purlins: position, section and the frame spans each line runs over
   const longRows = C.three ? C.lay.map((ln, k) => { const nm = ln.kind === 'purlin' ? `PURLIN ${C.lay.slice(0, k + 1).filter(q => q.kind === 'purlin').length}` : ln.kind.toUpperCase().replace('EAVE', 'EAVE BEAM');
@@ -7428,7 +7556,7 @@ function dxfSheet(D, S, drawFn, ctx, ox) {
   // place the content in the drawing area (top left), then the border and title block around it
   const W = pw * k, H = ph * k, mx = (vp[0] + 0.125) * k, my = (vp[3] - 0.125) * k; D.move(i0, ox + mx - b[0], my - b[3]);
   const cells = dxfTitleCells(S, k), no = dxfSheetNo(S.n);
-  const foot = `GENERATED BY CANOPY MCT GENERATOR ${new Date().toISOString().slice(0, 10)}. VIEWPORT SCALE ${k === 1 ? 'FULL SIZE' : '1:' + k}; MODEL SPACE IS FULL SIZE IN INCHES.`;
+  const foot = `GENERATED BY STEEL CANOPY DESIGNER ${new Date().toISOString().slice(0, 10)}. VIEWPORT SCALE ${k === 1 ? 'FULL SIZE' : '1:' + k}; MODEL SPACE IS FULL SIZE IN INCHES.`;
   if (S.lay) { D.sheets.push({ title: S.title, no, k, W: pw, H: ph, vp, cells, foot, m0: [ox + mx, my], p0: [vp[0] + 0.125, vp[3] - 0.125] }); return { k, W }; }
   const tb = D.layer('TBLK', 7), bd = D.layer('BRDR', 7), big = pw > 20, th = (big ? 2.6 : 1.6) * k, ty = 0.5 * k;
   D.rect(bd, ox, 0, ox + W, H); D.rect(bd, ox + 0.75 * k, 0.5 * k, ox + W - 0.5 * k, H - 0.5 * k);
@@ -7438,7 +7566,7 @@ function dxfSheet(D, S, drawFn, ctx, ox) {
     D.text(tb, xx + 0.15 * k * sx, ty + th - 0.35 * th / 2.6, (big ? 0.1 : 0.07) * k, lab);
     if (lines.length === 1) D.text(tb, xx + 0.15 * k * sx, ty + th * 0.38, (big ? 0.18 : 0.11) * k, lines[0]);
     else lines.forEach((ln, j) => D.text(tb, xx + 0.15 * k * sx, ty + th - (0.35 * th / 2.6) - (j + 1) * (big ? 0.24 : 0.16) * k, (big ? 0.11 : 0.075) * k, ln)); });
-  D.text(tb, ox + 0.9 * k, ty + 0.1 * th, (big ? 0.08 : 0.06) * k, `GENERATED BY CANOPY MCT GENERATOR ${new Date().toISOString().slice(0, 10)}. FULL-SIZE GEOMETRY IN INCHES; PLOT THIS SHEET AT ${k === 1 ? 'FULL SIZE' : '1:' + k}.`);
+  D.text(tb, ox + 0.9 * k, ty + 0.1 * th, (big ? 0.08 : 0.06) * k, `GENERATED BY STEEL CANOPY DESIGNER ${new Date().toISOString().slice(0, 10)}. FULL-SIZE GEOMETRY IN INCHES; PLOT THIS SHEET AT ${k === 1 ? 'FULL SIZE' : '1:' + k}.`);
   (D.boxes = D.boxes || []).push({ title: S.title, no: no || String(S.n), k, ox, W, H, i0, i1: D.E.length, paper: S.paper });   // the Drawings tab previews and prints each sheet from these
   return { k, W };
 }
@@ -7981,7 +8109,9 @@ function mdCompute(){
   const defl=[];
   const roofSpans=g=>(g.type==='rafter'?g.segX:g.segB).filter(sg=>sg.L>1e-6);
   groups.filter(g=>g.type!=='col').forEach(g=>{
-    [['S',o.defl.S],['D + S',o.defl.DS]].forEach(([nm,den])=>{ const set=sets.find(x=>x.name===nm); if(!set) return;
+    // S and D + S, and a·W for every wind case (IBC Table 1604.3 "S or W", same limit as S): the worst wind case is kept
+    const windWorst=new Map();
+    [['S',o.defl.S],['D + S',o.defl.DS]].concat(sets.filter(x=>/Wind/.test(x.name)).map(x=>[x.name,o.defl.S,true])).forEach(([nm,den,wind])=>{ const set=sets.find(x=>x.name===nm); if(!set) return;
       const Z=mdServiceZ(R,g,set);
       roofSpans(g).forEach(sg=>{
         const x0=g.sx[sg.i0], x1=g.sx[sg.i1], z0=Z.atNode(sg.i0), z1=Z.atNode(sg.i1), Leff=sg.cant?2*sg.L:sg.L;
@@ -7990,9 +8120,11 @@ function mdCompute(){
           const d=sg.cant==='start'?z-z1:sg.cant==='end'?z-z0:z-(z0+(z1-z0)*t);
           if(Math.abs(d)>Math.abs(best)){ best=d; bx=x; } });
         const lim=Leff/den;
+        if(wind){ const w=windWorst.get(sg); if(!w||Math.abs(best)>Math.abs(w.d)) windWorst.set(sg,{g:g.label, type:g.type, sec:g.secName, span:sg.cant?`overhang (${f(sg.L,2)} ft)`:`span ${f(x0,2)}–${f(x1,2)} ft`, cant:!!sg.cant, L:sg.L, load:nm, lk:'W', den, d:best, lim, ratio:Math.abs(best)/lim, at:bx}); return; }
         defl.push({g:g.label, type:g.type, sec:g.secName, span:sg.cant?`overhang (${f(sg.L,2)} ft)`:`span ${f(x0,2)}–${f(x1,2)} ft`, cant:!!sg.cant, L:sg.L, load:nm, den, d:best, lim, ratio:Math.abs(best)/lim, at:bx});
       });
     });
+    windWorst.forEach(x=>defl.push(x));
   });
   // column drift: top relative to the base under a·W alone (the dead load sway of an unbalanced canopy is not drift)
   const u=lc=>R.cases[lc]&&R.cases[lc].u, ix=R.nodeIdx;
@@ -8007,6 +8139,8 @@ function mdCompute(){
   const ms=performance.now()-t0;
   return {o, groups, evalRun, full:runs, ana:R, mesh, runs:runs.map(r=>({name:r.name, ratio:r.ratio, it:r.it, notional:r.notional})), worstRatio, worstRun, notConv, errs, defl, drift, ms, nRuns:runs.length, method:o.method, grade:SharedAiscHss.grades[o.grade]};
 }
+// the largest deflection ratio of each member under S, D + S and the worst wind case
+function mdDeflWorst(R){ return Object.values(R.defl.reduce((m,x)=>{ const k=x.g+'|'+(x.lk||x.load); if(!m[k]||x.ratio>m[k].ratio) m[k]=x; return m; },{})); }
 function mdSig(){ return modelSignature()+'|'+JSON.stringify(mdOpts()); }
 function mdEnsure(){ const sig=mdSig(); if(MD.sig!==sig || !MD.res){ try{ MD.res=mdCompute(); }catch(e){ console.error(e); MD.res={error:e.message}; } MD.sig=sig; } return MD.res; }
 const MD_CHECK={P:r=>'Axial ('+r.Pkind+')', Mx:()=>'Flexure, major axis', My:()=>'Flexure, minor axis', Vx:()=>'Shear (H walls)', Vy:()=>'Shear (B walls)', T:()=>'Torsion', H1:r=>'Combined axial + flexure, '+r.H1ref, H3:()=>'Combined with torsion, H3-6'};
@@ -8026,7 +8160,7 @@ function mdSteps(g, Wp, by){
   S.push(st('Ly','Unbraced length for buckling about y (weak axis)','L_{y}','','',L.Ly,'ft',2,'', (g.type==='rafter'?'Out of the frame plane, between the eave beams and purlins that brace the rafter; the longest segment: ':'Longest unbraced segment of the member: ')+L.gy.desc+'. The member is checked at every point with these lengths.'));
   S.push(st('Lcx','Effective length, x','L_{cx}','K_{x}L_{x}',`${f(L.Kx,2)}(${f(L.Lx,2)})`,L.Lcx/12,'ft',2,o.method==='dam'?'AISC 360-16 C3':'AISC 360-16 App. 7.2.3',meth));
   S.push(st('Lcy','Effective length, y','L_{cy}','K_{y}L_{y}',`${f(L.Ky,2)}(${f(L.Ly,2)})`,L.Lcy/12,'ft',2,o.method==='dam'?'AISC 360-16 C3':'AISC 360-16 App. 7.2.3'));
-  S.push(st('Lb','Unbraced length of the compression flange (LTB)','L_{b}','','',L.Lb,'ft',2,'AISC 360-16 F7.4', (g.type==='rafter'?(o.roofBraced===false?'No roof bracing: the rafter is braced at the columns only.':o.rafterLb==='sign'?'By the flange in compression at the point: top flange (sagging) braced by the purlins and eaves; bottom flange (hogging: over the columns, along the overhangs, and under uplift) braced at the columns only.':(o.rafterLb==='columns'?'Taken between the columns for either flange.':'Taken between the purlins and eaves for either flange.')):'')+` C_b = ${f(L.Cb||1,2)}`+(g.type==='col'?' (columns: 1.0).':L.cantLb?' (an overhang sets L_b: 1.0).':'.')));
+  S.push(st('Lb','Unbraced length of the compression flange (LTB)','L_{b}','','',L.Lb,'ft',2,'AISC 360-16 F7.4', (g.type==='rafter'?(o.roofBraced===false?'No roof bracing: the rafter is braced at the columns only.':o.rafterLb==='sign'?'By the flange in compression at the point: top flange (sagging) braced by the purlins and eaves; bottom flange (hogging: over the columns, along the overhangs, and under uplift) braced at the columns only.':(o.rafterLb==='columns'?'Taken between the columns for either flange.':'Taken between the purlins and eaves for either flange.')):'')+` $C_b$ = ${f(L.Cb||1,2)}`+(g.type==='col'?' (columns: 1.0).':L.cantLb?' (an overhang sets $L_b$: 1.0).':'.')));
   const where=q=>`${q.run}, element ${q.elem} ${q.pos}, ${f(q.at,2)} ft from ${g.type==='col'?'the base':g.type==='rafter'?'the low roof tip':'the front end'}`;
   const scope=by===g.by?'every combination':'the chosen combination';
   // 1. required strengths: each one's largest value over the member (every element end) and the combinations
@@ -8045,7 +8179,7 @@ function mdSteps(g, Wp, by){
   S.push(...capAt(W,/^(vx|vy|tor)$/));
   const Lmx=(by.Mx||W).L; if(Math.abs(Lmx.Lb-L.Lb)>1e-6) S.push(st('Lbx','Unbraced length of the compression flange at the point of largest major-axis flexure ratio','L_{b}','','',Lmx.Lb,'ft',2,'AISC 360-16 F7.4','Used for the flexural strength about x above.'));
   // 3. each limit state at its own maximum
-  const R_=(k,label,sym,num,den,dnum,dden,ratio,ref)=>S.push(Object.assign(st('dc.'+k,label,sym,`\\frac{${num}}{${den}}`,`\\frac{${dnum}}{${dden}}`,ratio,'',3,ref),{ok:ratio<=1}));
+  const R_=(k,label,sym,num,den,dnum,dden,ratio,ref)=>S.push(Object.assign(st('dc.'+k,label,sym,'',`\\frac{${dnum}}{${dden}}`,ratio,'',3,ref),{ok:ratio<=1}));
   const fx=(v,n)=>f(v,n==null?2:n);
   if(by.Pc){ const q=by.Pc; R_('Pc','Axial compression ratio','\\frac{P_u}{\\phi_cP_n}','P_u','\\phi_cP_n',fx(Math.abs(q.d.P)),fx(q.cap.comp.phiPn,1),q.r.P,'AISC 360-16 E3'); }
   if(by.Pt){ const q=by.Pt; R_('Pt','Axial tension ratio','\\frac{P_u}{\\phi_tP_n}','P_u','\\phi_tP_n',fx(Math.abs(q.d.P)),fx(q.cap.ten.phiPn,1),q.r.P,'AISC 360-16 D2'); }
@@ -8127,11 +8261,11 @@ function mdRenderInputs(){
   <div class="hint" style="margin-top:4px">${dam?'Direct Analysis Method: K = 1 (AISC 360-16 C3) wherever the analysis captures the sway; the analysis uses 0.8τ<sub>b</sub>EI and 0.8EA, with notional loads 0.002Y<sub>i</sub> in every combination.'+(is3D(state)?'':' This is a plane (2D) model: the out-of-plane sway is not analysed, so buckling about the weak axis (K<sub>y</sub>) keeps the values entered here (columns: 2.1, a fixed-base cantilever).'):'Effective Length Method: K from the sidesway buckling of the frame (AISC 360-16 App. 7.2.3). The defaults are conservative: 2.1 for the columns (a cantilever with a fixed base, the AISC Commentary Table C-A-7.1 design value); 1.0 for the roof members (braced at their ends). An overhang (free end) uses 2.1 × its length. K = 1 may be used for a member of a frame whose Δ<sub>2nd</sub>/Δ<sub>1st</sub> ≤ 1.1 (App. 7.2.3(b)).'}</div>
   <h3 style="margin:12px 0 4px;font-size:13px">Deflection limits</h3>
   <div class="md-grid">
-    <label>Roof members, snow S</label><span>L / <input id="mdDS" class="inp mdD" data-k="S" type="number" min="60" step="10" value="${o.defl.S}" style="width:70px"></span>
+    <label>Roof members, snow S or wind a·W</label><span>L / <input id="mdDS" class="inp mdD" data-k="S" type="number" min="60" step="10" value="${o.defl.S}" style="width:70px"></span>
     <label>Roof members, D + S</label><span>L / <input class="inp mdD" data-k="DS" type="number" min="60" step="10" value="${o.defl.DS}" style="width:70px"></span>
     <label>Column drift, a·W</label><span>H / <input class="inp mdD" data-k="drift" type="number" min="20" step="10" value="${o.defl.drift}" style="width:70px">, a = <input class="inp mdD" data-k="wFac" type="number" min="0.1" max="1" step="0.01" value="${o.defl.wFac}" style="width:60px"></span>
   </div>
-  <div class="hint" style="margin-top:4px">Spans: the deflection relative to the line between the span's supports. Overhangs (cantilevers): the tip deflection relative to the support, against 2L/limit (L = overhang length). The column drift uses a·W, the wind at a 10-year return period (a ≈ 0.42 for the ASCE 7-16 Risk Category II wind speed; ASCE 7-16 Commentary C.2.2). Unfactored load cases, nominal stiffness, first-order analysis; checked at the nodes and along each element. The defaults are the IBC Table 1604.3 roof values for members supporting a non-plaster ceiling; for a roof with no ceiling the table allows L/180 (S) and L/120 (D + S).</div>`;
+  <div class="hint" style="margin-top:4px">Spans: the deflection relative to the line between the span's supports. Overhangs (cantilevers): the tip deflection relative to the support, against 2L/limit (L = overhang length). Roof members and column drift under wind use a·W, the wind at a 10-year return period (a ≈ 0.42 for the ASCE 7-16 Risk Category II wind speed: ASCE 7-16 Commentary CC.2.2, IBC Table 1604.3 footnote f); for roof members the worst wind case is checked against the snow limit, as the IBC table has one limit for “S or W”. Unfactored load cases, nominal stiffness, first-order analysis; checked at the nodes and along each element. The defaults are the IBC Table 1604.3 roof values for members supporting a non-plaster ceiling; for a roof with no ceiling the table allows L/180 (S) and L/120 (D + S).</div>`;
   const chg=()=>{ MD.sel=null; mdRender(true); };
   document.getElementById('mdMethod').onchange=e=>{ state.md.method=e.target.value; mdRenderInputs(); chg(); };
   document.getElementById('mdGrade').onchange=e=>{ state.md.grade=e.target.value; chg(); };
@@ -8168,7 +8302,7 @@ function mdDraw3D(div, R, sel, opt){
   if(g){ const P=N.get(g.chain[Math.floor(g.chain.length/2)]); tr.push({type:'scatter3d', mode:'text', x:[P[0]], y:[P[1]], z:[P[2]], text:[' '+g.label], textfont:{size:13,color:'#1d4e6b'}, textposition:'top center', hoverinfo:'skip', showlegend:false}); }
   const flat=R.ana.planar;
   const layout={margin:{l:0,r:0,t:0,b:0}, height:(opt&&opt.h)||460, paper_bgcolor:'#fff', showlegend:false,
-    scene:{aspectmode:'data', xaxis:{title:'X (ft)'}, yaxis:{title:'Y (ft)'}, zaxis:{title:'Z (ft)'}, camera:flat?{eye:{x:0.01,y:-2.2,z:0.35}}:{eye:{x:-1.5,y:-1.6,z:0.9}}}};
+    scene:{aspectmode:'data', xaxis:{title:'X (ft)'}, yaxis:{title:'Y (ft)'}, zaxis:{title:'Z (ft)'}, camera:flat?{eye:{x:0.01,y:-2.0,z:0.2},center:{x:0,y:0,z:-0.05}}:{eye:{x:-1.45,y:-1.6,z:0.8},center:{x:0,y:0,z:-0.2}}}};
   if(opt&&opt.keepCam&&el._fullLayout&&el._fullLayout.scene&&el._fullLayout.scene.camera) layout.scene.camera=el._fullLayout.scene.camera;
   Plotly.react(el, tr, layout, Object.assign({}, PLOT_CFG, {responsive:true}));
   if(opt&&opt.onPick && !el._mdBound){ el._mdBound=true; el.on('plotly_click', ev=>{ const pt=ev.points&&ev.points[0]; const k=pt&&(pt.customdata||(pt.data&&pt.data.meta)); if(k) opt.onPick(k); }); }
@@ -8221,7 +8355,7 @@ function mdDrawDiagrams(div, R, g, rn, set, at, opt){
   const el=typeof div==='string'?document.getElementById(div):div; if(!el||typeof Plotly==='undefined') return;
   const D=mdDiagData(R,g,rn), F=mdDeflData(R,g,set), FL=uForceLbl(), ML=uMomLbl(), DL=uDispLbl();
   const ax=(i)=>i?('y'+(i+1)):'y', xa=(i)=>i?('x'+(i+1)):'x';
-  const rows=[[['M_x (major)',D.q.Mx,'#1d4e6b'],['M_y (minor)',D.q.My,'#c98a1a']],[['V (H walls, with M_x)',D.q.Vx,'#1d4e6b'],['V (B walls, with M_y)',D.q.Vy,'#c98a1a']],[['N (+ tension)',D.q.N,'#4a6b22'],['T (torsion, '+ML+')',D.q.T,'#9b6a9b']],F.lines.map((l,i)=>[l[0],l[1],i?'#c98a1a':'#b3502d'])];
+  const rows=[[['M<sub>x</sub> (major)',D.q.Mx,'#1d4e6b'],['M<sub>y</sub> (minor)',D.q.My,'#c98a1a']],[['V (H walls, with M<sub>x</sub>)',D.q.Vx,'#1d4e6b'],['V (B walls, with M<sub>y</sub>)',D.q.Vy,'#c98a1a']],[['N (+ tension)',D.q.N,'#4a6b22'],['T (torsion, '+ML+')',D.q.T,'#9b6a9b']],F.lines.map((l,i)=>[l[0],l[1],i?'#c98a1a':'#b3502d'])];
   const titles=[`Moment (${ML}), ${D.env?`envelope of all ${rn.runs.length} combinations (max and min)`:rn.name}`,`Shear (${FL})`,`Axial (${FL}) and torsion`,`Deflection (${DL}), ${set.name}, unfactored`];
   if(D.env){ const mins=[[D.qmin.Mx,D.qmin.My],[D.qmin.Vx,D.qmin.Vy],[D.qmin.N,D.qmin.T]];
     rows.slice(0,3).forEach((r,i)=>{ const add=r.map(([nm,y,c],j)=>[nm+' min',mins[i][j],c,'dash']); r.forEach(t=>t[0]+=' max'); r.push(...add); }); }
@@ -8271,7 +8405,7 @@ function mdRenderResults(R){
   sum.querySelectorAll('.mdRow').forEach(tr=>tr.onclick=()=>{ mdSelect(R,tr.dataset.k); document.getElementById('mdExplorer').scrollIntoView({behavior:'smooth',block:'start'}); });
   // deflection table
   const drow=x=>`<tr><td>${aesc(x.g)}</td><td>${aesc(x.sec)}</td><td>${aesc(x.span)}</td><td>${aesc(x.load)}</td><td>${uDisp(Math.abs(x.d))} ${uDispLbl()}</td><td>${uDisp(x.lim)} ${uDispLbl()} (${x.cant?'2L':'L'}/${x.den})</td><td>${mdStatus(x.ratio)}</td></tr>`;
-  const dmax=Object.values(R.defl.reduce((m,x)=>{ const k=x.g+'|'+x.load; if(!m[k]||x.ratio>m[k].ratio) m[k]=x; return m; },{}));
+  const dmax=mdDeflWorst(R);
   const dd=R.drift.map(x=>`<tr><td>${aesc(x.g)}</td><td>${aesc(x.sec)}</td><td>H = ${f(x.H,2)} ft</td><td>${R.o.defl.wFac}·${aesc(x.w)}</td><td>${uDisp(x.d)} ${uDispLbl()}</td><td>${uDisp(x.lim)} ${uDispLbl()} (H/${R.o.defl.drift})</td><td>${mdStatus(x.ratio)}</td></tr>`).join('');
   const dh='<thead><tr><th>Member</th><th>Section</th><th>Span</th><th>Load</th><th>Deflection</th><th>Limit</th><th>Ratio</th></tr></thead>';
   dfl.innerHTML=`<table class="rpt md-dfl">${dh}<tbody>${dmax.map(drow).join('')}${dd}</tbody></table><div class="hint">The largest ratio of each member and load, and the drift of each column.</div>`
